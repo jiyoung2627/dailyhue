@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </linearGradient>
               </defs>
               {/* 글꼴의 가장 굵은 굵기보다 조금 더 굵게: 같은 그라데이션으로 얇은 획을 한 번 더 두른다 */}
-              <text x="1" y="27" fill="url(#brand-grad)" stroke="url(#brand-grad)" strokeWidth="1.3" strokeLinejoin="round">
+              <text x="1" y="27" fill="url(#brand-grad)" stroke="url(#brand-grad)" strokeWidth="2.4" strokeLinejoin="round">
                 Daily Hue
               </text>
             </svg>
@@ -48,6 +48,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main">{children}</main>
         <footer className="foot">
+          <nav className="foot-links" aria-label="더 보기">
+            <Link href="/method">만든 방법</Link>
+          </nav>
           <FeaturePanel />
           <p>
             처방 속 AI 추천 데이터 출처:{" "}

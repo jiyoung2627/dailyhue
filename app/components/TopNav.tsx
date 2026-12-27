@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "오늘" },
   { href: "/calendar", label: "이번 달" },
-  { href: "/method", label: "만든 방법" },
 ];
 
 /** 상단 메뉴: 반투명 알약 안에 세 메뉴를 모으고, 지금 있는 곳은 흰 칸으로 표시한다. */

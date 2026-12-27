@@ -88,7 +88,7 @@ export default function CoverCanvas({
     const file = new File([b], fileName, { type: "image/png" });
     try {
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: text.kicker, text: `${text.date} ${text.emotion} · Daily 휴` });
+        await navigator.share({ files: [file], title: text.kicker, text: `${text.date} ${text.emotion} · Daily Hue` });
         return;
       }
     } catch {

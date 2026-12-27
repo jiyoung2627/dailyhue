@@ -166,7 +166,7 @@ export default function Today() {
           <Orb colors={EMOTIONS.map((x) => x.color)} size={320} />
           <p className="hello-greet">{greet}</p>
           <h1 id="hello-title" className="hello-title">
-            Daily 휴에 오신 걸 환영해요
+            Daily Hue에 오신 걸 환영해요
           </h1>
           <p className="hello-sub">
             {rec

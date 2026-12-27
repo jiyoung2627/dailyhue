@@ -35,6 +35,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     let live = true;
 
     const hover = { on: false, x: 0, y: 0 };
+    const soft = { x: 0, y: 0 };
     const boosts = colorsRef.current.map(() => 0);
     const pull = { angle: 0, amp: 0, vel: 0, target: 0 };
     // 비눗방울: 위치·속도·크기·색·남은 시간
@@ -91,19 +92,22 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       const cols = colorsRef.current;
 
       // 마우스가 올라가 있는 동안: 가장 가까운 색이 커진다
-      if (hover.on && blobPos.length) {
-        let best = 0;
-        let bd = Infinity;
-        blobPos.forEach((p, i) => {
-          const d = (p.x - hover.x) ** 2 + (p.y - hover.y) ** 2;
-          if (d < bd) {
-            bd = d;
-            best = i;
-          }
-        });
-        boosts[best] = Math.min(1, boosts[best] + 0.045);
+      // 마우스가 올라가 있는 동안: 가까운 색일수록(거리에 따라 부드럽게) 비중이 서서히 커진다.
+      // 하나만 골라 툭 바꾸지 않고, 목표값으로 천천히 다가가서 색이 물감처럼 스르르 번진다.
+      const sig2 = (R * 0.55) ** 2;
+      // 손끝 자리도 부드럽게 따라간다 (빠르게 움직여도 색이 튀지 않게)
+      if (hover.on) {
+        soft.x += (hover.x - soft.x) * 0.12;
+        soft.y += (hover.y - soft.y) * 0.12;
       }
-      for (let i = 0; i < boosts.length; i++) boosts[i] = Math.max(0, boosts[i] - 0.009);
+      for (let i = 0; i < boosts.length; i++) {
+        let target = 0;
+        if (hover.on && blobPos[i]) {
+          const d2 = (blobPos[i].x - soft.x) ** 2 + (blobPos[i].y - soft.y) ** 2;
+          target = Math.exp(-d2 / sig2);
+        }
+        boosts[i] += (target - boosts[i]) * (target > boosts[i] ? 0.025 : 0.012);
+      }
 
       // 표면장력: 단단한 스프링이라 빠르게 돌아오고 출렁임이 짧다
       pull.vel += (pull.target - pull.amp) * 0.32;
@@ -134,16 +138,20 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       ctx.fillRect(0, 0, w, w);
 
       // 2) 안에서 섞이는 색들 (투명하게, 마우스 올린 색은 넓고 진하게)
-      const order = cols.map((_, i) => i).sort((a, b) => boosts[a] - boosts[b]);
-      for (const i of order) {
+      for (let i = 0; i < cols.length; i++) {
         const p = i * 1.7;
-        const x = cx + Math.cos(t * 0.23 + p) * R * 0.52 + Math.sin(t * 0.11 + p * 2) * R * 0.2;
-        const y = cx + Math.sin(t * 0.19 + p * 1.3) * R * 0.52 + Math.cos(t * 0.13 + p) * R * 0.2;
-        blobPos[i] = { x, y };
         const b = boosts[i];
-        const g = ctx.createRadialGradient(x, y, 0, x, y, R * (0.85 + b * 0.5));
+        let x = cx + Math.cos(t * 0.23 + p) * R * 0.52 + Math.sin(t * 0.11 + p * 2) * R * 0.2;
+        let y = cx + Math.sin(t * 0.19 + p * 1.3) * R * 0.52 + Math.cos(t * 0.13 + p) * R * 0.2;
+        blobPos[i] = { x, y }; // 비중 계산은 원래 자리 기준 (끌려가도 기준이 흔들리지 않게)
+        // 비중이 커진 색은 손끝 쪽으로 살짝 끌려온다
+        if (b > 0.01) {
+          x += (soft.x - x) * b * 0.25;
+          y += (soft.y - y) * b * 0.25;
+        }
+        const g = ctx.createRadialGradient(x, y, 0, x, y, R * (0.85 + b * 0.4));
         g.addColorStop(0, cols[i] + hx(0xe6 + b * 25));
-        g.addColorStop(0.5, cols[i] + hx(0x78 + b * 70));
+        g.addColorStop(0.5, cols[i] + hx(0x78 + b * 55));
         g.addColorStop(1, cols[i] + "00");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, w);
@@ -337,6 +345,10 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       const dx = p.x - cx;
       const dy = p.y - cx;
       const d = Math.hypot(dx, dy);
+      if (!hover.on && boosts.every((b) => b < 0.02)) {
+        soft.x = p.x;
+        soft.y = p.y;
+      }
       hover.x = p.x;
       hover.y = p.y;
       hover.on = d < R;

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import TopNav from "./components/TopNav";
 import FeaturePanel from "./components/FeaturePanel";
+import "@fontsource/nunito/latin-800.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

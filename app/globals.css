@@ -413,7 +413,7 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 
 /* 첫 인사 화면 */
 .hello { min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 40px; animation: rise 700ms ease both; }
-.orb { display: block; aspect-ratio: 1; height: auto; max-width: 80vw; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.orb { display: block; aspect-ratio: 1; height: auto; max-width: 100vw; margin: -44px auto -36px; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .orb:active { cursor: grabbing; }
 .hello-greet { margin: 18px 0 0; font-weight: 600; font-size: 19px; color: var(--sub); }
 .hello-title { margin: 4px 0 0; font-family: var(--sans); font-weight: 750; letter-spacing: -0.03em; font-size: clamp(30px, 5vw, 44px); line-height: 1.25; color: var(--ink-mood); }
@@ -455,3 +455,81 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 .hello-sub { max-width: none; font-size: 17px; line-height: 1.65; word-break: keep-all; }
 .hello-sub span { display: block; }
 .hello-title { word-break: keep-all; text-wrap: balance; }
+
+/* ───────── 전체 분위기: 첫 화면처럼 연보라빛 흰 바탕, 감정 색은 아주 옅은 기운으로만 ───────── */
+body {
+  background:
+    radial-gradient(900px 600px at 15% -5%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(800px 600px at 100% 10%, color-mix(in srgb, var(--bg) 55%, transparent), transparent 70%),
+    #f4f3f8;
+  background-attachment: fixed;
+}
+.pick-title, .cares-title, .act-title, .prose h1, .review-title, .hello-title { color: #2f2b45; }
+.cares-kicker, .care-label { color: #7a7494; }
+.pick-sub, .cares-sub { color: #6f6a86; }
+.link-btn { color: #4a4466; }
+.btn-main {
+  background: linear-gradient(100deg, #ffe7ad, #ffd0dc 35%, #ddd6f5 70%, #c6e6ef); color: #3a3550;
+  box-shadow: 0 10px 24px -14px rgba(170, 140, 210, 0.6);
+}
+.btn-main:disabled { background: #ebe8f2; color: #9a95ad; box-shadow: none; }
+.btn-ghost, .btn-soft { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 4px 14px -10px rgba(120, 110, 170, 0.5); }
+.spot { opacity: 0.3; }
+
+/* 유리처럼 맑은 판: 처방 카드, 설명 칸, 달력 칸 */
+.care, .how-steps li, .cal-sel, .cal-empty, .help, .memo textarea {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 34px -24px rgba(120, 100, 180, 0.55);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.care { border-radius: 28px; }
+.care.is-done { background: color-mix(in srgb, var(--act) 18%, rgba(255, 255, 255, 0.7)); }
+.care-block, .care-src { border-top: 1px solid rgba(120, 110, 170, 0.12); }
+.memo textarea:focus { border-color: #cfc6ee; outline: none; box-shadow: 0 0 0 4px rgba(207, 198, 238, 0.35); }
+.int span { background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.95); }
+.int input:checked + span { background: #fff; border-color: #fff; color: #3a3550; box-shadow: 0 4px 12px -6px rgba(120, 110, 170, 0.5); }
+.emo-map li { background: linear-gradient(90deg, color-mix(in srgb, var(--emo) 28%, white), rgba(255, 255, 255, 0.6) 40%); }
+.foot { border-top: 1px solid rgba(120, 110, 170, 0.12); }
+
+/* ───────── 표지: 우표 (모양은 canvas가 그리고, 그림자만 둘레를 따라) ───────── */
+.cover-canvas {
+  border-radius: 0; background: transparent; box-shadow: none;
+  filter: drop-shadow(0 16px 22px rgba(110, 90, 160, 0.22)) drop-shadow(0 2px 3px rgba(110, 90, 160, 0.12));
+}
+
+/* ───────── 감정 카드: 작은 우표 ───────── */
+.emotions { gap: 14px; filter: drop-shadow(0 8px 12px rgba(110, 90, 160, 0.14)); }
+.emo.emo {
+  --r: 4px;
+  position: relative; display: block; padding: 9px; border: 0; border-radius: 0; text-align: left;
+  background: #fdf9f1; box-shadow: none;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  transition: transform 220ms ease, background-color 220ms ease;
+}
+.emo-in {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "sw lb" "sw ht"; column-gap: 11px; row-gap: 1px; align-items: center;
+  height: 100%; padding: 12px 12px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--emo-ink) 55%, white);
+  outline: 1px solid color-mix(in srgb, var(--emo-ink) 30%, white); outline-offset: -5px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--emo) 14%, #fdf9f1), #fdf9f1 70%);
+}
+.emo .emo-swatch {
+  grid-area: sw; width: 34px; height: 34px; border-radius: 50%; box-shadow: none;
+  background: radial-gradient(circle at 32% 30%, #fff 0 10%, transparent 34%), radial-gradient(circle at 50% 60%, var(--emo), color-mix(in srgb, var(--emo) 55%, white));
+  border: 1.5px solid #fff; outline: 1px solid color-mix(in srgb, var(--emo-ink) 35%, white);
+}
+.emo .emo-label { font-size: 19px; color: color-mix(in srgb, var(--emo-ink) 80%, #3a3550); line-height: 1.25; }
+.emo .emo-hint { font-size: 12.5px; color: #7a7494; line-height: 1.35; }
+.emo.emo:hover { transform: translateY(-3px) rotate(-1deg); border: 0; }
+.emo.emo[aria-checked="true"] { transform: translateY(-4px) rotate(-1.5deg); background: color-mix(in srgb, var(--emo) 35%, #fdf9f1); border: 0; }
+.emo.emo[aria-checked="true"] .emo-in { background: linear-gradient(160deg, color-mix(in srgb, var(--emo) 45%, #fdf9f1), color-mix(in srgb, var(--emo) 15%, #fdf9f1)); border-color: var(--emo-ink); }
+@media (prefers-reduced-motion: reduce) { .emo.emo:hover, .emo.emo[aria-checked="true"] { transform: none; } }
+
+/* 이름 글꼴: 둥근 영문 글꼴 */
+.brand-name { font-family: "Nunito", var(--sans); font-weight: 800; }

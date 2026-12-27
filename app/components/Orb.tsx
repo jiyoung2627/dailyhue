@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
  * 첫 화면 물방울
  * - 투명한 물방울 안에서 여러 색이 천천히 섞인다. 테두리는 흰 후광처럼 은은하게 빛난다.
  * - 마우스를 올리거나 손가락을 대기만 해도 그 자리에 가장 가까운 색의 비중이 커지고, 
- * - 누른 채 바깥으로 끌면 표면장력처럼 살짝 당겨졌다가, 놓으면 빠르게 톡 돌아온다.
+ * - 누른 채 바깥으로 끌면 표면이 당겨지다가, 끝까지 당기거나 손을 놓으면 그 자리에서 물이 튀며 퍼지고 표면은 제자리로 돌아온다.
  * 움직임 줄이기 설정을 켠 기기에서는 멈춘 그림으로 그리고, 반응할 때만 잠깐 그린다.
  */
 
@@ -18,6 +18,8 @@ const hx = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16)
 
 export default function Orb({ colors, size = 280, label }: { colors: string[]; size?: number; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const rawRef = useRef(colors);
+  rawRef.current = colors;
   const colorsRef = useRef(colors.map((c) => soften(c)));
   colorsRef.current = colors.map((c) => soften(c));
 
@@ -33,10 +35,14 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     const hover = { on: false, x: 0, y: 0 };
     const boosts = colorsRef.current.map(() => 0);
     const pull = { angle: 0, amp: 0, vel: 0, target: 0 };
+    // 튀는 물방울: 위치·속도·크기·색·남은 시간
+    const drops: { x: number; y: number; vx: number; vy: number; r: number; col: string; life: number }[] = [];
+    let burst = false; // 한 번 튀고 나면 손을 뗄 때까지 다시 당겨지지 않는다
+    let last = 0;
     const blobPos: { x: number; y: number }[] = [];
     const geo = () => {
       const w = c.width;
-      return { w, cx: w / 2, R: w * 0.37 };
+      return { w, cx: w / 2, R: w * 0.3 }; // 둘레에 물이 튈 자리를 남긴다
     };
 
     // 물방울 가장자리: 거의 완전한 원 + 아주 잔잔한 떨림 (+ 당긴 쪽만 매끈하게 늘어남)
@@ -211,6 +217,75 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
         ctx.lineWidth = w * 0.008;
         ctx.stroke();
       }
+      drawDrops(ms);
+    };
+
+    const splash = () => {
+      const { cx, R, w } = geo();
+      const colors0 = rawRef.current;
+      const ex = cx + Math.cos(pull.angle) * (R + pull.amp);
+      const ey = cx + Math.sin(pull.angle) * (R + pull.amp);
+      // 당긴 쪽 끝에서 가장 가까운 색으로 튄다
+      let col = colors0[0];
+      let bd = Infinity;
+      blobPos.forEach((p, i) => {
+        const d = (p.x - ex) ** 2 + (p.y - ey) ** 2;
+        if (d < bd) {
+          bd = d;
+          col = colors0[i];
+        }
+      });
+      const n = 22;
+      for (let k = 0; k < n; k++) {
+        const a = pull.angle + (Math.random() - 0.5) * 1.6;
+        const sp = w * (0.004 + Math.random() * 0.008);
+        drops.push({
+          x: ex,
+          y: ey,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - w * 0.002,
+          r: w * (0.007 + Math.random() * 0.014),
+          col: Math.random() < 0.35 ? "#ffffff" : col,
+          life: 1,
+        });
+      }
+      if (drops.length > 80) drops.splice(0, drops.length - 80);
+      // 표면은 툭 끊기며 제자리로 (살짝 안쪽으로 튕겼다가 돌아온다)
+      pull.target = 0;
+      pull.vel = -pull.amp * 0.9;
+      burst = true;
+    };
+
+    const drawDrops = (ms: number) => {
+      const dt = last ? Math.min(3, (ms - last) / 16.7) : 1;
+      last = ms;
+      const { w } = geo();
+      for (let k = drops.length - 1; k >= 0; k--) {
+        const d = drops[k];
+        d.vy += w * 0.0004 * dt; // 아래로 살짝 떨어진다
+        d.vx *= 0.96;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.life -= 0.022 * dt;
+        if (d.life <= 0) {
+          drops.splice(k, 1);
+          continue;
+        }
+        const r = d.r * (0.6 + 0.4 * d.life);
+        ctx.globalAlpha = Math.min(1, d.life * 1.4);
+        ctx.fillStyle = d.col;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(150,140,200,0.45)";
+        ctx.lineWidth = Math.max(1, r * 0.16);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.beginPath();
+        ctx.arc(d.x - r * 0.35, d.y - r * 0.35, r * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     };
 
     const toCanvas = (e: PointerEvent) => {
@@ -228,9 +303,11 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       hover.x = p.x;
       hover.y = p.y;
       hover.on = d < R;
-      if (pressed) {
+      if (pressed && !burst) {
         pull.angle = Math.atan2(dy, dx);
-        pull.target = Math.max(0, Math.min(R * 0.14, (d - R * 0.65) * 0.35));
+        const want = Math.max(0, (d - R * 0.65) * 0.35);
+        pull.target = Math.min(R * 0.14, want);
+        if (want >= R * 0.14 && pull.amp > R * 0.1) splash();
       }
       wake();
     };
@@ -240,7 +317,10 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       onMove(e);
     };
     const onUp = () => {
+      // 당긴 채로 놓아도 그 자리에서 톡 튄다
+      if (pressed && !burst && pull.amp > geo().R * 0.04) splash();
       pressed = false;
+      burst = false;
       pull.target = 0;
       wake();
     };

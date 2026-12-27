@@ -163,7 +163,7 @@ export default function Today() {
       <>
         <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
         <section className="hello" aria-labelledby="hello-title">
-          <Orb colors={EMOTIONS.map((x) => x.color)} size={320} />
+          <Orb colors={EMOTIONS.map((x) => x.color)} size={400} />
           <p className="hello-greet">{greet}, 반가워요</p>
           <h1 id="hello-title" className="hello-title">
             {rec ? "다시 와 주셨네요" : "오늘 마음은 어떤 색인가요?"}
@@ -234,9 +234,11 @@ export default function Today() {
                     style={{ ["--emo" as string]: x.color, ["--emo-soft" as string]: x.soft, ["--emo-ink" as string]: x.ink }}
                     onClick={() => setEmotion(x.id)}
                   >
-                    <span className="emo-swatch" aria-hidden />
-                    <span className="emo-label">{x.label}</span>
-                    <span className="emo-hint">{x.hint}</span>
+                    <span className="emo-in">
+                      <span className="emo-swatch" aria-hidden />
+                      <span className="emo-label">{x.label}</span>
+                      <span className="emo-hint">{x.hint}</span>
+                    </span>
                   </button>
                 ))}
               </div>

@@ -6,8 +6,8 @@
   --ink: #1f2029;
   --sub: #5b5e6b;
   --line: #e0e2e9;
-  --serif: "Gowun Batang", "Nanum Myeongjo", serif;
-  --sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --serif: "Do Hyeon", sans-serif;
+  --sans: "NanumSquareRound", sans-serif;
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 24px;
@@ -316,13 +316,17 @@ a.name-chip[href]:hover { border-color: var(--ink); }
 }
 
 /* ================= 파스텔 · 둥근 글꼴 테마 ================= */
+/* 본문: 나눔스퀘어라운드 (네이버, SIL Open Font License) — 저장소 public/fonts 에 직접 둔다 */
+@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundR.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundB.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundEB.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 :root {
   --ink: #3a3550;
   --sub: #7b7592;
   --line: #ece6f6;
   --paper: #ffffff;
-  --serif: "Jua", "Gowun Dodum", sans-serif; /* 둥근 제목 글꼴 */
-  --sans: "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif; /* 둥근 본문 글꼴 */
+  --serif: "Do Hyeon", "NanumSquareRound", sans-serif; /* 제목: 도현 */
+  --sans: "NanumSquareRound", -apple-system, "Apple SD Gothic Neo", sans-serif; /* 본문: 나눔스퀘어라운드 */
   --r-sm: 14px;
   --r-md: 22px;
   --r-lg: 30px;
@@ -336,7 +340,7 @@ body {
   background-attachment: fixed;
   letter-spacing: -0.005em;
 }
-/* 둥근 글꼴은 굵기가 하나라, 강조는 Jua로 */
+/* 제목·라벨·버튼은 도현 (굵기 하나) */
 h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .care-reason, .emo-label, .memo-label, .how-steps b, .done-btn, .name-chip,
 .cal-n, .cal-e, .cal-w, .cares-kicker, .act-feel, .friend, .int span, .link-btn, .features summary, .feat b, .help-num, .all-done, .bars a, .bars span:first-child,
 .helpful b, .plan a, .strip-legend li, .review-body h3, .cal-sel-title, .act-sec h2, .prose h2, .prose h3, .how h2, .emo-map b {

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { MonthReview } from "@/lib/month";
 import { EMOTION } from "@/lib/emotions";
 
-const SERIF = '"Jua", "Gowun Dodum", sans-serif';
-const SANS = '"Gowun Dodum", system-ui, sans-serif'; // 둥근 본문 글꼴
+const SERIF = '"Do Hyeon", "NanumSquareRound", sans-serif';
+const SANS = '"NanumSquareRound", system-ui, sans-serif'; // 본문 글꼴
 
 /** 이달의 표지: 날마다의 표지 색이 모여 한 장이 된다 */
 function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: number) {
@@ -35,7 +35,7 @@ function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: numbe
     ctx.fill();
   }
   ctx.fillStyle = "rgba(58,53,80,0.6)";
-  ctx.font = `400 ${w * 0.036}px ${SANS}`;
+  ctx.font = `700 ${w * 0.036}px ${SANS}`;
   ctx.fillText("이달의 표지", pad, pad + w * 0.03);
   ctx.fillStyle = "#3a3550";
   ctx.font = `400 ${w * 0.15}px ${SERIF}`;

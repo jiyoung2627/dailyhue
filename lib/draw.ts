@@ -7,8 +7,8 @@ import { mix } from "./cover";
  */
 export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string };
 
-const SERIF = '"Jua", "Gowun Dodum", sans-serif'; // 둥근 제목 글꼴
-const SANS = '"Gowun Dodum", system-ui, sans-serif'; // 둥근 본문 글꼴
+const SERIF = '"Do Hyeon", "NanumSquareRound", sans-serif'; // 제목 글꼴
+const SANS = '"NanumSquareRound", system-ui, sans-serif'; // 본문 글꼴
 
 function lum(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -75,7 +75,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   // 5) 글자
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = sub;
-  ctx.font = `400 ${w * 0.036}px ${SANS}`;
+  ctx.font = `700 ${w * 0.036}px ${SANS}`;
   ctx.fillText(text.kicker, pad, pad + w * 0.04);
 
   ctx.fillStyle = ink;
@@ -108,7 +108,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   }
 
   ctx.fillStyle = ink;
-  ctx.font = `400 ${w * 0.042}px ${SANS}`;
+  ctx.font = `800 ${w * 0.042}px ${SANS}`;
   ctx.fillText(text.line, pad, bottom - w * 0.035);
   if (text.foot) {
     ctx.fillStyle = sub;

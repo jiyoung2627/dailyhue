@@ -62,8 +62,10 @@ export function toCare(d: CategoryData): Care {
   const urls = [...(d.citations?.urls ?? []), ...(d.citations?.domains ?? []).flatMap((x) => x.urls ?? [])];
   const seen = new Set<string>();
   const reads: ReadItem[] = [];
+  // '읽어 볼 글'이니 쇼핑·상품 페이지와 GenRank.com 자기 페이지는 빼고, 블로그·기사·영상 같은 글만
+  const SHOP = /(shopping|smartstore|coupang|11st|gmarket|auction|ssg\.com|lotteon|musinsa|oliveyoung|mall\.|mall\b|\/product|\/goods|\/item|\/outlink|genrank\.com)/i;
   for (const u of urls) {
-    if (!u?.url || seen.has(u.url) || !/^https?:\/\//.test(u.url)) continue;
+    if (!u?.url || seen.has(u.url) || !/^https?:\/\//.test(u.url) || SHOP.test(u.url)) continue;
     seen.add(u.url);
     const domain = u.domain ?? safeHost(u.url);
     reads.push({ url: u.url, title: (u.title ?? "").trim() || domain, domain });
@@ -83,9 +85,11 @@ export function toCare(d: CategoryData): Care {
     rising,
     questions: (d.questions?.questions ?? []).map((q) => ({ text: q.text, slug: q.slug })),
     reads,
-    readDomains: (d.citations?.domains ?? []).slice(0, 4).map((x) => x.domain),
+    readDomains: (d.citations?.domains ?? []).map((x) => x.domain).filter((x) => !SHOP_DOMAIN.test(x)).slice(0, 4),
   };
 }
+
+const SHOP_DOMAIN = /(shopping|smartstore|coupang|11st|gmarket|auction|ssg\.com|lotteon|mall|genrank\.com)/i;
 
 const gain = (r: { rank: number; previous_rank: number | null }) => (r.previous_rank === null ? 100 : r.previous_rank - r.rank);
 

@@ -18,7 +18,13 @@ const data = (rows: ReturnType<typeof row>[], extra: Partial<CategoryData> = {})
     ],
   },
   questions: { questions: [{ id: "q", slug: "q", text: "질문" }] },
-  citations: { domains: [{ domain: "a.com", responses: 3, urls: [{ url: "https://a.com/1", title: "글" }] }, { domain: "b.com", responses: 1 }] },
+  citations: {
+    domains: [
+      { domain: "a.com", responses: 3, urls: [{ url: "https://product.shopping.naver.com/x", title: "상품" }, { url: "https://a.com/1", title: "글" }] },
+      { domain: "b.com", responses: 1 },
+      { domain: "genrank.com", responses: 1 },
+    ],
+  },
   ...extra,
 });
 
@@ -44,7 +50,7 @@ describe("toCare", () => {
     expect(c.rising.map((r) => r.name)).toEqual(["Z", "Y"]);
   });
 
-  it("참고 글은 주소가 있는 것만, 측정 주와 질문을 넘긴다", () => {
+  it("참고 글은 쇼핑·상품·GenRank 페이지를 빼고, 측정 주와 질문을 넘긴다", () => {
     const c = toCare(data([row("X", 1, [5, 5, 5, 5])]));
     expect(c.reads).toEqual([{ url: "https://a.com/1", title: "글", domain: "a.com" }]);
     expect(c.readDomains).toEqual(["a.com", "b.com"]);

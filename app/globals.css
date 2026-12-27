@@ -787,3 +787,36 @@ body {
 
 .care.is-done { background: rgba(255, 255, 255, 0.62); }
 .care.is-done .care-head { background: linear-gradient(135deg, color-mix(in srgb, var(--act) 60%, #fff), color-mix(in srgb, var(--act) 30%, #fff)); }
+
+/* ───────── 오늘의 우표 (처방을 다 한 날의 끝 화면) ───────── */
+.stampday { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 40px; animation: page-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stampday-head { margin-bottom: 30px; }
+.stampday .stamp-stage { width: min(380px, 80vw); animation: stage-in 760ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.stampday .cover-actions { justify-content: center; }
+.tomorrow { width: min(640px, 100%); margin-top: 40px; display: grid; gap: 16px; text-align: left; animation: card-in 700ms 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.tomorrow-wait, .album {
+  padding: 20px 22px; border-radius: 24px; background: rgba(255, 255, 255, 0.62); border: 1px solid #fff;
+  box-shadow: 0 14px 34px -24px rgba(120, 100, 180, 0.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.tomorrow-wait { display: flex; align-items: center; gap: 16px; }
+.tomorrow-drop { width: 30px; height: 30px; flex: none; margin: 4px 6px 0 4px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 28%), linear-gradient(225deg, #fff, var(--accent) 60%, color-mix(in srgb, var(--accent) 70%, #3a3550));
+  box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--accent) 80%, transparent); animation: drop-float 3s ease-in-out infinite; }
+.tomorrow-title { margin: 0; font-size: 19px; font-weight: 750; color: #2f2b45; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tomorrow-sub { margin: 2px 0 0; font-size: 14.5px; color: #6f6a86; }
+.album-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.album-title { margin: 0; font-weight: 700; font-size: 16px; color: #2f2b45; }
+.album-title span { margin-left: 6px; font-weight: 600; color: #9a95ad; font-size: 14px; }
+.album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.album-cell { --emo: #e9e5f2; position: relative; aspect-ratio: 3 / 4; border-radius: 6px; display: grid; place-items: end start; padding: 4px 6px; font-size: 11.5px; font-weight: 600; color: #a29db6;
+  background: rgba(255, 255, 255, 0.5); border: 1.5px dashed #e1dbef; }
+.album-cell.has { border: 0; color: #3a3550; background: radial-gradient(120% 90% at 30% 20%, #fff 0, transparent 60%), color-mix(in srgb, var(--emo) 75%, #fff);
+  box-shadow: 0 0 0 3px #fffdf8, 0 4px 10px -4px rgba(90, 70, 140, 0.35); }
+.album-cell.today { outline: 2px solid color-mix(in srgb, var(--emo) 80%, #3a3550); outline-offset: 4px; animation: drop-float 3s ease-in-out infinite; }
+.album-cell.later { opacity: 0.55; }
+.stampday .finale-links { margin-top: 26px; }
+@media (max-width: 480px) { .album-grid { gap: 6px; } .album-cell { font-size: 10px; padding: 2px 4px; } .tomorrow-wait, .album { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .stampday, .stampday .stamp-stage, .tomorrow, .tomorrow-drop, .album-cell.today { animation: none; } }
+/* 끝 화면에서는 설명 칸을 숨겨 하루를 깔끔하게 마무리 */
+.stampday ~ .how { display: none; }
+a.btn { text-decoration: none; }

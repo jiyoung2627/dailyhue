@@ -56,6 +56,19 @@ export default function Today() {
   const [finale, setFinale] = useState(false); // 처방을 다 하면: 우표를 가운데에 모아 보는 화면
   const [toast, setToast] = useState(false);
   const prevAll = useRef<boolean | null>(null);
+  const [left, setLeft] = useState(""); // 다음 우표가 열리기까지 남은 시간
+  useEffect(() => {
+    const tick = () => {
+      const now = Date.now() + 9 * 3600_000; // 한국 시간
+      const ms = 86400_000 - (now % 86400_000);
+      const h = Math.floor(ms / 3600_000);
+      const m = Math.floor((ms % 3600_000) / 60_000);
+      setLeft(h > 0 ? `${h}시간 ${m}분` : `${m}분`);
+    };
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     setDay(today());
@@ -202,9 +215,14 @@ export default function Today() {
           <Orb colors={EMOTIONS.map((x) => x.color)} size={600} />
           <p className="hello-greet">{greet}, 반가워요</p>
           <h1 id="hello-title" className="hello-title">
-            {rec ? "다시 와 주셨네요" : "오늘 마음은 어떤 색인가요?"}
+            {allDone ? "오늘의 우표가 완성됐어요" : rec ? "다시 와 주셨네요" : "오늘 마음은 어떤 색인가요?"}
           </h1>
-          {rec ? (
+          {allDone ? (
+            <p className="hello-sub">
+              <span>오늘 하루 수고 많았어요.</span>
+              <span>다음 우표는 {left} 뒤, 내일 0시에 열려요.</span>
+            </p>
+          ) : rec ? (
             <p className="hello-sub">
               <span>오늘은 {EMOTION[rec.emotion].label}의 색으로 시작했어요.</span>
               <span>처방을 이어서 해 볼까요?</span>
@@ -216,7 +234,23 @@ export default function Today() {
             </p>
           )}
           <div className="hello-actions">
-            {rec ? (
+            {allDone ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-main btn-big"
+                  onClick={() => {
+                    setHello(false);
+                    setFinale(true);
+                  }}
+                >
+                  오늘의 우표 보기
+                </button>
+                <Link href="/calendar" className="btn btn-ghost">
+                  이달의 우표첩
+                </Link>
+              </>
+            ) : rec ? (
               <>
                 <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
                   오늘의 처방 이어 보기
@@ -243,55 +277,102 @@ export default function Today() {
     );
   }
 
+  if (finale && allDone && rec && e && day) {
+    const [yy, mm] = day.split("-").map(Number);
+    const days = new Date(yy, mm, 0).getDate();
+    const first = `${day.slice(0, 8)}01`;
+    const stamps = Array.from({ length: days }, (_, i) => addDays(first, i));
+    const kept = stamps.filter((d) => diary[d]).length;
+    return (
+      <>
+        <Backdrop motion="drift" color={e.color} wave={0.25} />
+        <section className="stampday" aria-labelledby="stampday-title">
+          <div className="stampday-head">
+            <p className="finale-kicker">{label.long}</p>
+            <h1 id="stampday-title" className="finale-title">
+              오늘의 우표가 완성됐어요
+            </h1>
+            <p className="finale-sub">
+              {josa(e.label, "으로/로")} 시작한 하루에 처방 {rec.picks.length}가지의 색이 번졌어요.
+            </p>
+          </div>
+
+          <div className="stamp-stage">
+            <span className="stage-glow" aria-hidden />
+            <span className="tape tape-l" aria-hidden />
+            <span className="tape tape-r" aria-hidden />
+            <svg className="postmark" viewBox="0 0 120 120" aria-hidden>
+              <defs>
+                <path id="pm-ring" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0" />
+              </defs>
+              <circle cx="60" cy="60" r="52" fill="none" strokeWidth="2.4" />
+              <circle cx="60" cy="60" r="31" fill="none" strokeWidth="1.4" />
+              <text className="pm-ring">
+                <textPath href="#pm-ring" startOffset="0">
+                  DAILY HUE · {day.replace(/-/g, ".")} · DAILY HUE ·
+                </textPath>
+              </text>
+              <text className="pm-date" x="60" y="66" textAnchor="middle">
+                {label.date}
+              </text>
+            </svg>
+            <CoverCanvas spec={spec} text={text} animate={f.dataMotion} actions fileName={`오늘의 우표 ${day}.png`} />
+          </div>
+
+          {/* 내일을 기다리며: 다음 우표까지 남은 시간과 이달의 우표첩 */}
+          <div className="tomorrow">
+            <div className="tomorrow-wait">
+              <span className="tomorrow-drop" aria-hidden />
+              <div>
+                <p className="tomorrow-title">다음 우표까지 {left}</p>
+                <p className="tomorrow-sub">내일 0시에 새 감정 우표가 열려요. 오늘은 푹 쉬어요.</p>
+              </div>
+            </div>
+            <div className="album">
+              <div className="album-head">
+                <p className="album-title">
+                  {mm}월의 우표첩 <span>{kept}장</span>
+                </p>
+                <Link href="/calendar" className="link-btn">
+                  우표첩 열기
+                </Link>
+              </div>
+              <ol className="album-grid" aria-label={`${mm}월에 모은 우표`}>
+                {stamps.map((d) => {
+                  const r = diary[d];
+                  const em = r ? EMOTION[r.emotion] : null;
+                  const n = Number(d.slice(8));
+                  return (
+                    <li
+                      key={d}
+                      className={`album-cell${r ? " has" : ""}${d === day ? " today" : ""}${d > day ? " later" : ""}`}
+                      style={em ? { ["--emo" as string]: em.color } : undefined}
+                      title={em ? `${n}일 ${em.label}` : `${n}일`}
+                    >
+                      <span>{n}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+
+          <div className="finale-links">
+            <button type="button" className="link-btn" onClick={() => setFinale(false)}>
+              오늘의 처방 다시 보기
+            </button>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
-      <div className={finale && allDone ? "today enter finale" : "today enter"}>
+      <div className="today enter">
         <aside className="today-cover">
-          {finale && allDone && (
-            <div className="finale-head">
-              <p className="finale-kicker">{label.long}</p>
-              <h1 className="finale-title">오늘의 우표가 완성됐어요</h1>
-              <p className="finale-sub">
-                {e ? josa(e.label, "으로/로") : ""} 시작한 하루에 처방 {rec?.picks.length}가지의 색이 번졌어요.
-              </p>
-            </div>
-          )}
-          <div className="stamp-stage">
-            {finale && allDone && (
-              <>
-                <span className="stage-glow" aria-hidden />
-                <span className="tape tape-l" aria-hidden />
-                <span className="tape tape-r" aria-hidden />
-                <svg className="postmark" viewBox="0 0 120 120" aria-hidden>
-                  <defs>
-                    <path id="pm-ring" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0" />
-                  </defs>
-                  <circle cx="60" cy="60" r="52" fill="none" strokeWidth="2.4" />
-                  <circle cx="60" cy="60" r="31" fill="none" strokeWidth="1.4" />
-                  <text className="pm-ring">
-                    <textPath href="#pm-ring" startOffset="0">
-                      DAILY HUE · {day?.replace(/-/g, ".")} · DAILY HUE ·
-                    </textPath>
-                  </text>
-                  <text className="pm-date" x="60" y="66" textAnchor="middle">
-                    {label.date}
-                  </text>
-                </svg>
-              </>
-            )}
-            <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
-          </div>
-          {finale && allDone && (
-            <div className="finale-links">
-              <Link href="/calendar" className="link-btn">
-                이달의 우표첩 보기
-              </Link>
-              <button type="button" className="link-btn" onClick={() => document.querySelector(".cares-wrap")?.scrollIntoView({ behavior: "smooth" })}>
-                오늘의 처방 다시 보기
-              </button>
-            </div>
-          )}
+          <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
         </aside>
 
         <section className="today-main">

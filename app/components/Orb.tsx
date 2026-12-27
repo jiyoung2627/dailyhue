@@ -157,13 +157,14 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
         ctx.fillRect(0, 0, w, w);
       }
 
-      // 4) 굴절 테두리: 가장자리로 갈수록 빛이 꺾여 살짝 어둡고 푸른빛
-      const edge = ctx.createRadialGradient(cx, cx + R * 0.2, R * 0.7, cx, cx + R * 0.2, R * 1.02);
-      edge.addColorStop(0, "rgba(140,155,210,0)");
-      edge.addColorStop(0.8, "rgba(255,255,255,0.08)");
-      edge.addColorStop(1, "rgba(255,255,255,0.3)");
-      ctx.fillStyle = edge;
-      ctx.fillRect(0, 0, w, w);
+      // 4) 둘레 안쪽 빛: 동그라미가 아니라 물방울 모양 그대로 안쪽으로 번진다 (뾰족한 끝까지 이어져 보이게)
+      ctx.lineJoin = "round";
+      for (let k = 6; k >= 1; k--) {
+        shape(t, cx, R);
+        ctx.strokeStyle = `rgba(255,255,255,${0.05 + (6 - k) * 0.012})`;
+        ctx.lineWidth = R * 0.045 * k;
+        ctx.stroke();
+      }
 
       // 5) 아래쪽 안쪽에 빛이 모이는 초승달 (물방울이 렌즈처럼 빛을 모음)
       ctx.save();

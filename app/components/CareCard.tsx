@@ -69,15 +69,23 @@ export default function CareCard({
 
   return (
     <article className={done ? "care is-done" : "care"} style={{ ["--act" as string]: a.color }}>
+      {/* 오늘 할 일: 처방 이름과 했어요를 한 판에 모아 눈에 먼저 들어오게 */}
       <header className="care-head">
         <span className="care-dot" aria-hidden />
-        <div>
+        <div className="care-head-text">
           <p className="care-reason">{REASON[reason] ?? REASON.emotion}</p>
           <h3 className="care-title">{a.title}</h3>
           <p className="care-why">{a.why}</p>
         </div>
+        <button type="button" className="done-btn" aria-pressed={done} onClick={onToggle}>
+          <span className="done-box" aria-hidden />
+          {done ? "했어요!" : "했어요"}
+        </button>
       </header>
+      {done && <p className="care-done-note">우표에 이 색이 한 방울 번졌어요</p>}
 
+      {/* 참고: GenRank 데이터로 본 이 처방 */}
+      <p className="care-data-title">AI들은 이렇게 말했어요 · GenRank.com 데이터</p>
       <div className="care-data" aria-live="polite">
         {s.status === "loading" && (
           <div className="care-loading" role="status">
@@ -182,10 +190,6 @@ export default function CareCard({
         )}
       </div>
 
-      <button type="button" className="done-btn" aria-pressed={done} onClick={onToggle}>
-        <span className="done-box" aria-hidden />
-        {done ? "했어요 · 우표에 한 방울 번졌어요" : "했어요"}
-      </button>
     </article>
   );
 }

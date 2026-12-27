@@ -410,14 +410,18 @@ export default function Today() {
               </div>
 
               {rec.done.length === rec.picks.length && rec.picks.length > 0 && (
-                <p className="all-done" role="status">
-                  오늘의 처방을 다 했어요.{" "}
-                  {!finale && (
-                    <button type="button" className="link-btn" onClick={openFinale}>
-                      완성된 우표 보기
-                    </button>
-                  )}
-                </p>
+                <div className="all-done" role="status">
+                  <span className="all-done-drops" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <p className="all-done-title">오늘의 처방을 모두 했어요</p>
+                  <p className="all-done-sub">세 가지 색이 번져 오늘의 우표가 완성됐어요.</p>
+                  <button type="button" className="btn btn-main btn-big all-done-btn" onClick={openFinale}>
+                    완성된 우표 보러 가기
+                  </button>
+                </div>
               )}
             </div>
           )}

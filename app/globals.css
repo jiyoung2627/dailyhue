@@ -413,7 +413,7 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 
 /* 첫 인사 화면 */
 .hello { min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 40px; animation: rise 700ms ease both; }
-.orb-wrap { position: relative; flex: none; align-self: auto; margin-top: -165px; margin-bottom: -150px; pointer-events: none; z-index: 0; }
+.orb-wrap { position: relative; flex: none; align-self: auto; margin-top: -190px; margin-bottom: -138px; pointer-events: none; z-index: 0; }
 .orb { display: block; width: 100%; height: 100%; }
 .orb-hit { position: absolute; left: 30%; top: 30%; width: 40%; height: 40%; border-radius: 50%; pointer-events: auto; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .orb-hit:active { cursor: grabbing; }
@@ -729,3 +729,61 @@ body {
 /* 바닥 링크 */
 .foot-links { display: flex; gap: 18px; margin: 4px 0 10px; }
 .foot-links a { font-weight: 600; color: #4a4466; text-decoration-color: #cfc6ee; text-decoration-thickness: 2px; }
+
+/* 완성 화면: 뒤 빛과 테이프는 장식이라 눌림을 막지 않게 */
+.stage-glow, .tape, .postmark { pointer-events: none; }
+.finale-links { position: relative; z-index: 2; }
+
+/* ───────── 처방 카드: 오늘 할 일(위)과 데이터(아래)를 나눈다 ───────── */
+.care { padding: 18px 18px 22px; }
+.care-head {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  padding: 20px 22px; border-radius: 22px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--act) 42%, #fff), color-mix(in srgb, var(--act) 18%, #fff));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 10px 24px -18px color-mix(in srgb, var(--act) 80%, #3a3550);
+}
+.care-title { font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+.care-reason { font-size: 13px; color: #6f6a86; }
+.care-why { color: #5e5975; }
+.care-head .done-btn { margin: 0; align-self: center; white-space: nowrap; background: rgba(255, 255, 255, 0.85); border: 0; box-shadow: 0 6px 16px -10px rgba(90, 70, 140, 0.55); min-height: 48px; padding: 10px 20px 10px 14px; font-size: 16px; }
+.care-head .done-btn[aria-pressed="true"] { background: #fff; color: #3a3550; }
+.care-head .done-btn[aria-pressed="true"] .done-box { background: var(--act); border-color: var(--act); }
+.care-done-note { margin: 10px 22px 0; font-size: 14px; font-weight: 600; color: #6f6a86; animation: card-in 500ms ease backwards; }
+.care-data-title { margin: 22px 22px 4px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; color: #9a95ad; }
+.care-data { margin: 0; padding: 0 22px; }
+.care-data .care-block:first-child { border-top: 0; padding-top: 8px; }
+.care-label { font-size: 13.5px; color: #7a7494; }
+.care-data .care-q, .care-data .care-read { font-size: 15px; }
+@media (max-width: 600px) {
+  .care { padding: 12px 12px 18px; }
+  .care-head { grid-template-columns: auto 1fr; padding: 18px 16px; gap: 12px; }
+  .care-head .done-btn { grid-column: 1 / -1; justify-self: start; }
+  .care-title { font-size: 22px; }
+  .care-data, .care-data-title, .care-done-note { padding: 0 8px; margin-left: 0; margin-right: 0; }
+}
+
+/* ───────── 처방을 다 했을 때: 축하 판 ───────── */
+.all-done {
+  margin-top: 28px; padding: 32px 24px 28px; border: 0; border-radius: 28px; text-align: center;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 231, 173, 0.55), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 208, 220, 0.6), transparent 55%),
+    radial-gradient(120% 140% at 50% 100%, rgba(198, 230, 239, 0.65), transparent 60%),
+    rgba(255, 255, 255, 0.7);
+  box-shadow: 0 20px 44px -26px rgba(120, 100, 180, 0.6), inset 0 0 0 1px #fff;
+  animation: card-in 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.all-done-drops { display: inline-flex; gap: 8px; margin-bottom: 10px; }
+.all-done-drops i { width: 18px; height: 18px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #ffb1c3);
+  animation: drop-float 2.6s ease-in-out infinite; }
+.all-done-drops i:nth-child(2) { background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #c6bcec); animation-delay: 0.3s; transform: rotate(-45deg) translateY(-4px); }
+.all-done-drops i:nth-child(3) { background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #a4d5e3); animation-delay: 0.6s; }
+@keyframes drop-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.all-done-title { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -0.02em; color: #2f2b45; }
+.all-done-sub { margin: 6px 0 18px; color: #6f6a86; font-size: 15.5px; }
+.all-done-btn { min-width: 240px; }
+@media (prefers-reduced-motion: reduce) { .all-done-drops i { animation: none; } }
+
+.care.is-done { background: rgba(255, 255, 255, 0.62); }
+.care.is-done .care-head { background: linear-gradient(135deg, color-mix(in srgb, var(--act) 60%, #fff), color-mix(in srgb, var(--act) 30%, #fff)); }

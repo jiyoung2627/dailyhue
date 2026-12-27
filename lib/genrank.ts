@@ -15,14 +15,16 @@ import { sampleCategory } from "./sample";
 const BASE = "https://www.genrank.com/api/v2";
 export const REVALIDATE_SECONDS = 60 * 60 * 24;
 
-export const isSampleMode = () => !process.env.GENRANK_API_KEY;
+// 붙여 넣을 때 섞인 앞뒤 공백·줄바꿈·따옴표를 지운다 (그대로 두면 요청 머리글이 깨져 호출이 실패한다)
+const apiKey = () => (process.env.GENRANK_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+export const isSampleMode = () => !apiKey();
 
 async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const url = new URL(BASE + path);
   url.searchParams.set("language", "ko");
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
   const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.GENRANK_API_KEY}` },
+    headers: { Authorization: `Bearer ${apiKey()}` },
     next: { revalidate: REVALIDATE_SECONDS },
     signal: AbortSignal.timeout(8000),
   });

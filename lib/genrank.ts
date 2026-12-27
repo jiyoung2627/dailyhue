@@ -1,0 +1,65 @@
+import "server-only"; // 브라우저 코드에 섞이면 빌드가 실패한다 → API 키 노출 방지
+
+import { GenRankError } from "./errors";
+import type { CategoryData, Citations, Matrix, Questions, Rankings } from "./types";
+import { sampleCategory } from "./sample";
+
+/**
+ * GenRank.com API v2 호출 (서버 전용)
+ * - API 키는 환경변수 GENRANK_API_KEY 에서만 읽는다. 코드·저장소·브라우저에는 없다.
+ * - 같은 요청은 하루 동안 캐시한다. 처방 카드가 열릴 때 그 업종만 부르므로(업종당 4번) 하루 100번 안쪽으로 쓴다.
+ * - 키가 없으면 가짜 샘플 데이터로 동작하고, 화면에 분명히 표시한다.
+ * - 받은 데이터를 저장소에 저장하지 않는다 (색인 재배포 금지).
+ */
+
+const BASE = "https://www.genrank.com/api/v2";
+export const REVALIDATE_SECONDS = 60 * 60 * 24;
+
+export const isSampleMode = () => !process.env.GENRANK_API_KEY;
+
+async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
+  const url = new URL(BASE + path);
+  url.searchParams.set("language", "ko");
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${process.env.GENRANK_API_KEY}` },
+    next: { revalidate: REVALIDATE_SECONDS },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    let code = "UNKNOWN";
+    let msg = res.statusText;
+    try {
+      const body = (await res.json()) as { error?: string; code?: string };
+      code = body.code ?? code;
+      msg = body.error ?? msg;
+    } catch {}
+    throw new GenRankError(res.status, code, msg);
+  }
+  return (await res.json()) as T;
+}
+
+/** 업종 하나: 순위(측정 주·지난주 순위), AI별 추천 횟수, 실제 질문, AI가 참고한 글. 일부가 실패해도 나머지는 쓴다 */
+export async function getCategoryData(key: string): Promise<CategoryData> {
+  if (isSampleMode()) return sampleCategory(key);
+  const k = encodeURIComponent(key);
+  const errors: unknown[] = [];
+  const soft = <T,>(p: Promise<T>) => p.catch((e) => (errors.push(e), null));
+  const [rankings, matrix, questions, citations] = await Promise.all([
+    soft(get<Rankings>(`/categories/${k}/rankings`, { limit: 10 })),
+    soft(get<Matrix>(`/categories/${k}/matrix`, { limit: 10 })),
+    soft(get<Questions>(`/categories/${k}/questions`, { limit: 20 })),
+    soft(get<Citations>(`/categories/${k}/citations`, { limit: 8, urls: 1 })),
+  ]);
+  // 넷 다 실패하면(한도 초과 등) 오류를 그대로 올려 화면에 이유를 보여 준다
+  if (errors.length === 4) throw errors[0];
+  return { key, rankings, matrix, questions, citations, sample: false };
+}
+
+export function friendlyError(e: unknown): string {
+  if (e instanceof GenRankError) {
+    if (e.code === "RATE_LIMITED") return "요청이 잠시 몰렸어요. 1분 뒤에 다시 시도해 주세요.";
+    if (e.code === "QUOTA_EXCEEDED") return "오늘 데이터 요청 한도를 다 썼어요. 내일 다시 찾아와 주세요.";
+  }
+  return "AI 추천 데이터를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+}

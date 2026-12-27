@@ -1,0 +1,285 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ACTIVITY } from "@/lib/activities";
+import { coverSpec } from "@/lib/cover";
+import { addDays, today, writeDay, type DayRecord } from "@/lib/diary";
+import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
+import { dayLabel } from "@/lib/format";
+import { prescribe } from "@/lib/prescribe";
+import { isCrisis } from "@/lib/safety";
+import type { Care } from "@/lib/types";
+import Backdrop from "./Backdrop";
+import CareCard from "./CareCard";
+import CoverCanvas from "./CoverCanvas";
+import HelpPanel from "./HelpPanel";
+import { useDiary } from "./useDiary";
+import { useFeatures } from "./useFeatures";
+
+const INTENSITY = [
+  { v: 1, label: "조금" },
+  { v: 2, label: "꽤" },
+  { v: 3, label: "많이" },
+];
+
+const NEUTRAL = { soft: "#F3F4F7", color: "#B9BDC9", ink: "#2A2C35" };
+
+function readLocal(key: string) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeLocal(key: string, v: string) {
+  try {
+    window.localStorage.setItem(key, v);
+  } catch {}
+}
+
+export default function Today() {
+  const { diary } = useDiary();
+  const f = useFeatures();
+  const [day, setDay] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [emotion, setEmotion] = useState<EmotionId | null>(null);
+  const [intensity, setIntensity] = useState(2);
+  const [memo, setMemo] = useState("");
+  const [crisisOk, setCrisisOk] = useState(false);
+  const [cares, setCares] = useState<Record<string, Care>>({});
+  const [friend, setFriend] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDay(today());
+    setFriend(readLocal("todays-cover:friend"));
+  }, []);
+
+  const rec: DayRecord | undefined = day ? diary[day] : undefined;
+  const picking = !rec || editing; // 서버 화면에서도 감정 고르기가 보이게 (기록이 있으면 불러온 뒤 처방으로 바뀜)
+  const current: EmotionId | null = picking ? emotion : (rec?.emotion ?? null);
+  const e = current ? EMOTION[current] : null;
+
+  // 감정이 바뀌면 화면 색이 바뀐다
+  useEffect(() => {
+    const t = e ?? NEUTRAL;
+    const r = document.documentElement.style;
+    r.setProperty("--bg", t.soft);
+    r.setProperty("--accent", t.color);
+    r.setProperty("--ink-mood", t.ink);
+  }, [e]);
+
+  const onData = useCallback((id: string, care: Care) => setCares((c) => (c[id] === care ? c : { ...c, [id]: care })), []);
+
+  const crisis = isCrisis(picking ? memo : (rec?.memo ?? ""));
+
+  function submit() {
+    if (!emotion || !day) return;
+    const recent = [1, 2, 3].flatMap((n) => diary[addDays(day, -n)]?.done ?? []);
+    const month = day.slice(0, 7);
+    let boost: string[] = [];
+    try {
+      boost = JSON.parse(readLocal(`todays-cover:plan:${month}`) ?? "[]");
+    } catch {}
+    const ps = prescribe({ emotion, intensity, memo, recent, boost });
+    const keepDone = rec && rec.emotion === emotion ? rec.done.filter((id) => ps.some((p) => p.id === id)) : [];
+    writeDay(day, {
+      emotion,
+      intensity,
+      memo: memo.trim(),
+      picks: ps.map((p) => p.id),
+      done: keepDone,
+      reasons: Object.fromEntries(ps.map((p) => [p.id, p.reason])),
+      patterns: rec?.patterns,
+      agreement: rec?.agreement,
+      names: rec?.names,
+      at: Date.now(),
+    });
+    setEditing(false);
+    setCrisisOk(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggle(id: string) {
+    if (!rec || !day) return;
+    const on = !rec.done.includes(id);
+    const care = cares[id];
+    const next: DayRecord = { ...rec, done: on ? [...rec.done, id] : rec.done.filter((x) => x !== id), at: Date.now() };
+    if (on && care) {
+      next.patterns = { ...rec.patterns, [id]: care.brands.map((b) => Number(b.share.toFixed(3))) };
+      next.agreement = { ...rec.agreement, [id]: Number(care.agreement.toFixed(3)) };
+      next.names = { ...rec.names, [id]: care.brands.slice(0, 3).map((b) => b.name) };
+      next.week = care.week;
+    }
+    writeDay(day, next);
+  }
+
+  function startEdit() {
+    if (rec) {
+      setEmotion(rec.emotion);
+      setIntensity(rec.intensity);
+      setMemo(rec.memo);
+    }
+    setEditing(true);
+  }
+
+  // 표지
+  const picks = !picking && rec ? rec.picks : [];
+  const done = !picking && rec ? rec.done : [];
+  const spec = useMemo(
+    () =>
+      current
+        ? coverSpec(current, picks.length ? picks : ["_"], done, { patterns: rec?.patterns, agreement: rec?.agreement })
+        : coverSpec("calm", ["_"], []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [current, picks.join(), done.join(), rec?.patterns, rec?.agreement],
+  );
+  const neutralSpec = useMemo(() => ({ ...spec, stops: [{ color: NEUTRAL.color, share: 1, label: "" }] }), [spec]);
+  const label = day ? dayLabel(day) : { date: "", weekday: "", long: "" };
+  const text = useMemo(
+    () => ({
+      kicker: "오늘의 표지",
+      date: label.date,
+      weekday: label.weekday,
+      emotion: e ? (picking ? e.label : `${INTENSITY[(rec?.intensity ?? 2) - 1].label} ${e.label}`) : "오늘은 어떤 마음?",
+      line: picking || !rec ? "감정을 고르면 표지가 물들어요" : rec.done.length ? `처방 ${rec.picks.length}개 중 ${rec.done.length}개를 했어요` : "처방을 하면 색이 섞여요",
+      foot: "데이터 출처: GenRank.com",
+    }),
+    [label.date, label.weekday, e, picking, rec],
+  );
+
+  // 움직임 세기: 오늘 처방 업종들의 AI 의견이 엇갈린 정도
+  const agrees = picks.map((id) => cares[id]?.agreement).filter((x): x is number => typeof x === "number");
+  const wave = f.dataMotion && agrees.length ? 1 - agrees.reduce((a, b) => a + b, 0) / agrees.length : 0.35;
+
+  return (
+    <>
+      <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
+      <div className="today">
+        <aside className="today-cover">
+          <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} pattern={f.coverPattern} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+        </aside>
+
+        <section className="today-main">
+          {picking && (
+            <div className="pick">
+              <h1 className="pick-title">
+                오늘은 <span className="nowrap">어떤 마음이에요?</span>
+              </h1>
+              <p className="pick-sub">감정을 고르면 화면과 표지가 그 색으로 물들어요. 그 감정에 맞는 처방 세 가지를 드릴게요.</p>
+
+              <div className="emotions" role="radiogroup" aria-label="오늘의 감정">
+                {EMOTIONS.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={emotion === x.id}
+                    className="emo"
+                    style={{ ["--emo" as string]: x.color, ["--emo-soft" as string]: x.soft, ["--emo-ink" as string]: x.ink }}
+                    onClick={() => setEmotion(x.id)}
+                  >
+                    <span className="emo-swatch" aria-hidden />
+                    <span className="emo-label">{x.label}</span>
+                    <span className="emo-hint">{x.hint}</span>
+                  </button>
+                ))}
+              </div>
+
+              <fieldset className="intensity" disabled={!emotion}>
+                <legend>얼마나요?</legend>
+                {INTENSITY.map((i) => (
+                  <label key={i.v} className="int">
+                    <input type="radio" name="intensity" value={i.v} checked={intensity === i.v} onChange={() => setIntensity(i.v)} />
+                    <span>{i.label}</span>
+                  </label>
+                ))}
+              </fieldset>
+
+              <label className="memo">
+                <span className="memo-label">한 줄 메모 (선택)</span>
+                <textarea
+                  value={memo}
+                  maxLength={200}
+                  rows={2}
+                  placeholder="예: 어제 잠을 거의 못 자서 하루 종일 멍했어"
+                  onChange={(ev) => {
+                    setMemo(ev.target.value);
+                    setCrisisOk(false);
+                  }}
+                />
+                <small>메모에 나온 말에 맞춰 처방이 달라져요. 메모는 이 기기에만 저장돼요.</small>
+              </label>
+
+              {crisis && !crisisOk ? (
+                <HelpPanel onContinue={() => setCrisisOk(true)} />
+              ) : (
+                <div className="pick-actions">
+                  <button type="button" className="btn btn-main" disabled={!emotion} onClick={submit}>
+                    {emotion ? `${EMOTION[emotion].label}에 맞는 처방 받기` : "감정을 먼저 골라 주세요"}
+                  </button>
+                  {rec && (
+                    <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)}>
+                      그대로 두기
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!picking && rec && e && (
+            <div className="cares-wrap">
+              <div className="cares-head">
+                <p className="cares-kicker">{label.long}</p>
+                <h1 className="cares-title">{e.care}</h1>
+                <p className="cares-sub">
+                  오늘의 처방 {rec.picks.length}가지예요. 해 본 것은 &lsquo;했어요&rsquo;를 눌러 주세요. 한 만큼 표지에 색이 섞여요.
+                </p>
+                <div className="cares-tools">
+                  <button type="button" className="link-btn" onClick={startEdit}>
+                    감정 다시 고르기
+                  </button>
+                  <Link href="/calendar" className="link-btn">
+                    이번 달 표지 보기
+                  </Link>
+                </div>
+              </div>
+
+              {crisis && <HelpPanel />}
+
+              <div className="cares">
+                {rec.picks.map((id) =>
+                  ACTIVITY[id] ? (
+                    <CareCard
+                      key={id}
+                      activity={ACTIVITY[id]}
+                      emotion={e}
+                      memo={rec.memo}
+                      reason={rec.reasons?.[id] ?? "emotion"}
+                      done={rec.done.includes(id)}
+                      onToggle={() => toggle(id)}
+                      onData={onData}
+                      features={f}
+                      friend={friend}
+                      onFriend={(m) => {
+                        setFriend(m);
+                        writeLocal("todays-cover:friend", m);
+                      }}
+                    />
+                  ) : null,
+                )}
+              </div>
+
+              {rec.done.length === rec.picks.length && rec.picks.length > 0 && (
+                <p className="all-done" role="status">
+                  오늘의 처방을 다 했어요. 오늘의 표지가 완성됐어요!
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}

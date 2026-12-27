@@ -1,0 +1,290 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { ACTIVITY } from "@/lib/activities";
+import { coverSpec } from "@/lib/cover";
+import { demoMonth } from "@/lib/demo";
+import { today, writeMany } from "@/lib/diary";
+import { EMOTION } from "@/lib/emotions";
+import { dayLabel, gr } from "@/lib/format";
+import { nextMonth, prevMonth, reviewMonth } from "@/lib/month";
+import type { Care } from "@/lib/types";
+import CoverCanvas from "./CoverCanvas";
+import MonthCanvas from "./MonthCanvas";
+import { loadCare } from "./useCare";
+import { useDiary } from "./useDiary";
+import { useFeatures } from "./useFeatures";
+
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+function readPlan(month: string): string[] {
+  try {
+    return JSON.parse(window.localStorage.getItem(`todays-cover:plan:${month}`) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+export default function Calendar() {
+  const { diary, ready } = useDiary();
+  const f = useFeatures();
+  const [now, setNow] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [aiNotes, setAiNotes] = useState<Record<string, Care>>({});
+
+  useEffect(() => {
+    const t = today();
+    setNow(t);
+    setMonth(t.slice(0, 7));
+  }, []);
+  useEffect(() => {
+    if (month) setSaved(readPlan(nextMonth(month)));
+  }, [month]);
+
+  const review = useMemo(() => (month ? reviewMonth(diary, month) : null), [diary, month]);
+
+  // 내 한 달과 AI의 한 달: 자주 한 활동의 업종에서 AI 추천이 어떻게 바뀌었나
+  useEffect(() => {
+    if (!review || !f.monthAi) return;
+    for (const o of review.often) {
+      const a = ACTIVITY[o.id];
+      if (!a || aiNotes[o.id]) continue;
+      loadCare(a.categoryKey)
+        .then((c) => setAiNotes((n) => ({ ...n, [o.id]: c })))
+        .catch(() => {});
+    }
+  }, [review, f.monthAi, aiNotes]);
+
+  if (!month || !now || !review) return <p className="muted">달력을 불러오는 중…</p>;
+
+  const [y, m] = month.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const hasDemo = review.days.some((d) => diary[d.day]?.demo);
+  const selRec = sel ? diary[sel] : null;
+  const next = nextMonth(month);
+  const planSaved = review.plan.length > 0 && review.plan.every((id) => saved.includes(id));
+
+  return (
+    <div className="cal">
+      <div className="cal-head">
+        <div>
+          <p className="cares-kicker">이번 달</p>
+          <h1 className="cares-title">
+            {y}년 {m}월의 표지들
+          </h1>
+        </div>
+        <div className="cal-nav">
+          <button type="button" className="btn btn-soft" onClick={() => (setMonth(prevMonth(month)), setSel(null))} aria-label="지난달">
+            ← 지난달
+          </button>
+          <button type="button" className="btn btn-soft" disabled={next > now.slice(0, 7)} onClick={() => (setMonth(next), setSel(null))} aria-label="다음 달">
+            다음 달 →
+          </button>
+        </div>
+      </div>
+
+      <div className="cal-grid-wrap">
+        <div className="cal-grid" role="grid" aria-label={`${y}년 ${m}월`}>
+          {WEEK.map((w) => (
+            <div key={w} className="cal-w" role="columnheader">
+              {w}
+            </div>
+          ))}
+          {Array.from({ length: first }, (_, i) => (
+            <div key={`b${i}`} className="cal-blank" />
+          ))}
+          {Array.from({ length: last }, (_, i) => {
+            const day = `${month}-${String(i + 1).padStart(2, "0")}`;
+            const d = review.days.find((x) => x.day === day);
+            const future = day > now;
+            return (
+              <button
+                key={day}
+                type="button"
+                role="gridcell"
+                className={`cal-day${d ? " has" : ""}${day === now ? " is-today" : ""}${sel === day ? " is-sel" : ""}`}
+                style={d ? { ["--day" as string]: d.color } : undefined}
+                disabled={!d && future}
+                aria-label={`${i + 1}일${d ? `, ${EMOTION[d.emotion].label}, 처방 ${d.picks}개 중 ${d.done}개` : future ? "" : ", 기록 없음"}`}
+                onClick={() => (d ? setSel(day) : day === now ? (window.location.href = "/") : null)}
+              >
+                <span className="cal-n">{i + 1}</span>
+                {d && <span className="cal-e">{EMOTION[d.emotion].label}</span>}
+                {d && d.picks > 0 && (
+                  <span className="cal-dots" aria-hidden>
+                    {Array.from({ length: d.picks }, (_, k) => (
+                      <i key={k} className={k < d.done ? "on" : ""} />
+                    ))}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {selRec && sel && (
+          <div className="cal-sel">
+            <div className="cal-sel-cover">
+              <CoverCanvas
+                spec={coverSpec(selRec.emotion, selRec.picks, selRec.done, { patterns: selRec.patterns, agreement: selRec.agreement })}
+                text={{
+                  kicker: "그날의 표지",
+                  date: dayLabel(sel).date,
+                  weekday: dayLabel(sel).weekday,
+                  emotion: EMOTION[selRec.emotion].label,
+                  line: `처방 ${selRec.picks.length}개 중 ${selRec.done.length}개를 했어요`,
+                  foot: "데이터 출처: GenRank.com",
+                }}
+                animate={false}
+                pattern={f.coverPattern}
+                fileName={`오늘의 표지 ${sel}.png`}
+              />
+            </div>
+            <div>
+              <h2 className="cal-sel-title">{dayLabel(sel).long}</h2>
+              {selRec.memo && <p className="cal-memo">&ldquo;{selRec.memo}&rdquo;</p>}
+              <ul className="cal-acts">
+                {selRec.picks.map((id) =>
+                  ACTIVITY[id] ? (
+                    <li key={id} className={selRec.done.includes(id) ? "on" : ""} style={{ ["--act" as string]: ACTIVITY[id].color }}>
+                      {ACTIVITY[id].title}
+                      {selRec.done.includes(id) ? " (했어요)" : ""}
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+              {selRec.demo && <p className="muted">예시로 채운 기록이에요.</p>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {ready && review.days.length === 0 && (
+        <div className="cal-empty">
+          <p>
+            아직 이번 달 기록이 없어요. <Link href="/">오늘의 감정</Link>을 고르면 첫 표지가 생겨요.
+          </p>
+          <button type="button" className="btn btn-soft" onClick={() => writeMany((d) => ({ ...demoMonth(month, now), ...d }))}>
+            예시 기록으로 한 달 채워 보기
+          </button>
+        </div>
+      )}
+
+      {review.days.length > 0 && (
+        <section className="review" aria-labelledby="review-title">
+          <h2 id="review-title" className="review-title">
+            {m}월 돌아보기
+          </h2>
+          <div className="review-grid">
+            <MonthCanvas review={review} />
+            <div className="review-body">
+              <h3>어떤 마음이 많았나요</h3>
+              <div className="strip" role="img" aria-label={review.counts.map((c) => `${EMOTION[c.emotion].label} ${c.days}일`).join(", ")}>
+                {review.counts.map((c) => (
+                  <span key={c.emotion} style={{ flex: c.days, background: EMOTION[c.emotion].color }} title={`${EMOTION[c.emotion].label} ${c.days}일`} />
+                ))}
+              </div>
+              <ul className="strip-legend">
+                {review.counts.map((c) => (
+                  <li key={c.emotion} style={{ ["--emo" as string]: EMOTION[c.emotion].color }}>
+                    {EMOTION[c.emotion].label} {c.days}일
+                  </li>
+                ))}
+              </ul>
+              <p className="muted">
+                기록한 날 {review.days.length}일, 처방 {review.pickTotal}개 중 {review.doneTotal}개를 했어요.
+              </p>
+
+              <h3>나에게 잘 맞았던 처방</h3>
+              {review.helpful.length ? (
+                <ul className="helpful">
+                  {review.helpful.map((h) => (
+                    <li key={h.id} style={{ ["--act" as string]: ACTIVITY[h.id].color }}>
+                      <b>{ACTIVITY[h.id].title}</b>
+                      <span>한 다음 날 기분이 평균 {h.lift >= 1 ? "많이" : "조금"} 나아졌어요 ({h.times}번)</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">처방을 한 다음 날도 기록하면, 기분이 나아졌던 처방을 찾아 드려요.</p>
+              )}
+
+              {f.monthAi && review.often.length > 0 && (
+                <>
+                  <h3>내 한 달과 AI의 한 달</h3>
+                  <ul className="helpful">
+                    {review.often.map((o) => {
+                      const a = ACTIVITY[o.id];
+                      const c = aiNotes[o.id];
+                      const r = c?.rising[0];
+                      return (
+                        <li key={o.id} style={{ ["--act" as string]: a.color }}>
+                          <b>
+                            {a.title} {o.times}번
+                          </b>
+                          <span>
+                            {!c
+                              ? "AI 추천을 불러오는 중…"
+                              : r
+                                ? (
+                                    <>
+                                      그동안 AI가 새로 꼽기 시작한 곳:{" "}
+                                      <a href={gr.brand(r.slug)} target="_blank" rel="noopener noreferrer">
+                                        {r.name}
+                                      </a>{" "}
+                                      ({r.previous === null ? "새로 들어옴" : `${r.previous}위 → ${r.rank}위`})
+                                    </>
+                                  )
+                                : `AI 추천은 그대로예요. 여전히 ${c.brands[0]?.name ?? "같은 곳"}을 가장 많이 꼽아요.`}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+
+              <h3>{Number(next.slice(5))}월 처방</h3>
+              <p className="muted">
+                {review.helpful.length ? "잘 맞았던 처방을 이어 가고, " : ""}
+                {review.topEmotion ? `가장 많았던 마음(${EMOTION[review.topEmotion].label})을 튼튼하게 해 줄 처방을 더했어요.` : ""}
+              </p>
+              <ul className="plan">
+                {review.plan.map((id) => (
+                  <li key={id} style={{ ["--act" as string]: ACTIVITY[id].color }}>
+                    <Link href={`/a/${id}`}>{ACTIVITY[id].title}</Link>
+                    <small>{ACTIVITY[id].why}</small>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="btn btn-main"
+                disabled={planSaved}
+                onClick={() => {
+                  try {
+                    window.localStorage.setItem(`todays-cover:plan:${next}`, JSON.stringify(review.plan));
+                  } catch {}
+                  setSaved(review.plan);
+                }}
+              >
+                {planSaved ? `${Number(next.slice(5))}월 처방에 넣었어요` : `${Number(next.slice(5))}월 처방에 넣기`}
+              </button>
+              <p className="muted small">넣어 두면 {Number(next.slice(5))}월에 이 활동들이 처방에 더 자주 나와요.</p>
+
+              {hasDemo && (
+                <button type="button" className="link-btn" onClick={() => writeMany((d) => Object.fromEntries(Object.entries(d).filter(([, r]) => !r.demo)))}>
+                  예시 기록 지우기
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -7,8 +7,8 @@ import { mix } from "./cover";
  */
 export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string };
 
-const SERIF = '"Gowun Batang", "Nanum Myeongjo", serif';
-const SANS = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
+const SERIF = '"Jua", "Gowun Dodum", sans-serif'; // 둥근 제목 글꼴
+const SANS = '"Gowun Dodum", system-ui, sans-serif'; // 둥근 본문 글꼴
 
 function lum(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -44,39 +44,47 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
     }
     ctx.lineTo(w, h);
     ctx.closePath();
-    ctx.fillStyle = mix(s.color, "#ffffff", 0.12) + "b0";
+    ctx.fillStyle = mix(s.color, "#ffffff", 0.18) + "c8";
     ctx.fill();
   });
 
-  // 3) 결: 아주 옅은 가로줄로 종이 느낌
-  ctx.globalAlpha = 0.05;
-  ctx.fillStyle = "#000";
-  for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1);
-  ctx.globalAlpha = 1;
+  // 3) 결: 흰 점을 흩뿌려 종이 느낌
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  for (let i = 0; i < 90; i++) {
+    const x = ((i * 97) % 100) / 100 * w;
+    const y = ((i * 61 + 13) % 100) / 100 * h;
+    ctx.beginPath();
+    ctx.arc(x, y, w * (0.002 + ((i * 7) % 5) * 0.0012), 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   const top = spec.stops[0].color;
-  const ink = lum(top) > 0.42 ? "#1d1b22" : "#ffffff";
-  const sub = ink === "#ffffff" ? "rgba(255,255,255,0.78)" : "rgba(29,27,34,0.66)";
+  const ink = lum(top) > 0.32 ? "#3a3550" : "#ffffff";
+  const sub = ink === "#ffffff" ? "rgba(255,255,255,0.82)" : "rgba(58,53,80,0.68)";
   const pad = w * 0.085;
 
   // 4) 테두리 (책 표지)
-  ctx.strokeStyle = ink === "#ffffff" ? "rgba(255,255,255,0.5)" : "rgba(29,27,34,0.35)";
-  ctx.lineWidth = Math.max(1, w * 0.003);
-  ctx.strokeRect(pad * 0.45, pad * 0.45, w - pad * 0.9, h - pad * 0.9);
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = Math.max(1.5, w * 0.006);
+  ctx.setLineDash([w * 0.018, w * 0.014]);
+  ctx.beginPath();
+  ctx.roundRect(pad * 0.45, pad * 0.45, w - pad * 0.9, h - pad * 0.9, w * 0.05);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
   // 5) 글자
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = sub;
-  ctx.font = `600 ${w * 0.036}px ${SANS}`;
+  ctx.font = `400 ${w * 0.036}px ${SANS}`;
   ctx.fillText(text.kicker, pad, pad + w * 0.04);
 
   ctx.fillStyle = ink;
-  ctx.font = `700 ${w * 0.2}px ${SERIF}`;
+  ctx.font = `400 ${w * 0.2}px ${SERIF}`;
   ctx.fillText(text.date, pad - w * 0.008, pad + w * 0.27);
   ctx.font = `400 ${w * 0.045}px ${SERIF}`;
   ctx.fillText(text.weekday, pad, pad + w * 0.345);
 
-  ctx.font = `700 ${w * 0.11}px ${SERIF}`;
+  ctx.font = `400 ${w * 0.11}px ${SERIF}`;
   ctx.fillText(text.emotion, pad, h * 0.56);
 
   // 6) 데이터 무늬: 한 활동마다 한 줄, AI 추천 비율만큼 굵기가 다른 막대
@@ -90,7 +98,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
       const span = w - pad * 2;
       p.bars.forEach((b, i) => {
         const bw = (b / total) * span - w * 0.008;
-        ctx.fillStyle = i % 2 ? mix(p.color, "#ffffff", 0.45) : mix(p.color, "#000000", 0.18);
+        ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.85)" : mix(p.color, "#3a3550", 0.22);
         ctx.beginPath();
         ctx.roundRect(x, y, Math.max(2, bw), rowH, rowH / 2);
         ctx.fill();
@@ -100,11 +108,11 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   }
 
   ctx.fillStyle = ink;
-  ctx.font = `600 ${w * 0.042}px ${SANS}`;
+  ctx.font = `400 ${w * 0.042}px ${SANS}`;
   ctx.fillText(text.line, pad, bottom - w * 0.035);
   if (text.foot) {
     ctx.fillStyle = sub;
-    ctx.font = `500 ${w * 0.028}px ${SANS}`;
+    ctx.font = `400 ${w * 0.028}px ${SANS}`;
     ctx.fillText(text.foot, pad, bottom + w * 0.012);
   }
   ctx.restore();

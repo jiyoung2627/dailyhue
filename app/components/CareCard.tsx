@@ -102,7 +102,9 @@ export default function CareCard({
                 <Names list={shown} />
                 {care.aiCount > 0 && !a.careful && (
                   <p className="care-note">
-                    {care.agreement >= 0.5
+                    {pickMode === "variety" && care.variety.length
+                      ? `AI ${care.aiCount}곳 중 한두 곳만 가장 많이 꼽은 곳이에요. 새로운 걸 만나 보기 좋아요`
+                      : care.agreement >= 0.5
                       ? `AI ${care.aiCount}곳 중 ${Math.round(care.agreement * care.aiCount)}곳이 같은 곳을 가장 많이 꼽았어요`
                       : `AI ${care.aiCount}곳의 의견이 엇갈렸어요. 골라 보는 재미가 있어요`}
                   </p>

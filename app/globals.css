@@ -314,3 +314,103 @@ a.name-chip[href]:hover { border-color: var(--ink); }
   .cal-sel { grid-template-columns: 1fr; }
   .cal-sel-cover { max-width: 220px; }
 }
+
+/* ================= 파스텔 · 둥근 글꼴 테마 ================= */
+:root {
+  --ink: #3a3550;
+  --sub: #7b7592;
+  --line: #ece6f6;
+  --paper: #ffffff;
+  --serif: "Jua", "Gowun Dodum", sans-serif; /* 둥근 제목 글꼴 */
+  --sans: "Gowun Dodum", -apple-system, "Apple SD Gothic Neo", sans-serif; /* 둥근 본문 글꼴 */
+  --r-sm: 14px;
+  --r-md: 22px;
+  --r-lg: 30px;
+  --bg: #fbf7ff;
+  --accent: #d8cdf2;
+  --ink-mood: #5b4f8a;
+}
+body {
+  font-family: var(--sans);
+  background: radial-gradient(1200px 700px at 10% -10%, #ffffffaa, transparent 60%), var(--bg);
+  background-attachment: fixed;
+  letter-spacing: -0.005em;
+}
+/* 둥근 글꼴은 굵기가 하나라, 강조는 Jua로 */
+h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .care-reason, .emo-label, .memo-label, .how-steps b, .done-btn, .name-chip,
+.cal-n, .cal-e, .cal-w, .cares-kicker, .act-feel, .friend, .int span, .link-btn, .features summary, .feat b, .help-num, .all-done, .bars a, .bars span:first-child,
+.helpful b, .plan a, .strip-legend li, .review-body h3, .cal-sel-title, .act-sec h2, .prose h2, .prose h3, .how h2, .emo-map b {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.pick-title, .cares-title, .act-title, .prose h1, .review-title { font-weight: 400; letter-spacing: -0.01em; }
+.brand-mark i { border-radius: 99px; }
+
+.top { padding-top: 22px; }
+.nav a { border-radius: 99px; }
+.nav a:hover { background: #ffffffcc; }
+
+.btn { border-radius: 99px; font-size: 16px; }
+.btn-main { background: var(--accent); color: var(--ink-mood); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 80%, black); }
+.btn-main:hover { filter: brightness(1.03); }
+.btn-soft { background: #ffffffd9; border: 1.5px solid var(--line); }
+.btn-soft:hover { border-color: var(--accent); }
+.btn-ghost { border: 1.5px solid var(--line); background: #ffffffb3; }
+.link-btn { color: var(--ink-mood); text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+
+.emo { border-radius: var(--r-md); border: 2px solid transparent; background: #ffffffcc; box-shadow: 0 4px 14px -10px rgba(90, 70, 140, 0.35); }
+.emo:hover { border-color: var(--emo); }
+.emo[aria-checked="true"] { background: var(--emo-soft); border-color: var(--emo); box-shadow: 0 8px 22px -12px var(--emo); }
+.emo-swatch { width: 26px; height: 26px; box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.5), 0 2px 6px -2px var(--emo); }
+.emo-label { font-size: 20px; }
+.int span { border: 2px solid var(--line); background: #ffffffcc; }
+.int input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--ink-mood); }
+.memo textarea { border-radius: var(--r-md); border: 2px solid var(--line); background: #ffffffd9; }
+.memo textarea:focus { border-color: var(--accent); }
+
+.cover-canvas { border-radius: 26px; box-shadow: 0 22px 44px -24px rgba(90, 70, 140, 0.45), 0 0 0 6px #ffffffb3; }
+
+.care { border-radius: var(--r-lg); padding: 24px 24px 20px; border: 2px solid color-mix(in srgb, var(--act) 55%, white); box-shadow: 0 10px 28px -22px rgba(90, 70, 140, 0.45); }
+.care::before { display: none; }
+.care.is-done { background: color-mix(in srgb, var(--act) 22%, white); }
+.care-dot { width: 40px; height: 40px; box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.45); }
+.care-title { font-size: 24px; }
+.care-reason { color: var(--sub); font-size: 14px; }
+.care-label { color: var(--ink-mood); font-size: 15px; }
+.care-block { border-top: 2px dotted var(--line); }
+.care-src { border-top: 2px dotted var(--line); }
+.care-q { font-family: var(--sans); font-size: 16px; }
+.name-chip { background: color-mix(in srgb, var(--act) 30%, white); border: 0; font-size: 15px; min-height: 36px; }
+.friend { border: 1.5px solid var(--line); }
+.friend[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink-mood); }
+.done-btn { border: 2px solid var(--act); font-size: 16px; }
+.done-btn[aria-pressed="true"] { background: var(--act); color: var(--ink); }
+.done-btn[aria-pressed="true"] .done-box::after { border-color: var(--ink); }
+.skel { background: linear-gradient(90deg, #f2edfa 25%, #faf7fe 50%, #f2edfa 75%); background-size: 200% 100%; }
+.all-done { border-radius: var(--r-md); border: 2px dashed var(--accent); }
+
+.help { border-radius: var(--r-lg); border: 2px solid #aabfee; }
+.help-call { background: #eff3fd; border-radius: var(--r-sm); }
+.help-num { color: #2d4483; }
+
+.how-steps li { border-radius: var(--r-md); background: #ffffffcc; }
+.how-steps li::before { background: var(--accent); color: var(--ink-mood); font-family: var(--serif); font-weight: 400; }
+.emo-map li { border-radius: var(--r-sm); border-left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--emo) 35%, white), #ffffffcc 40%); }
+
+.cal-day { border-radius: 14px; border: 2px dashed #e4dcf2; }
+.cal-day.has { box-shadow: 0 6px 14px -10px rgba(90, 70, 140, 0.5); }
+.cal-day.has .cal-n, .cal-day.has .cal-e { color: var(--ink); text-shadow: none; }
+.cal-dots i { border-color: rgba(58, 53, 80, 0.5); }
+.cal-dots i.on { background: rgba(58, 53, 80, 0.7); }
+.cal-sel, .cal-empty { border-radius: var(--r-lg); }
+.helpful li, .plan li { border-left: 0; border-radius: var(--r-sm); background: linear-gradient(90deg, color-mix(in srgb, var(--act) 40%, white), #ffffffd9 45%); }
+.strip { border-radius: 99px; }
+.other a { border-left: 0; background: color-mix(in srgb, var(--act) 30%, white); }
+.bar i { border-radius: 99px; }
+.bar { border-radius: 99px; background: #f1ecf8; }
+.friend-list li { border-radius: var(--r-sm); }
+.act-feel { border: 0; background: color-mix(in srgb, var(--emo) 45%, white); }
+.foot { border-top: 2px dotted #e4dcf2; }
+.spot { opacity: 0.45; }
+.m-none .spot { opacity: 0.2; }

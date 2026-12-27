@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import type { MonthReview } from "@/lib/month";
 import { EMOTION } from "@/lib/emotions";
 
-const SERIF = '"Gowun Batang", serif';
-const SANS = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
+const SERIF = '"Jua", "Gowun Dodum", sans-serif';
+const SANS = '"Gowun Dodum", system-ui, sans-serif'; // 둥근 본문 글꼴
 
 /** 이달의 표지: 날마다의 표지 색이 모여 한 장이 된다 */
 function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: number) {
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#1f2029";
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#F6F0FF");
+  bg.addColorStop(1, "#FFF1F5");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
   const pad = w * 0.08;
   const [y, m] = r.month.split("-").map(Number);
@@ -26,19 +29,19 @@ function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: numbe
     const x = pad + (i % cols) * (cell + gap);
     const yy = top + Math.floor(i / cols) * (cell + gap);
     const rec = byDay.get(d);
-    ctx.fillStyle = rec ? rec.color : "rgba(255,255,255,0.08)";
+    ctx.fillStyle = rec ? rec.color : "rgba(120,100,170,0.08)";
     ctx.beginPath();
     ctx.roundRect(x, yy, cell, cell, cell * 0.18);
     ctx.fill();
   }
-  ctx.fillStyle = "rgba(255,255,255,0.7)";
-  ctx.font = `600 ${w * 0.036}px ${SANS}`;
+  ctx.fillStyle = "rgba(58,53,80,0.6)";
+  ctx.font = `400 ${w * 0.036}px ${SANS}`;
   ctx.fillText("이달의 표지", pad, pad + w * 0.03);
-  ctx.fillStyle = "#fff";
-  ctx.font = `700 ${w * 0.15}px ${SERIF}`;
+  ctx.fillStyle = "#3a3550";
+  ctx.font = `400 ${w * 0.15}px ${SERIF}`;
   ctx.fillText(`${y}.${String(m).padStart(2, "0")}`, pad - w * 0.006, pad + w * 0.2);
-  ctx.font = `600 ${w * 0.038}px ${SANS}`;
-  ctx.fillStyle = "rgba(255,255,255,0.86)";
+  ctx.font = `400 ${w * 0.038}px ${SANS}`;
+  ctx.fillStyle = "rgba(58,53,80,0.8)";
   const line = r.topEmotion
     ? `가장 많았던 마음: ${EMOTION[r.topEmotion].label} · 기록 ${r.days.length}일 · 처방 ${r.doneTotal}번`
     : "아직 기록이 없어요";

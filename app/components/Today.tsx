@@ -24,7 +24,7 @@ const INTENSITY = [
   { v: 3, label: "많이" },
 ];
 
-const NEUTRAL = { soft: "#F3F4F7", color: "#B9BDC9", ink: "#2A2C35" };
+const NEUTRAL = { soft: "#F6F3EC", color: "#FFFCF2", ink: "#2A2C35" }; // 감정을 고르기 전: 노란 기가 아주 조금 도는 흰색
 
 function readLocal(key: string) {
   try {

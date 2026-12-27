@@ -513,25 +513,86 @@ body {
   transition: transform 220ms ease, background-color 220ms ease;
 }
 .emo-in {
-  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "sw lb" "sw ht"; column-gap: 11px; row-gap: 1px; align-items: center;
-  height: 100%; padding: 12px 12px 11px;
-  border: 1.5px solid color-mix(in srgb, var(--emo-ink) 55%, white);
-  outline: 1px solid color-mix(in srgb, var(--emo-ink) 30%, white); outline-offset: -5px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--emo) 14%, #fdf9f1), #fdf9f1 70%);
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "sw lb" "sw ht"; column-gap: 12px; row-gap: 1px; align-items: center;
+  height: 100%; padding: 14px 14px 13px; border-radius: 3px;
+  border: 0; outline: 0;
+  /* 그림판: 감정 색이 은은하게 번진 종이 + 오른쪽 위 소인 물결 */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='40' viewBox='0 0 70 40'%3E%3Cg fill='none' stroke='%234a4466' stroke-opacity='.16' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 8c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3Cpath d='M2 16c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3Cpath d='M2 24c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 7px top 7px / 30px auto,
+    radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--emo) 34%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--emo) 12%, #fdf9f1), #fdf9f1);
 }
+/* 감정 물방울: 테두리 없이 한쪽이 뾰족한 물방울 + 감정 색 그라데이션과 빛 */
 .emo .emo-swatch {
-  grid-area: sw; width: 34px; height: 34px; border-radius: 50%; box-shadow: none;
-  background: radial-gradient(circle at 32% 30%, #fff 0 10%, transparent 34%), radial-gradient(circle at 50% 60%, var(--emo), color-mix(in srgb, var(--emo) 55%, white));
-  border: 1.5px solid #fff; outline: 1px solid color-mix(in srgb, var(--emo-ink) 35%, white);
+  grid-area: sw; width: 30px; height: 30px; margin: 4px 4px 0 2px;
+  border: 0; outline: 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background:
+    radial-gradient(circle at 38% 62%, rgba(255, 255, 255, 0.95) 0 9%, transparent 26%),
+    linear-gradient(225deg, color-mix(in srgb, var(--emo) 55%, white) 0%, var(--emo) 55%, color-mix(in srgb, var(--emo) 75%, var(--emo-ink)) 100%);
+  box-shadow: 0 6px 12px -5px color-mix(in srgb, var(--emo) 85%, transparent);
+  transition: transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+.emo.emo:hover .emo-swatch { transform: rotate(-45deg) scale(1.08) translate(-1px, 1px); }
 .emo .emo-label { font-size: 19px; color: color-mix(in srgb, var(--emo-ink) 80%, #3a3550); line-height: 1.25; }
 .emo .emo-hint { font-size: 12.5px; color: #7a7494; line-height: 1.35; }
 .emo.emo:hover { transform: translateY(-3px) rotate(-1deg); border: 0; }
 .emo.emo[aria-checked="true"] { transform: translateY(-4px) rotate(-1.5deg); background: color-mix(in srgb, var(--emo) 35%, #fdf9f1); border: 0; }
-.emo.emo[aria-checked="true"] .emo-in { background: linear-gradient(160deg, color-mix(in srgb, var(--emo) 45%, #fdf9f1), color-mix(in srgb, var(--emo) 15%, #fdf9f1)); border-color: var(--emo-ink); }
+.emo.emo[aria-checked="true"] .emo-in {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='40' viewBox='0 0 70 40'%3E%3Cg fill='none' stroke='%234a4466' stroke-opacity='.3' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 8c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3Cpath d='M2 16c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3Cpath d='M2 24c6-4 10 4 16 0s10 4 16 0 10 4 16 0 10 4 16 0'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 7px top 7px / 30px auto,
+    radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--emo) 60%, transparent), transparent 75%),
+    linear-gradient(160deg, color-mix(in srgb, var(--emo) 38%, #fdf9f1), color-mix(in srgb, var(--emo) 14%, #fdf9f1));
+}
 @media (prefers-reduced-motion: reduce) { .emo.emo:hover, .emo.emo[aria-checked="true"] { transform: none; } }
 
 /* 이름 글꼴: 둥근 영문 글꼴 */
 .brand-name { display: block; width: 172px; height: auto; overflow: visible; }
 .brand-name text { font-family: "Comfortaa", var(--sans); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
 @media (max-width: 640px) { .brand-name { width: 148px; } }
+
+/* ───────── 처방 화면 배치: 표지와 본문 위쪽을 맞추고, 카드 안 간격을 한 리듬(8px 배수)으로 ───────── */
+.today { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 64px; padding-top: 8px; }
+.today-cover { top: 28px; }
+.today-cover .cover-actions { justify-content: center; gap: 10px; margin-top: 18px; }
+.today-main { max-width: 760px; }
+.cares-head { padding-top: 4px; }
+.cares-kicker { font-size: 15px; margin: 0 0 4px; }
+.cares-title { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.28; margin: 0 0 12px; }
+.cares-sub { font-size: 16px; line-height: 1.6; }
+.cares-tools { gap: 20px; margin-top: 16px; }
+.cares { gap: 24px; margin-top: 32px; }
+
+.care { padding: 28px 32px 24px; }
+.care-head { align-items: center; gap: 16px; }
+.care-dot {
+  width: 40px; height: 40px; margin: 0 4px 0 2px; border: 0; box-shadow: 0 8px 14px -6px color-mix(in srgb, var(--act) 90%, transparent);
+  border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background:
+    radial-gradient(circle at 38% 62%, rgba(255, 255, 255, 0.95) 0 9%, transparent 26%),
+    linear-gradient(225deg, color-mix(in srgb, var(--act) 55%, white), var(--act) 55%, color-mix(in srgb, var(--act) 80%, #3a3550));
+}
+.care-reason { font-size: 13.5px; margin: 0 0 2px; }
+.care-title { font-size: 24px; line-height: 1.3; }
+.care-why { font-size: 15px; margin-top: 4px; }
+.care-data { margin-top: 20px; padding-left: 62px; }
+.care-block { padding: 16px 0; }
+.care-block:first-child { border-top: 1px solid rgba(120, 110, 170, 0.12); }
+.care-label { font-size: 14px; margin: 0 0 10px; }
+.care-note { font-size: 14px; margin-top: 8px; line-height: 1.55; }
+.names, .friends { gap: 8px; }
+.name-chip { min-height: 36px; padding: 6px 14px; font-size: 14.5px; background: color-mix(in srgb, var(--act) 26%, white); border: 0; }
+.friend { min-height: 34px; padding: 5px 14px; font-size: 14px; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(120, 110, 170, 0.18); }
+.care-q { font-size: 16px; line-height: 1.6; }
+.care-src { margin-top: 4px; padding-top: 14px; font-size: 12.5px; line-height: 1.6; }
+.done-btn { margin: 20px 0 0 62px; min-height: 46px; padding: 10px 20px 10px 14px; background: rgba(255, 255, 255, 0.8); border: 1.5px solid color-mix(in srgb, var(--act) 80%, #ffffff); }
+.all-done { margin-top: 24px; }
+@media (max-width: 900px) {
+  .today { grid-template-columns: 1fr; gap: 32px; }
+  .today-main { max-width: none; }
+}
+@media (max-width: 600px) {
+  .care { padding: 22px 18px 20px; }
+  .care-data { padding-left: 0; margin-top: 16px; }
+  .done-btn { margin-left: 0; }
+  .care-title { font-size: 21px; }
+}

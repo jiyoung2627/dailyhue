@@ -86,12 +86,14 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.strokeRect(f2, f2, w - f2 * 2, h - f2 * 2);
 
   // 네 귀퉁이 꽃무늬
-  const rr = w * 0.04;
+  // 네 귀퉁이 꽃무늬: 바깥 테두리와 안쪽 테두리 사이에 쏙 들어가게 (선과 겹치지 않음)
+  const rr = w * 0.026;
+  const ci = f2 + rr + w * 0.012;
   for (const [x, y] of [
-    [f, f],
-    [w - f, f],
-    [f, h - f],
-    [w - f, h - f],
+    [ci, ci],
+    [w - ci, ci],
+    [ci, h - ci],
+    [w - ci, h - ci],
   ])
     rosette(ctx, x, y, rr, frame);
 

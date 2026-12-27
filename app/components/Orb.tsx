@@ -18,6 +18,7 @@ const hx = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16)
 
 export default function Orb({ colors, size = 280, label }: { colors: string[]; size?: number; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const hitRef = useRef<HTMLDivElement>(null);
   const rawRef = useRef(colors);
   rawRef.current = colors;
   const colorsRef = useRef(colors.map((c) => soften(c)));
@@ -25,7 +26,8 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
 
   useEffect(() => {
     const c = ref.current;
-    if (!c) return;
+    const hit = hitRef.current;
+    if (!c || !hit) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,7 +44,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     const blobPos: { x: number; y: number }[] = [];
     const geo = () => {
       const w = c.width;
-      return { w, cx: w / 2, R: w * 0.3 }; // 둘레에 물이 튈 자리를 남긴다
+      return { w, cx: w / 2, R: w * 0.2 }; // 둘레에 비눗방울이 떠다닐 넓은 자리를 남긴다
     };
 
     // 물방울 가장자리: 거의 완전한 원 + 아주 잔잔한 떨림 (+ 당긴 쪽만 매끈하게 늘어남)
@@ -143,7 +145,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       const edge = ctx.createRadialGradient(cx, cx, R * 0.7, cx, cx, R * 1.02);
       edge.addColorStop(0, "rgba(140,155,210,0)");
       edge.addColorStop(0.8, "rgba(255,255,255,0.08)");
-      edge.addColorStop(1, "rgba(255,255,255,0.4)");
+      edge.addColorStop(1, "rgba(255,255,255,0.3)");
       ctx.fillStyle = edge;
       ctx.fillRect(0, 0, w, w);
 
@@ -181,13 +183,12 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       ctx.fill();
       ctx.restore();
 
-      // 7) 성스러운 빛 테두리: 바깥으로 번지는 흰 후광 + 천천히 숨 쉬듯 밝아지는 빛 테두리 + 아주 옅은 무지갯빛
-      const breathe = 0.8 + 0.2 * Math.sin(t * 1.1);
-      const halo = ctx.createRadialGradient(cx, cx, R * 0.92, cx, cx, R * 1.32);
-      halo.addColorStop(0, `rgba(255,255,255,${0.95 * breathe})`);
-      halo.addColorStop(0.18, `rgba(240,232,255,${0.6 * breathe})`);
-      halo.addColorStop(0.5, `rgba(228,220,255,${0.25 * breathe})`);
-      halo.addColorStop(1, "rgba(228,220,255,0)");
+      // 7) 비눗방울처럼: 선 없이, 둘레에 아주 옅은 빛과 무지갯빛 막만 남긴다
+      const breathe = 0.85 + 0.15 * Math.sin(t * 1.1);
+      const halo = ctx.createRadialGradient(cx, cx, R * 0.96, cx, cx, R * 1.25);
+      halo.addColorStop(0, `rgba(255,255,255,${0.55 * breathe})`);
+      halo.addColorStop(0.3, `rgba(238,230,255,${0.22 * breathe})`);
+      halo.addColorStop(1, "rgba(238,230,255,0)");
       ctx.save();
       ctx.fillStyle = halo;
       ctx.beginPath();
@@ -195,26 +196,13 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       shape(t, cx, R, true);
       ctx.fill("evenodd");
       ctx.restore();
-
-      ctx.save();
-      shape(t, cx, R);
-      ctx.shadowColor = `rgba(214,200,255,${breathe})`;
-      ctx.shadowBlur = w * 0.05;
-      ctx.strokeStyle = "rgba(255,255,255,0.95)";
-      ctx.lineWidth = w * 0.006;
-      ctx.stroke();
-      ctx.shadowBlur = w * 0.02;
-      ctx.stroke();
-      ctx.restore();
-
-      // 무지갯빛 결: 테두리를 따라 아주 옅게 천천히 돈다
       const cg = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
       if (cg) {
         const g = cg.call(ctx, t * 0.15, cx, cx);
-        ["#ffd6e6", "#e6dcff", "#d4f0ff", "#ddf7e8", "#fff0d6", "#ffd6e6"].forEach((col, i, arr) => g.addColorStop(i / (arr.length - 1), col + "aa"));
-        shape(t, cx, R * 0.975);
+        ["#ffd6e6", "#e6dcff", "#d4f0ff", "#ddf7e8", "#fff0d6", "#ffd6e6"].forEach((col, i, arr) => g.addColorStop(i / (arr.length - 1), col + "55"));
+        shape(t, cx, R * 0.99);
         ctx.strokeStyle = g;
-        ctx.lineWidth = w * 0.008;
+        ctx.lineWidth = w * 0.004;
         ctx.stroke();
       }
       drawDrops(ms);
@@ -235,23 +223,23 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
           col = colors0[i];
         }
       });
-      const n = 7 + Math.floor(Math.random() * 3);
+      const n = 3 + Math.floor(Math.random() * 3);
       for (let k = 0; k < n; k++) {
         const a = pull.angle + (Math.random() - 0.5) * 1.9;
-        const sp = w * (0.0025 + Math.random() * 0.004);
+        const sp = w * (0.0008 + Math.random() * 0.0012);
         drops.push({
           x: ex + (Math.random() - 0.5) * w * 0.02,
           y: ey + (Math.random() - 0.5) * w * 0.02,
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp,
-          r: w * (k === 0 ? 0.045 : 0.012 + Math.random() * 0.028),
+          r: w * (k === 0 ? 0.026 : 0.01 + Math.random() * 0.014),
           col,
-          life: 1 + Math.random() * 0.6, // 방울마다 터지는 때가 다르다
+          life: 1 + Math.random() * 0.5, // 방울마다 터지는 때가 다르다
           seed: Math.random() * 10,
           born: 0,
         });
       }
-      if (drops.length > 40) drops.splice(0, drops.length - 40);
+      if (drops.length > 16) drops.splice(0, drops.length - 16);
       pull.target = 0;
       pull.vel = -pull.amp * 0.7;
       burst = true;
@@ -264,18 +252,18 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       const t = ms / 1000;
       for (let k = drops.length - 1; k >= 0; k--) {
         const d = drops[k];
-        d.born = Math.min(1, d.born + 0.12 * dt); // 작게 시작해 부풀어 오른다
-        d.vy -= w * 0.00003 * dt; // 가볍게 위로 떠오른다
-        d.vx *= 0.97;
-        d.vy *= 0.985;
-        d.x += (d.vx + Math.sin(t * 2 + d.seed) * w * 0.0007) * dt; // 좌우로 살랑
+        d.born = Math.min(1, d.born + 0.05 * dt); // 작게 시작해 부풀어 오른다
+        d.vy -= w * 0.000012 * dt; // 가볍게 위로 떠오른다
+        d.vx *= 0.985;
+        d.vy *= 0.99;
+        d.x += (d.vx + Math.sin(t * 1.1 + d.seed) * w * 0.00035) * dt; // 좌우로 살랑
         d.y += d.vy * dt;
-        d.life -= 0.009 * dt;
+        d.life -= 0.0045 * dt;
         if (d.life <= -0.12) {
           drops.splice(k, 1);
           continue;
         }
-        const wob = 1 + 0.04 * Math.sin(t * 5 + d.seed);
+        const wob = 1 + 0.035 * Math.sin(t * 2.4 + d.seed);
         if (d.life > 0) {
           const r = d.r * d.born;
           ctx.save();
@@ -284,8 +272,8 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
           // 속은 거의 투명, 가장자리만 은은한 색
           const body = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
           body.addColorStop(0, "rgba(255,255,255,0.04)");
-          body.addColorStop(0.8, d.col + "33");
-          body.addColorStop(1, "rgba(255,255,255,0.35)");
+          body.addColorStop(0.75, d.col + "22");
+          body.addColorStop(1, "rgba(255,255,255,0.45)");
           ctx.fillStyle = body;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -297,13 +285,10 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
             ["#ffc4dc", "#d6c8ff", "#bfe6ff", "#c9f2d8", "#fff0bf", "#ffc4dc"].forEach((c2, i, arr) => g.addColorStop(i / (arr.length - 1), c2));
             ctx.strokeStyle = g;
           } else ctx.strokeStyle = "rgba(200,190,240,0.9)";
-          ctx.lineWidth = Math.max(1, r * 0.09);
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = Math.max(0.7, r * 0.035);
           ctx.stroke();
-          ctx.strokeStyle = "rgba(255,255,255,0.7)";
-          ctx.lineWidth = Math.max(0.8, r * 0.03);
-          ctx.beginPath();
-          ctx.arc(0, 0, r * 0.97, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.globalAlpha = 1;
           // 반짝이는 빛 두 점
           ctx.fillStyle = "rgba(255,255,255,0.95)";
           ctx.beginPath();
@@ -353,7 +338,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     };
     const onDown = (e: PointerEvent) => {
       pressed = true;
-      c.setPointerCapture(e.pointerId);
+      hit.setPointerCapture(e.pointerId);
       onMove(e);
     };
     const onUp = () => {
@@ -370,12 +355,12 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     const onTouchEnd = () => {
       hover.on = false;
     };
-    c.addEventListener("pointerdown", onDown);
-    c.addEventListener("pointermove", onMove);
-    c.addEventListener("pointerup", onUp);
-    c.addEventListener("pointercancel", onUp);
-    c.addEventListener("pointerleave", onLeave);
-    c.addEventListener("touchend", onTouchEnd);
+    hit.addEventListener("pointerdown", onDown);
+    hit.addEventListener("pointermove", onMove);
+    hit.addEventListener("pointerup", onUp);
+    hit.addEventListener("pointercancel", onUp);
+    hit.addEventListener("pointerleave", onLeave);
+    hit.addEventListener("touchend", onTouchEnd);
 
     const loop = (ms: number) => {
       if (!live) return;
@@ -388,7 +373,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(loop);
       clearTimeout(sleepTimer);
-      sleepTimer = window.setTimeout(() => cancelAnimationFrame(raf), 4000);
+      sleepTimer = window.setTimeout(() => cancelAnimationFrame(raf), 7000);
     };
     if (reduce) draw(0);
     else raf = requestAnimationFrame(loop);
@@ -397,22 +382,20 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       live = false;
       cancelAnimationFrame(raf);
       clearTimeout(sleepTimer);
-      c.removeEventListener("pointerdown", onDown);
-      c.removeEventListener("pointermove", onMove);
-      c.removeEventListener("pointerup", onUp);
-      c.removeEventListener("pointercancel", onUp);
-      c.removeEventListener("pointerleave", onLeave);
-      c.removeEventListener("touchend", onTouchEnd);
+      hit.removeEventListener("pointerdown", onDown);
+      hit.removeEventListener("pointermove", onMove);
+      hit.removeEventListener("pointerup", onUp);
+      hit.removeEventListener("pointercancel", onUp);
+      hit.removeEventListener("pointerleave", onLeave);
+      hit.removeEventListener("touchend", onTouchEnd);
     };
   }, []);
 
+  // 캔버스는 비눗방울이 떠다닐 수 있게 넓고, 만지는 자리(hit)는 물방울 둘레만큼만: 나머지 자리에서는 화면이 평소처럼 스크롤된다
   return (
-    <canvas
-      ref={ref}
-      className="orb"
-      style={{ width: size }}
-      role="img"
-      aria-label={label ?? "여러 색이 섞인 투명한 물방울. 마우스를 올리면 그 색이 퍼져요"}
-    />
+    <div className="orb-wrap" style={{ width: size, height: size, marginLeft: `calc(50% - ${size / 2}px)`, marginRight: `calc(50% - ${size / 2}px)` }}>
+      <canvas ref={ref} className="orb" role="img" aria-label={label ?? "여러 색이 섞인 투명한 물방울. 마우스를 올리면 그 색이 퍼져요"} />
+      <div ref={hitRef} className="orb-hit" aria-hidden />
+    </div>
   );
 }

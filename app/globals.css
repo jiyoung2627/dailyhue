@@ -532,4 +532,6 @@ body {
 @media (prefers-reduced-motion: reduce) { .emo.emo:hover, .emo.emo[aria-checked="true"] { transform: none; } }
 
 /* 이름 글꼴: 둥근 영문 글꼴 */
-.brand-name { font-family: "Nunito", var(--sans); font-weight: 800; }
+.brand-name { display: block; width: 172px; height: auto; overflow: visible; }
+.brand-name text { font-family: "Comfortaa", var(--sans); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
+@media (max-width: 640px) { .brand-name { width: 148px; } }

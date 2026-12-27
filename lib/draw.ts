@@ -4,7 +4,7 @@ import { mix } from "./cover";
 /**
  * 표지 그리기 (브라우저 canvas). 화면에 보이는 표지와 내려받는 그림이 같은 함수로 그려진다.
  * 우표 모양(3:4): 가장자리 톱니 구멍, 크림색 종이, 이중 테두리와 네 귀퉁이 꽃무늬,
- * 가운데 창에는 오늘의 색(감정 + 한 일)과 날짜·감정, 아래에는 한 일과 데이터 무늬.
+ * 가운데 창에는 오늘의 색(감정 + 한 일)이 물감처럼 번져 섞이고, 그 위에 날짜·감정, 아래에는 한 일과 데이터 무늬.
  */
 export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string };
 
@@ -124,33 +124,55 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.roundRect(wx, wy, ww, wh, w * 0.018);
   ctx.clip();
 
-  const g = ctx.createLinearGradient(wx, wy, wx + ww * 0.25, wy + wh);
-  let at = 0;
-  spec.stops.forEach((s, i) => {
-    const mid = at + s.share / 2;
-    if (i === 0) g.addColorStop(0, s.color);
-    g.addColorStop(Math.min(1, Math.max(0, mid)), s.color);
-    at += s.share;
-  });
-  g.addColorStop(1, spec.stops[spec.stops.length - 1].color);
-  ctx.fillStyle = g;
+  // 물감처럼: 감정 색을 옅게 깐 종이 위에, 색마다 여러 방울이 번져 겹친다.
+  // 방울 크기는 그 색의 몫만큼, 자리는 천천히 흘러 다녀서 색이 계속 서로 스며든다.
+  ctx.fillStyle = mix(spec.stops[0].color, "#ffffff", 0.35);
   ctx.fillRect(wx, wy, ww, wh);
-
-  // 한 일이 있으면 그 색이 물결처럼 올라온다 (세기는 AI 의견이 엇갈린 정도)
-  const amp = (0.012 + 0.03 * spec.wave) * wh;
-  spec.stops.slice(1).forEach((s, i) => {
-    const base = wy + wh * (1 - spec.progress * 0.62 + i * 0.05);
+  const diag = Math.hypot(ww, wh);
+  // 색을 번갈아 한 방울씩 얹어서, 나중 색이 앞 색을 덮어 버리지 않고 고루 섞이게 한다
+  for (let k = 0; k < 4; k++) {
+    spec.stops.forEach((s, si) => {
+      if (si > 0 && k === 3) return;
+      const seed = si * 7.3 + k * 2.1;
+      // 감정 색은 위쪽에, 한 일의 색은 아래쪽부터 번져 올라온다
+      const baseY = si === 0 ? 0.3 : 0.55 + ((si - 1) % 3) * 0.12;
+      const rnd = (((Math.sin(seed * 12.9898) * 43758.5453) % 1) + 1) % 1; // 방울마다 정해진 자리 (매번 같다)
+      const bx = wx + ww * (0.15 + 0.7 * rnd);
+      const by = wy + wh * baseY;
+      const x = bx + Math.sin(phase * 0.55 + seed) * ww * 0.16;
+      const y = by + Math.cos(phase * 0.45 + seed * 1.7) * wh * 0.12;
+      const r = diag * (0.18 + 0.5 * Math.sqrt(Math.max(0, s.share))) * (0.85 + 0.15 * Math.sin(phase * 0.7 + seed));
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const c = mix(s.color, "#ffffff", 0.06);
+      g.addColorStop(0, c + "bf");
+      g.addColorStop(0.45, c + "80");
+      g.addColorStop(0.75, c + "2e");
+      g.addColorStop(1, c + "00");
+      ctx.fillStyle = g;
+      ctx.fillRect(wx, wy, ww, wh);
+    });
+  }
+  // 물감이 마르며 남는 가장자리 결: 아주 옅은 물자국 고리
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  spec.stops.slice(1).forEach((s, si) => {
+    const x = wx + ww * (0.3 + 0.4 * ((si * 0.37) % 1)) + Math.sin(phase * 0.4 + si) * ww * 0.08;
+    const y = wy + wh * (0.62 + si * 0.08);
+    const r = diag * (0.12 + 0.25 * Math.sqrt(s.share));
+    ctx.strokeStyle = mix(s.color, "#3a3550", 0.3);
+    ctx.lineWidth = w * 0.004;
     ctx.beginPath();
-    ctx.moveTo(wx, wy + wh);
-    for (let x = wx; x <= wx + ww + 1; x += ww / 48) {
-      const y = base + Math.sin(((x - wx) / ww) * Math.PI * 2 * (1.2 + i * 0.4) + phase + i) * amp;
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(wx + ww, wy + wh);
-    ctx.closePath();
-    ctx.fillStyle = mix(s.color, "#ffffff", 0.18) + "c8";
-    ctx.fill();
+    ctx.ellipse(x, y, r, r * 0.72, 0.3 + si, 0, Math.PI * 2);
+    ctx.stroke();
   });
+  ctx.restore();
+  // 종이 결: 물감이 고이는 작은 알갱이
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  for (let i = 0; i < 70; i++) {
+    const x = wx + (((i * 73) % 100) / 100) * ww;
+    const y = wy + (((i * 41 + 17) % 100) / 100) * wh;
+    ctx.fillRect(x, y, w * 0.004, w * 0.004);
+  }
 
   // 위쪽 은은한 빛 (첫 화면 물방울과 같은 결)
   const glow = ctx.createRadialGradient(wx + ww * 0.25, wy + wh * 0.15, 0, wx + ww * 0.25, wy + wh * 0.15, ww * 0.7);

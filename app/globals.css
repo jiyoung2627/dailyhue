@@ -685,3 +685,31 @@ body {
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 30px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (max-width: 480px) { .toast-text { display: none; } }
 @media (prefers-reduced-motion: reduce) { .toast, .postmark, .tape, .today.finale .stamp-stage, .finale-head { animation: none; } }
+
+/* ───────── 바뀔 때 자연스럽게 ───────── */
+/* 페이지 옮길 때 */
+.page-enter { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+/* 첫 인사 → 감정 고르기 → 처방: 화면이 바뀔 때 */
+.today.enter { animation: page-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pick, .cares-wrap { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* 감정 우표·처방 카드가 차례로 떠오른다 */
+.emotions .emo { animation: card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.emotions .emo:nth-child(2) { animation-delay: 40ms; } .emotions .emo:nth-child(3) { animation-delay: 80ms; } .emotions .emo:nth-child(4) { animation-delay: 120ms; }
+.emotions .emo:nth-child(5) { animation-delay: 160ms; } .emotions .emo:nth-child(6) { animation-delay: 200ms; } .emotions .emo:nth-child(7) { animation-delay: 240ms; } .emotions .emo:nth-child(8) { animation-delay: 280ms; }
+.cares .care { animation: card-in 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.cares .care:nth-child(2) { animation-delay: 90ms; } .cares .care:nth-child(3) { animation-delay: 180ms; }
+@keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* 했어요: 카드 색이 물들듯 천천히, 버튼은 톡 */
+.care { transition: background-color 700ms ease, box-shadow 400ms ease; }
+.done-btn[aria-pressed="true"] { animation: done-pop 460ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes done-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.05); } 100% { transform: none; } }
+/* 세기 고르기·AI 친구 고르기: 색이 부드럽게 */
+.int span, .friend, .nav a { transition: background-color 260ms ease, color 260ms ease, box-shadow 260ms ease, transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* 고르기 버튼 글자가 바뀔 때 */
+.pick-actions .btn-main:not(:disabled) { animation: card-in 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* 링크 밑줄이 스르륵 */
+.link-btn { transition: text-decoration-color 240ms ease, transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .today.enter, .pick, .cares-wrap, .emotions .emo, .cares .care, .done-btn[aria-pressed="true"], .pick-actions .btn-main { animation: none !important; }
+}

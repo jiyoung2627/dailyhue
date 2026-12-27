@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CoverSpec } from "@/lib/cover";
+import type { CoverSpec, CoverStop } from "@/lib/cover";
 import { drawCover, type CoverText } from "@/lib/draw";
 
 /** 표지: 화면에 그리고, 같은 그림을 저장·공유한다 */
@@ -21,6 +21,8 @@ export default function CoverCanvas({
   actions?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // 화면에 보이는 색의 몫: 목표(spec)로 천천히 다가가서, 새 색이 물감처럼 번져 들어온다
+  const shown = useRef<Map<string, number>>(new Map());
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -39,8 +41,25 @@ export default function CoverCanvas({
         c.height = h;
       }
       const ctx = c.getContext("2d");
-      if (ctx) drawCover(ctx, spec, text, w, h, phase, pattern);
+      if (ctx) drawCover(ctx, tweened(), text, w, h, phase, pattern);
     };
+    const tweened = (): CoverSpec => {
+      if (reduce) return spec;
+      const m = shown.current;
+      let moving = false;
+      const stops: CoverStop[] = spec.stops.map((st, i) => {
+        const key = st.color + i;
+        const cur = m.get(key) ?? (m.size === 0 ? st.share : 0);
+        const next = cur + (st.share - cur) * 0.035;
+        if (Math.abs(next - st.share) > 0.002) moving = true;
+        m.set(key, next);
+        return { ...st, share: next };
+      });
+      for (const k of [...m.keys()]) if (!spec.stops.some((st, i) => st.color + i === k)) m.delete(k);
+      settling = moving;
+      return { ...spec, stops };
+    };
+    let settling = false;
     const loop = (t: number) => {
       if (stopped) return;
       paint(t / 1400);
@@ -50,7 +69,15 @@ export default function CoverCanvas({
     document.fonts?.ready.then(() => {
       if (stopped) return;
       if (animate && !reduce) raf = requestAnimationFrame(loop);
-      else paint(0);
+      else {
+        // 무늬 움직임을 꺼도 색이 번지는 동안만은 그린다
+        const settle = () => {
+          if (stopped) return;
+          paint(0);
+          if (settling) raf = requestAnimationFrame(settle);
+        };
+        settle();
+      }
     });
     const ro = new ResizeObserver(() => paint(0));
     ro.observe(c);

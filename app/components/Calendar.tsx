@@ -194,6 +194,12 @@ export default function Calendar() {
       {review.days.length > 0 && (
         <section className="review" aria-labelledby="review-title">
           <div className="review-head">
+            <span className="review-drops" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+            <p className="review-kicker">한 달 돌아보기</p>
             <h2 id="review-title" className="review-title">
               {m}월 돌아보기
             </h2>

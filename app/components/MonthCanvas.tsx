@@ -14,12 +14,13 @@ function mixHex(a: string, b: string, t: number) {
   const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
   return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
+// 수채 물감 방울: 광택 없이 납작하고, 속은 맑고 가장자리에 물감이 고여 살짝 진하다
 function dab(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, color: string, seed: number) {
-  const N = 9;
+  const N = 14;
   const pts = Array.from({ length: N }, (_, k) => {
     const a = (k / N) * Math.PI * 2;
-    const rr = r * (0.9 + 0.12 * Math.sin(k * 2.3 + seed * 1.7) + 0.06 * Math.cos(k * 3.1 + seed));
-    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.94];
+    const rr = r * (0.95 + 0.05 * Math.sin(k * 2.7 + seed * 1.9) + 0.03 * Math.cos(k * 4.3 + seed));
+    return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
   });
   ctx.beginPath();
   for (let k = 0; k <= N; k++) {
@@ -31,16 +32,15 @@ function dab(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, c
     else ctx.quadraticCurveTo(x1, y1, mx, my);
   }
   ctx.closePath();
-  const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r * 1.15);
-  g.addColorStop(0, mixHex(color, "#ffffff", 0.4));
-  g.addColorStop(0.6, color);
-  g.addColorStop(1, mixHex(color, "#5d4f8a", 0.22));
+  const g = ctx.createRadialGradient(cx - r * 0.15, cy - r * 0.1, 0, cx, cy, r * 1.05);
+  g.addColorStop(0, mixHex(color, "#ffffff", 0.3) + "e0");
+  g.addColorStop(0.75, color + "ee");
+  g.addColorStop(1, mixHex(color, "#5d4f8a", 0.28));
   ctx.fillStyle = g;
   ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
-  ctx.beginPath();
-  ctx.ellipse(cx - r * 0.35, cy - r * 0.35, r * 0.28, r * 0.15, -0.6, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.strokeStyle = mixHex(color, "#5d4f8a", 0.3) + "99";
+  ctx.lineWidth = Math.max(1, r * 0.06);
+  ctx.stroke();
 }
 
 function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: number) {
@@ -70,19 +70,21 @@ function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: numbe
     const i = first + d - 1;
     const x = pad + (i % cols) * (cell + gap);
     const yy = top + Math.floor(i / cols) * (cell + gap);
-    // 물감 칸 (오목한 우물)
-    ctx.beginPath();
-    ctx.roundRect(x, yy, cell, cell, cell * 0.28);
-    const well = ctx.createLinearGradient(x, yy, x, yy + cell);
-    well.addColorStop(0, "rgba(232,226,244,0.9)");
-    well.addColorStop(1, "rgba(255,255,255,0.95)");
-    ctx.fillStyle = well;
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.95)";
-    ctx.lineWidth = w * 0.003;
-    ctx.stroke();
+    // 빈 날: 옅은 점선 동그라미 / 기록한 날: 그날 색 물감 방울
+    const ccx = x + cell / 2;
+    const ccy = yy + cell / 2;
     const rec = byDay.get(d);
-    if (rec) dab(ctx, x + cell / 2, yy + cell / 2, cell * 0.36, rec.color, d);
+    if (rec) dab(ctx, ccx, ccy, cell * 0.42, rec.color, d);
+    else {
+      ctx.save();
+      ctx.setLineDash([cell * 0.06, cell * 0.06]);
+      ctx.strokeStyle = "rgba(150,140,190,0.3)";
+      ctx.lineWidth = Math.max(1, cell * 0.025);
+      ctx.beginPath();
+      ctx.arc(ccx, ccy, cell * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   ctx.textBaseline = "alphabetic";

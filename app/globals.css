@@ -984,3 +984,18 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 .tool-ic-pal { border-radius: 50%; background: conic-gradient(#ffd0dc 0 25%, #ffe7ad 0 50%, #c6e6ef 0 75%, #ddd6f5 0); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7); }
 /* 오른쪽 칸 글을 살짝 안쪽으로 */
 .cares-head, .pick > .pick-title, .pick > .pick-sub { padding-left: 14px; }
+
+/* 한 달 돌아보기: 더 아래로, 더 눈에 띄게 */
+.review { margin-top: 120px; position: relative; }
+.review::before { content: ""; position: absolute; left: 50%; top: -60px; width: min(520px, 70%); height: 1px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(170, 150, 220, 0.5), transparent); }
+.review-head { margin-bottom: 36px; }
+.review-drops { display: inline-flex; gap: 8px; margin-bottom: 10px; }
+.review-drops i { width: 16px; height: 16px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); animation: drop-float 3s ease-in-out infinite;
+  background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #ffb1c3); }
+.review-drops i:nth-child(2) { background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #c6bcec); animation-delay: 0.3s; }
+.review-drops i:nth-child(3) { background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #fff, #a4d5e3); animation-delay: 0.6s; }
+.review-kicker { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #9a8fd0; }
+.review-title { font-size: clamp(32px, 4.6vw, 46px); }
+.review-sub { font-size: 16.5px; }
+@media (prefers-reduced-motion: reduce) { .review-drops i { animation: none; } }

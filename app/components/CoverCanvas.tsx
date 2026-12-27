@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Toast from "./Toast";
 import type { CoverSpec, CoverStop } from "@/lib/cover";
 import { drawCover, type CoverText } from "@/lib/draw";
 
@@ -24,6 +25,7 @@ export default function CoverCanvas({
   // 화면에 보이는 색의 몫: 목표(spec)로 천천히 다가가서, 새 색이 물감처럼 번져 들어온다
   const shown = useRef<Map<string, number>>(new Map());
   const [note, setNote] = useState("");
+  const closeNote = useCallback(() => setNote(""), []);
 
   useEffect(() => {
     const c = ref.current;
@@ -106,7 +108,7 @@ export default function CoverCanvas({
     a.download = fileName;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    setNote("그림으로 저장했어요");
+    setNote("우표를 그림으로 저장했어요! 사진첩이나 다운로드 폴더에서 볼 수 있어요");
   }
 
   async function share() {
@@ -136,11 +138,9 @@ export default function CoverCanvas({
           <button type="button" className="btn btn-soft" onClick={share}>
             공유하기
           </button>
-          <span className="cover-note" role="status">
-            {note}
-          </span>
         </figcaption>
       )}
+      {note && <Toast onClose={closeNote}>{note}</Toast>}
     </figure>
   );
 }

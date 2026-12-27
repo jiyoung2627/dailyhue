@@ -643,7 +643,7 @@ body {
 .finale-title { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 42px); font-weight: 750; letter-spacing: -0.03em; color: #2f2b45; }
 .finale-sub { margin: 0; color: #6f6a86; font-size: 16px; word-break: keep-all; }
 .stamp-stage { position: relative; width: 100%; }
-.today.finale .stamp-stage { width: min(400px, 82vw); animation: stage-in 700ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.today.finale .stamp-stage { width: min(400px, 82vw); animation: stage-in 700ms cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
 .stage-glow { position: absolute; inset: -18% -30%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent); filter: blur(10px); opacity: 0.8; }
 /* 마스킹테이프로 붙여 둔 우표 */
 .tape { position: absolute; top: -10px; z-index: 2; width: 92px; height: 26px; opacity: 0.85; border-radius: 2px;
@@ -688,11 +688,11 @@ body {
 
 /* ───────── 바뀔 때 자연스럽게 ───────── */
 /* 페이지 옮길 때 */
-.page-enter { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.page-enter { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 /* 첫 인사 → 감정 고르기 → 처방: 화면이 바뀔 때 */
-.today.enter { animation: page-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.pick, .cares-wrap { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.today.enter { animation: page-in 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.pick, .cares-wrap { animation: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 /* 감정 우표·처방 카드가 차례로 떠오른다 */
 .emotions .emo { animation: card-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .emotions .emo:nth-child(2) { animation-delay: 40ms; } .emotions .emo:nth-child(3) { animation-delay: 80ms; } .emotions .emo:nth-child(4) { animation-delay: 120ms; }
@@ -789,9 +789,9 @@ body {
 .care.is-done .care-head { background: linear-gradient(135deg, color-mix(in srgb, var(--act) 60%, #fff), color-mix(in srgb, var(--act) 30%, #fff)); }
 
 /* ───────── 오늘의 우표 (처방을 다 한 날의 끝 화면) ───────── */
-.stampday { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 40px; animation: page-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stampday { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 40px; animation: page-in 640ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .stampday-head { margin-bottom: 30px; }
-.stampday .stamp-stage { width: min(380px, 80vw); animation: stage-in 760ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.stampday .stamp-stage { width: min(380px, 80vw); animation: stage-in 760ms cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
 .stampday .cover-actions { justify-content: center; }
 .tomorrow { width: min(640px, 100%); margin-top: 40px; display: grid; gap: 16px; text-align: left; animation: card-in 700ms 500ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .tomorrow-wait, .album {
@@ -842,3 +842,43 @@ a.btn { text-decoration: none; }
 .cal-day.has { padding: 12% 13% 11%; }
 .cal-day.has .cal-n, .cal-day.has .cal-e { text-shadow: 0 0 5px rgba(255, 255, 255, 0.95); }
 .toast-text-keep { display: inline !important; white-space: normal; }
+
+/* 했어요 체크: 동그라미 정중앙에 */
+.done-box { display: inline-block; flex: none; box-sizing: border-box; width: 24px; height: 24px; }
+.done-btn[aria-pressed="true"] .done-box::after {
+  left: 50%; top: 46%; width: 6px; height: 11px; border-width: 0 2.5px 2.5px 0; border-color: #3a3550;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* 지금은 어떤 게 필요해요? */
+.needs { border: 0; padding: 0; margin: 26px 0 0; }
+.needs legend { padding: 0; margin-bottom: 10px; font-weight: 650; font-size: 15px; color: #3a3550; }
+.needs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.need {
+  border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.6); color: #4a4466; cursor: pointer;
+  padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 14.5px; font-weight: 600;
+  box-shadow: 0 4px 14px -10px rgba(120, 110, 170, 0.5);
+  transition: background-color 260ms ease, color 260ms ease, box-shadow 260ms ease, transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.need:hover { transform: translateY(-2px); }
+.need:active { transform: scale(0.94); transition-duration: 90ms; }
+.need[aria-pressed="true"] { background: linear-gradient(100deg, #ffe7ad, #ffd0dc 35%, #ddd6f5 70%, #c6e6ef); color: #3a3550; box-shadow: 0 8px 18px -10px rgba(170, 140, 210, 0.7); }
+.needs:disabled .need { opacity: 0.5; cursor: not-allowed; }
+
+/* 우표 아래 안내 (고르기 전) */
+.cover-hint { margin: 16px 0 0; text-align: center; font-size: 14px; color: #8a85a0; }
+
+/* 바닥: 만든 방법 버튼 */
+.foot-links { margin: 0 0 14px; }
+.foot-btn { min-height: 38px; padding: 7px 16px; font-size: 14px; color: #4a4466; text-decoration: none !important; }
+
+/* 이번 달: 달력 옆 칸에 고른 날의 우표를 크게 */
+.cal-grid-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 40px; }
+.cal-sel { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; padding: 24px; border-radius: 28px; position: sticky; top: 24px;
+  background: rgba(255, 255, 255, 0.62); border: 1px solid #fff; box-shadow: 0 14px 34px -24px rgba(120, 100, 180, 0.55); }
+.cal-sel-cover { width: min(240px, 100%); max-width: none; }
+.cal-sel .cover-actions { flex-direction: row; justify-content: center; }
+.cal-acts { text-align: left; }
+.cal-sel-empty { padding: 36px 24px; }
+.cal-sel-empty .tomorrow-drop { margin-bottom: 6px; }
+@media (max-width: 900px) { .cal-grid-wrap { grid-template-columns: 1fr; } .cal-sel { position: static; } }

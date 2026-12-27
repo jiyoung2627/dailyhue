@@ -13,11 +13,13 @@ export type PrescribeInput = {
   memo?: string;
   recent?: string[]; // 최근에 한 활동 id
   boost?: string[]; // 다음 달 계획에 든 활동 id
+  want?: string[]; // '지금 필요한 것'으로 고른 쪽의 활동 id
+  together?: boolean; // 누군가와 함께하고 싶다고 골랐는지
 };
 
-export type Prescription = { id: string; score: number; reason: "emotion" | "memo" | "plan" };
+export type Prescription = { id: string; score: number; reason: "emotion" | "memo" | "plan" | "want" };
 
-export function prescribe({ emotion, intensity, memo = "", recent = [], boost = [] }: PrescribeInput, count = 3): Prescription[] {
+export function prescribe({ emotion, intensity, memo = "", recent = [], boost = [], want = [], together = false }: PrescribeInput, count = 3): Prescription[] {
   const e = EMOTION[emotion];
   const text = memo.replace(/\s+/g, "");
   const scores = new Map<string, Prescription>();
@@ -37,12 +39,16 @@ export function prescribe({ emotion, intensity, memo = "", recent = [], boost = 
     const cur = scores.get(id);
     if (cur) scores.set(id, { ...cur, score: cur.score + 2, reason: cur.reason === "emotion" ? "plan" : cur.reason });
   }
+  for (const id of want) {
+    const cur = scores.get(id);
+    scores.set(id, cur ? { ...cur, score: cur.score + 2.5, reason: cur.reason === "memo" ? "memo" : "want" } : { id, score: 3, reason: "want" });
+  }
   for (const id of recent) {
     const cur = scores.get(id);
     if (cur) scores.set(id, { ...cur, score: cur.score - 1.5 });
   }
 
-  const heavy = (emotion === "sad" || emotion === "anxious") && intensity >= 3;
+  const heavy = (emotion === "sad" || emotion === "anxious") && (intensity >= 3 || together);
   const memoCare = ACTIVITY.counseling.words.some((w) => text.includes(w));
   if (!heavy && !memoCare) scores.delete("counseling");
   else if (scores.has("counseling")) scores.set("counseling", { ...scores.get("counseling")!, score: Math.max(scores.get("counseling")!.score, 4.5) });

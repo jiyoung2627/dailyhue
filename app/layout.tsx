@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import TopNav from "./components/TopNav";
-import FeaturePanel from "./components/FeaturePanel";
 import "@fontsource/comfortaa/latin-700.css";
 import "./globals.css";
 
@@ -49,9 +48,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <footer className="foot">
           <nav className="foot-links" aria-label="더 보기">
-            <Link href="/method">만든 방법</Link>
+            <Link href="/method" className="btn btn-ghost foot-btn">
+              만든 방법
+            </Link>
           </nav>
-          <FeaturePanel />
           <p>
             처방 속 AI 추천 데이터 출처:{" "}
             <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">

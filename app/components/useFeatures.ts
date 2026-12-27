@@ -1,19 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { DEFAULT_FEATURES, FEATURES_EVENT, readFeatures, type Features } from "@/lib/features";
+import { DEFAULT_FEATURES, type Features } from "@/lib/features";
 
+/** 기능 켜고 끄기 칸을 없애서, 이제 모든 기능이 늘 켜져 있다 (예전에 꺼 둔 값은 쓰지 않는다) */
 export function useFeatures(): Features {
-  const [f, setF] = useState<Features>(DEFAULT_FEATURES);
-  useEffect(() => {
-    const sync = () => setF(readFeatures());
-    sync();
-    window.addEventListener(FEATURES_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(FEATURES_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-  return f;
+  return DEFAULT_FEATURES;
 }

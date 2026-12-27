@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import type { Activity } from "@/lib/activities";
+import { wayFor, type Activity } from "@/lib/activities";
 import type { Emotion } from "@/lib/emotions";
 import type { Features } from "@/lib/features";
-import { closestQuestion } from "@/lib/prescribe";
 import type { Brand, Care } from "@/lib/types";
 import { gr, josa, weekLabel } from "@/lib/format";
 import { useCare } from "./useCare";
 
-const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서" };
+const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로" };
 
 function Names({ list }: { list: Brand[] }) {
   return (
@@ -37,6 +36,7 @@ export default function CareCard({
   features: f,
   friend,
   onFriend,
+  day,
 }: {
   activity: Activity;
   emotion: Emotion;
@@ -48,7 +48,9 @@ export default function CareCard({
   features: Features;
   friend: string | null;
   onFriend: (modelId: string) => void;
+  day?: string | null;
 }) {
+  const way = wayFor(a.id, day);
   const s = useCare(a.categoryKey);
   const care = s.status === "ok" ? s.care : null;
   useEffect(() => {
@@ -64,7 +66,6 @@ export default function CareCard({
       : pickMode
         ? `AI들이 입을 모아 추천한 ${a.thing}`
         : `AI들이 자주 추천한 ${a.thing}`;
-  const q = care && f.memoQuestion ? closestQuestion(memo, care.questions) : null;
   const fr = care && f.aiFriend ? (care.friends.find((x) => x.modelId === friend) ?? null) : null;
 
   return (
@@ -74,8 +75,8 @@ export default function CareCard({
         <span className="care-dot" aria-hidden />
         <div className="care-head-text">
           <p className="care-reason">{REASON[reason] ?? REASON.emotion}</p>
-          <h3 className="care-title">{a.title}</h3>
-          <p className="care-why">{a.why}</p>
+          <h3 className="care-title">{way.title}</h3>
+          <p className="care-why">{way.why}</p>
         </div>
         <button type="button" className="done-btn" aria-pressed={done} onClick={onToggle}>
           <span className="done-box" aria-hidden />
@@ -157,18 +158,9 @@ export default function CareCard({
               </div>
             )}
 
-            {q && (
-              <div className="care-block">
-                <p className="care-label">{memo.trim() && q.score > 0.2 ? "내 메모와 닮은, 사람들이 AI에게 실제로 한 질문" : "사람들이 AI에게 실제로 한 질문"}</p>
-                <a className="care-q" href={gr.question(q.q.slug)} target="_blank" rel="noopener noreferrer">
-                  &ldquo;{q.q.text}&rdquo;
-                </a>
-              </div>
-            )}
-
             {f.reads && (care.reads.length > 0 || care.readDomains.length > 0) && (
               <div className="care-block">
-                <p className="care-label">오늘 읽어 볼 글 (AI가 답할 때 참고한 글)</p>
+                <p className="care-label">쉬어 가며 읽어 볼 글 · AI가 참고한 이야기</p>
                 {care.reads.length > 0 ? (
                   <a className="care-read" href={care.reads[0].url} target="_blank" rel="noopener noreferrer">
                     {care.reads[0].title}

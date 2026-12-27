@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ACTIVITY } from "@/lib/activities";
+import { ACTIVITY, wayFor } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { demoMonth } from "@/lib/demo";
 import { today, writeMany } from "@/lib/diary";
@@ -49,6 +49,12 @@ export default function Calendar() {
   }, [month]);
 
   const review = useMemo(() => (month ? reviewMonth(diary, month) : null), [diary, month]);
+  // 처음엔 이달의 가장 최근 우표를 펼쳐 둔다 (오른쪽이 비어 있지 않게)
+  useEffect(() => {
+    if (!review || sel) return;
+    const last = [...review.days].sort((a, b) => b.day.localeCompare(a.day))[0];
+    if (last) setSel(last.day);
+  }, [review, sel]);
 
   // 내 한 달과 AI의 한 달: 자주 한 활동의 업종에서 AI 추천이 어떻게 바뀌었나
   useEffect(() => {
@@ -131,6 +137,16 @@ export default function Calendar() {
           })}
         </div>
 
+        {!selRec && (
+          <div className="cal-sel cal-sel-empty">
+            <span className="tomorrow-drop" aria-hidden />
+            <p className="cal-sel-title">{m}월의 우표첩이 아직 비어 있어요</p>
+            <p className="muted">오늘의 감정을 고르고 처방을 해 보면, 첫 우표가 여기에 붙어요.</p>
+            <Link href="/" className="btn btn-main">
+              오늘의 마음 고르기
+            </Link>
+          </div>
+        )}
         {selRec && sel && (
           <div className="cal-sel">
             <div className="cal-sel-cover">
@@ -155,7 +171,7 @@ export default function Calendar() {
                 {selRec.picks.map((id) =>
                   ACTIVITY[id] ? (
                     <li key={id} className={selRec.done.includes(id) ? "on" : ""} style={{ ["--act" as string]: ACTIVITY[id].color }}>
-                      {ACTIVITY[id].title}
+                      {wayFor(id, sel).title}
                       {selRec.done.includes(id) ? " (했어요)" : ""}
                     </li>
                   ) : null,

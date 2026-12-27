@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ACTIVITY } from "@/lib/activities";
+import { ACTIVITY, NEEDS } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { addDays, today, writeDay, type DayRecord } from "@/lib/diary";
 import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
@@ -18,12 +18,6 @@ import MiniStamp from "./MiniStamp";
 import Orb from "./Orb";
 import { useDiary } from "./useDiary";
 import { useFeatures } from "./useFeatures";
-
-const INTENSITY = [
-  { v: 1, label: "조금" },
-  { v: 2, label: "꽤" },
-  { v: 3, label: "많이" },
-];
 
 const NEUTRAL = { soft: "#F6F3EC", color: "#FFFCF2", ink: "#2A2C35" }; // 감정을 고르기 전: 노란 기가 아주 조금 도는 흰색
 
@@ -47,6 +41,7 @@ export default function Today() {
   const [editing, setEditing] = useState(false);
   const [emotion, setEmotion] = useState<EmotionId | null>(null);
   const [intensity, setIntensity] = useState(2);
+  const [need, setNeed] = useState<string | null>(null);
   const [memo, setMemo] = useState("");
   const [crisisOk, setCrisisOk] = useState(false);
   const [cares, setCares] = useState<Record<string, Care>>({});
@@ -104,11 +99,13 @@ export default function Today() {
     try {
       boost = JSON.parse(readLocal(`dailyhue:plan:${month}`) ?? "[]");
     } catch {}
-    const ps = prescribe({ emotion, intensity, memo, recent, boost });
+    const want = need ? [...(NEEDS.find((n) => n.id === need)?.acts ?? [])] : [];
+    const ps = prescribe({ emotion, intensity, memo, recent, boost, want, together: need === "together" });
     const keepDone = rec && rec.emotion === emotion ? rec.done.filter((id) => ps.some((p) => p.id === id)) : [];
     writeDay(day, {
       emotion,
       intensity,
+      need: need ?? undefined,
       memo: memo.trim(),
       picks: ps.map((p) => p.id),
       done: keepDone,
@@ -141,6 +138,7 @@ export default function Today() {
     if (rec) {
       setEmotion(rec.emotion);
       setIntensity(rec.intensity);
+      setNeed(rec.need ?? null);
       setMemo(rec.memo);
     }
     setEditing(true);
@@ -164,10 +162,10 @@ export default function Today() {
       kicker: "오늘의 표지",
       date: label.date,
       weekday: label.weekday,
-      emotion: e ? (picking ? e.label : `${INTENSITY[(rec?.intensity ?? 2) - 1].label} ${e.label}`) : "오늘은 어떤 마음?",
+      emotion: e ? e.label : "오늘은 어떤 마음?",
       line:
         picking || !rec
-          ? "감정을 고르면 표지가 물들어요"
+          ? ""
           : rec.done.length === rec.picks.length && rec.picks.length > 0
             ? "오늘의 우표가 완성됐어요"
             : rec.done.length
@@ -294,7 +292,7 @@ export default function Today() {
               오늘의 우표가 완성됐어요
             </h1>
             <p className="finale-sub">
-              {josa(e.label, "으로/로")} 시작한 하루에 처방 {rec.picks.length}가지의 색이 번졌어요.
+              오늘의 마음에 해 본 일들이 스며들어, 하루가 한 장의 우표로 남았어요.
             </p>
           </div>
 
@@ -360,7 +358,14 @@ export default function Today() {
           </div>
 
           <div className="finale-links">
-            <button type="button" className="link-btn" onClick={() => setFinale(false)}>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                setFinale(false);
+                window.scrollTo({ top: 0 });
+              }}
+            >
               오늘의 처방 다시 보기
             </button>
           </div>
@@ -375,6 +380,7 @@ export default function Today() {
       <div className="today enter">
         <aside className="today-cover">
           <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+          {picking && <p className="cover-hint">감정을 고르면 이 우표가 그 색으로 물들어요</p>}
         </aside>
 
         <section className="today-main">
@@ -407,14 +413,15 @@ export default function Today() {
                 ))}
               </div>
 
-              <fieldset className="intensity" disabled={!emotion}>
-                <legend>얼마나요?</legend>
-                {INTENSITY.map((i) => (
-                  <label key={i.v} className="int">
-                    <input type="radio" name="intensity" value={i.v} checked={intensity === i.v} onChange={() => setIntensity(i.v)} />
-                    <span>{i.label}</span>
-                  </label>
-                ))}
+              <fieldset className="needs" disabled={!emotion}>
+                <legend>지금은 어떤 게 필요해요? (선택)</legend>
+                <div className="needs-row">
+                  {NEEDS.map((n) => (
+                    <button key={n.id} type="button" className="need" aria-pressed={need === n.id} onClick={() => setNeed(need === n.id ? null : n.id)}>
+                      {n.label}
+                    </button>
+                  ))}
+                </div>
               </fieldset>
 
               <label className="memo">
@@ -475,6 +482,7 @@ export default function Today() {
                     <CareCard
                       key={id}
                       activity={ACTIVITY[id]}
+                      day={day}
                       emotion={e}
                       memo={rec.memo}
                       reason={rec.reasons?.[id] ?? "emotion"}

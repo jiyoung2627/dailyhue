@@ -86,30 +86,64 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.roundRect(wx, wy, ww, wh, rad);
   ctx.clip();
 
-  ctx.fillStyle = mix(spec.stops[0].color, "#ffffff", 0.35);
+  // 물감 바탕: 감정 색을 위는 맑게, 아래는 조금 깊게
+  const e0 = spec.stops[0].color;
+  const bg = ctx.createLinearGradient(wx, wy, wx + ww * 0.3, wy + wh);
+  bg.addColorStop(0, mix(e0, "#ffffff", 0.55));
+  bg.addColorStop(0.6, mix(e0, "#ffffff", 0.3));
+  bg.addColorStop(1, mix(e0, "#ffffff", 0.15));
+  ctx.fillStyle = bg;
   ctx.fillRect(wx, wy, ww, wh);
+
   const diag = Math.hypot(ww, wh);
   const drift = 0.7 + spec.wave * 0.8; // AI 의견이 엇갈릴수록 물감이 크게 흘러 다닌다
-  // 색을 번갈아 한 방울씩 얹어서, 나중 색이 앞 색을 덮어 버리지 않고 고루 섞이게 한다
-  for (let k = 0; k < 4; k++) {
-    spec.stops.forEach((s, si) => {
-      if (si > 0 && k === 3) return;
-      const seed = si * 7.3 + k * 2.1;
-      const rnd = (((Math.sin(seed * 12.9898) * 43758.5453) % 1) + 1) % 1; // 방울마다 정해진 자리 (매번 같다)
-      const baseY = si === 0 ? 0.3 : 0.55 + ((si - 1) % 3) * 0.12; // 감정 색은 위, 한 일의 색은 아래에서 번져 오른다
-      const x = wx + ww * (0.15 + 0.7 * rnd) + Math.sin(phase * 0.55 + seed) * ww * 0.14 * drift;
-      const y = wy + wh * baseY + Math.cos(phase * 0.45 + seed * 1.7) * wh * 0.1 * drift;
-      const r = diag * (0.18 + 0.5 * Math.sqrt(Math.max(0, s.share))) * (0.85 + 0.15 * Math.sin(phase * 0.7 + seed));
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      const c = mix(s.color, "#ffffff", 0.06);
-      g.addColorStop(0, c + "bf");
-      g.addColorStop(0.45, c + "80");
-      g.addColorStop(0.75, c + "2e");
-      g.addColorStop(1, c + "00");
+  const rnd = (seed: number) => (((Math.sin(seed * 12.9898) * 43758.5453) % 1) + 1) % 1; // 매번 같은 '무작위'
+  // 붓자국처럼 길쭉한 물감 덩어리를 색마다 여러 겹: 맑은 색 → 본색 → 깊은 색 순으로, 색을 번갈아 얹는다
+  const layers = 6;
+  for (let k = 0; k < layers; k++) {
+    spec.stops.forEach((st, si) => {
+      if (si > 0 && k >= 5) return;
+      const seed = si * 7.3 + k * 2.1 + 1;
+      const tone = k % 3 === 0 ? mix(st.color, "#ffffff", 0.3) : k % 3 === 1 ? st.color : mix(st.color, "#5d4f8a", 0.16);
+      const baseY = si === 0 ? 0.28 + rnd(seed + 3) * 0.2 : 0.5 + ((si - 1) % 3) * 0.13 + rnd(seed + 5) * 0.1;
+      const x = wx + ww * (0.1 + 0.8 * rnd(seed)) + Math.sin(phase * 0.5 + seed) * ww * 0.12 * drift;
+      const y = wy + wh * baseY + Math.cos(phase * 0.4 + seed * 1.7) * wh * 0.08 * drift;
+      const size = (0.16 + 0.42 * Math.sqrt(Math.max(0, st.share))) * (k % 3 === 2 ? 0.6 : 1) * (0.9 + 0.1 * Math.sin(phase * 0.7 + seed));
+      const r = diag * size;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rnd(seed + 9) * Math.PI + Math.sin(phase * 0.2 + seed) * 0.15);
+      ctx.scale(1.55, 0.72);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      const a = k % 3 === 2 ? 0.55 : 0.7;
+      const hx2 = (v: number) => Math.round(v * 255).toString(16).padStart(2, "0");
+      g.addColorStop(0, tone + hx2(a));
+      g.addColorStop(0.4, tone + hx2(a * 0.65));
+      g.addColorStop(0.72, tone + hx2(a * 0.22));
+      g.addColorStop(1, tone + "00");
       ctx.fillStyle = g;
-      ctx.fillRect(wx, wy, ww, wh);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     });
   }
+  // 물감이 마르며 가장자리에 고이는 결: 창 둘레가 아주 살짝 진하다
+  const pool = ctx.createRadialGradient(wx + ww / 2, wy + wh / 2, Math.min(ww, wh) * 0.42, wx + ww / 2, wy + wh / 2, diag * 0.62);
+  pool.addColorStop(0, "rgba(0,0,0,0)");
+  pool.addColorStop(1, mix(e0, "#5d4f8a", 0.25) + "38");
+  ctx.fillStyle = pool;
+  ctx.fillRect(wx, wy, ww, wh);
+  // 은은한 빛 번짐 (물에 비친 빛)
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const sheen = ctx.createLinearGradient(wx, wy + wh * 0.15, wx + ww, wy + wh * 0.55);
+  sheen.addColorStop(0, "rgba(255,255,255,0)");
+  sheen.addColorStop(0.45, "rgba(255,255,255,0.22)");
+  sheen.addColorStop(0.6, "rgba(255,255,255,0)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(wx, wy, ww, wh);
+  ctx.restore();
   // 위쪽 은은한 빛 (첫 화면 물방울과 같은 결)
   const glow = ctx.createRadialGradient(wx + ww * 0.25, wy + wh * 0.12, 0, wx + ww * 0.25, wy + wh * 0.12, ww * 0.75);
   glow.addColorStop(0, "rgba(255,255,255,0.5)");

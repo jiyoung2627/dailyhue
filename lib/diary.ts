@@ -6,6 +6,8 @@ import type { EmotionId } from "./emotions";
 export type DayRecord = {
   emotion: EmotionId;
   intensity: number;
+  /** 지금 필요한 것 (고르지 않았으면 없음) */
+  need?: string;
   memo: string;
   picks: string[];
   done: string[];

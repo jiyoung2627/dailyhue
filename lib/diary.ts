@@ -11,7 +11,7 @@ export type DayRecord = {
   done: string[];
   /** 처방마다 고른 이유: emotion(감정) / memo(메모) / plan(이번 달 계획) */
   reasons?: Record<string, string>;
-  /** 했어요를 누를 때 남겨 두는 AI 추천 비율 (표지 무늬용) */
+  /** 했어요를 누를 때 남겨 두는 AI 추천 비율 (이달의 기록용) */
   patterns?: Record<string, number[]>;
   /** 활동별 AI 의견 일치도 (표지 움직임용) */
   agreement?: Record<string, number>;

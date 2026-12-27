@@ -113,7 +113,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       ctx.clearRect(0, 0, w, w);
 
       // 0) 아래쪽에 떨어지는 옅은 그림자
-      const sy = cx + R * 1.08;
+      const sy = cx + R * 1.3;
       const sh = ctx.createRadialGradient(cx, sy, 0, cx, sy, R * 0.8);
       sh.addColorStop(0, "rgba(150,160,210,0.16)");
       sh.addColorStop(1, "rgba(150,160,210,0)");
@@ -150,7 +150,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       }
 
       // 4) 굴절 테두리: 가장자리로 갈수록 빛이 꺾여 살짝 어둡고 푸른빛
-      const edge = ctx.createRadialGradient(cx, cx, R * 0.7, cx, cx, R * 1.02);
+      const edge = ctx.createRadialGradient(cx, cx + R * 0.2, R * 0.7, cx, cx + R * 0.2, R * 1.02);
       edge.addColorStop(0, "rgba(140,155,210,0)");
       edge.addColorStop(0.8, "rgba(255,255,255,0.08)");
       edge.addColorStop(1, "rgba(255,255,255,0.3)");
@@ -193,16 +193,20 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
 
       // 7) 비눗방울처럼: 선 없이, 둘레에 아주 옅은 빛과 무지갯빛 막만 남긴다
       const breathe = 0.85 + 0.15 * Math.sin(t * 1.1);
-      const halo = ctx.createRadialGradient(cx, cx, R * 0.96, cx, cx, R * 1.25);
-      halo.addColorStop(0, `rgba(255,255,255,${0.55 * breathe})`);
-      halo.addColorStop(0.3, `rgba(238,230,255,${0.22 * breathe})`);
-      halo.addColorStop(1, "rgba(238,230,255,0)");
+      // 바깥 빛은 물방울 모양을 그대로 따라 번진다 (뾰족한 끝까지)
       ctx.save();
-      ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.rect(0, 0, w, w);
       shape(t, cx, R, true);
-      ctx.fill("evenodd");
+      ctx.clip("evenodd"); // 물방울 바깥에만
+      shape(t, cx, R);
+      ctx.shadowColor = `rgba(240,234,255,${0.95 * breathe})`;
+      ctx.shadowBlur = w * 0.045;
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.shadowBlur = w * 0.012;
+      ctx.shadowColor = `rgba(255,255,255,${0.8 * breathe})`;
+      ctx.fill();
       ctx.restore();
       const cg = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
       if (cg) {

@@ -280,7 +280,7 @@ export default function Today() {
                 </svg>
               </>
             )}
-            <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} pattern={f.coverPattern} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+            <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
           </div>
           {finale && allDone && (
             <div className="finale-links">

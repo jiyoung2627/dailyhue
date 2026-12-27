@@ -140,7 +140,6 @@ export default function Calendar() {
                   foot: "데이터 출처: GenRank.com",
                 }}
                 animate={false}
-                pattern={f.coverPattern}
                 fileName={`오늘의 표지 ${sel}.png`}
               />
             </div>

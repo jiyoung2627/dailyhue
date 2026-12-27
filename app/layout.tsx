@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import Logo from "./components/Logo";
 import TopNav from "./components/TopNav";
 import "@fontsource/comfortaa/latin-700.css";
+import "@fontsource/pacifico/latin-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,20 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <header className="top">
           <Link href="/" className="brand" aria-label="Daily Hue 처음으로">
-            <svg className="brand-name" viewBox="0 0 172 36" aria-hidden>
-              <defs>
-                <linearGradient id="brand-grad" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stopColor="#f3b3c9" />
-                  <stop offset="0.45" stopColor="#c2b2f0" />
-                  <stop offset="0.8" stopColor="#9fcfe4" />
-                  <stop offset="1" stopColor="#b0e0c4" />
-                </linearGradient>
-              </defs>
-              {/* 글꼴의 가장 굵은 굵기보다 조금 더 굵게: 같은 그라데이션으로 얇은 획을 한 번 더 두른다 */}
-              <text x="1" y="27" fill="url(#brand-grad)" stroke="url(#brand-grad)" strokeWidth="2.4" strokeLinejoin="round">
-                Daily Hue
-              </text>
-            </svg>
+            <Logo className="brand-logo" />
           </Link>
           <TopNav />
         </header>

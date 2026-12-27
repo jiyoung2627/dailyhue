@@ -418,7 +418,8 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 
 /* 첫 인사 화면 */
 .hello { min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 40px; animation: rise 700ms ease both; }
-.orb { display: block; aspect-ratio: 1; height: auto; max-width: 74vw; }
+.orb { display: block; aspect-ratio: 1; height: auto; max-width: 80vw; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.orb:active { cursor: grabbing; }
 .hello-greet { margin: 18px 0 0; font-weight: 600; font-size: 19px; color: var(--sub); }
 .hello-title { margin: 4px 0 0; font-family: var(--sans); font-weight: 750; letter-spacing: -0.03em; font-size: clamp(30px, 5vw, 44px); line-height: 1.25; color: var(--ink-mood); }
 .hello-sub { margin: 12px auto 0; max-width: 460px; font-size: 16.5px; color: var(--sub); }
@@ -426,5 +427,28 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 .btn-big { min-height: 52px; padding: 12px 30px; font-size: 18px; }
 .hello ~ .how { display: none; }
 .today.enter { animation: rise 500ms ease both; }
-.hello .btn-main { background: linear-gradient(100deg, #ffd77a, #ffb1c3 35%, #c6bcec 70%, #a4d5e3); color: #3a3550; box-shadow: 0 10px 24px -12px rgba(150, 120, 200, 0.6); }
+.hello .btn-main { background: linear-gradient(100deg, #ffe7ad, #ffd0dc 35%, #ddd6f5 70%, #c6e6ef); color: #3a3550; box-shadow: 0 12px 28px -14px rgba(170, 140, 210, 0.55); }
+.hello .btn-main.btn-big { min-height: 64px; padding: 16px 48px; font-size: 21px; font-weight: 700; border-radius: 999px; }
+@media (max-width: 480px) { .hello .btn-main.btn-big { width: 100%; max-width: 320px; } }
 .hello .btn-main:hover { filter: saturate(1.1); }
+
+/* 로고: 첫 화면 물방울을 작게 줄인 모양 + 이름 */
+.brand { gap: 9px; font-size: 23px; }
+.brand-name { font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.brand-name b { font-weight: 800; }
+.brand-drop {
+  position: relative; width: 26px; height: 26px; border-radius: 50%; flex: none;
+  background:
+    radial-gradient(circle at 30% 30%, #fff 0 12%, transparent 30%),
+    radial-gradient(circle at 25% 75%, #ffd0dc, transparent 60%),
+    radial-gradient(circle at 78% 70%, #c6e6ef, transparent 60%),
+    radial-gradient(circle at 75% 25%, #ffe7ad, transparent 60%),
+    #ddd6f5;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 3px 10px -3px rgba(170, 140, 210, 0.6);
+}
+.nav a { font-size: 16.5px; padding: 8px 13px; }
+@media (max-width: 640px) {
+  .brand { font-size: 21px; }
+  .brand-drop { width: 23px; height: 23px; }
+  .nav a { font-size: 15.5px; padding: 6px 9px; }
+}

@@ -163,10 +163,10 @@ export default function Today() {
       <>
         <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
         <section className="hello" aria-labelledby="hello-title">
-          <Orb colors={EMOTIONS.map((x) => x.color)} size={300} label="여러 감정의 색이 천천히 섞이는 동그라미" />
+          <Orb colors={EMOTIONS.map((x) => x.color)} size={320} />
           <p className="hello-greet">{greet}</p>
           <h1 id="hello-title" className="hello-title">
-            데일리 휴에 오신 걸 환영해요
+            Daily 휴에 오신 걸 환영해요
           </h1>
           <p className="hello-sub">
             {rec

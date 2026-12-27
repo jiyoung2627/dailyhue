@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!a) return { title: "처방을 찾을 수 없어요" };
   const feels = EMOTIONS.filter((e) => e.activities.includes(a.id)).map((e) => e.label);
   const description = `${feels.join(", ")} 날의 처방 '${a.title}'. ${a.why}. AI들이 실제로 많이 추천한 ${a.thing}와 사람들이 AI에게 한 질문을 함께 보여 줘요. 출처: GenRank.com`;
-  return { title: a.title, description, alternates: { canonical: `/a/${a.id}` }, openGraph: { title: `${a.title} — 데일리 휴`, description } };
+  return { title: a.title, description, alternates: { canonical: `/a/${a.id}` }, openGraph: { title: `${a.title} — Daily 휴`, description } };
 }
 
 export default async function ActivityPage({ params }: P) {
@@ -39,7 +39,7 @@ export default async function ActivityPage({ params }: P) {
   return (
     <article className="act" style={{ ["--act" as string]: a.color }}>
       <p className="act-kicker">
-        <Link href="/">데일리 휴</Link> · 처방
+        <Link href="/">Daily 휴</Link> · 처방
       </p>
       <h1 className="act-title">
         <span className="care-dot" aria-hidden />

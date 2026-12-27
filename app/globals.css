@@ -820,3 +820,25 @@ body {
 /* 끝 화면에서는 설명 칸을 숨겨 하루를 깔끔하게 마무리 */
 .stampday ~ .how { display: none; }
 a.btn { text-decoration: none; }
+
+/* ───────── 첫 화면 물방울: 둥~ 둥~ 떠 있는 움직임 ───────── */
+.orb-wrap { animation: orb-float 5.5s ease-in-out infinite; }
+@keyframes orb-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 0 -9px; rotate: -0.6deg; }
+  50% { translate: 0 -14px; rotate: 0deg; }
+  75% { translate: 0 -6px; rotate: 0.6deg; }
+}
+@media (prefers-reduced-motion: reduce) { .orb-wrap { animation: none; } }
+
+/* ───────── 우표첩·달력 칸: 그날 만든 우표 그대로 ───────── */
+.mini-stamp { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; filter: drop-shadow(0 3px 5px rgba(90, 70, 140, 0.18)); }
+.album-cell.has { background: none; box-shadow: none; padding: 0; }
+.album-cell > span { position: relative; z-index: 1; }
+.album-cell.has > span { position: absolute; left: 14%; bottom: 10%; font-size: 11px; color: #3a3550; text-shadow: 0 0 4px rgba(255, 255, 255, 0.9); }
+.album-cell.today { outline-offset: 2px; border-radius: 4px; }
+.cal-day.has { background: none; box-shadow: none; }
+.cal-day > :not(.mini-stamp) { position: relative; z-index: 1; }
+.cal-day.has { padding: 12% 13% 11%; }
+.cal-day.has .cal-n, .cal-day.has .cal-e { text-shadow: 0 0 5px rgba(255, 255, 255, 0.95); }
+.toast-text-keep { display: inline !important; white-space: normal; }

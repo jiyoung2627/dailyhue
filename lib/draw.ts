@@ -43,7 +43,8 @@ function droplet(ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
   ctx.restore();
 }
 
-export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: CoverText, w: number, h: number, phase = 0, _showPattern = true) {
+/** mini: 우표첩·달력의 작은 칸용. 글자 없이 톱니 종이와 물감 창만 그린다 */
+export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: CoverText, w: number, h: number, phase = 0, _showPattern = true, mini = false) {
   void _showPattern;
   ctx.save();
   ctx.clearRect(0, 0, w, h);
@@ -78,7 +79,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   const wx = m;
   const wy = m;
   const ww = w - m * 2;
-  const wh = h - m - w * 0.215;
+  const wh = mini ? h - m * 2 : h - m - w * 0.215;
   const rad = w * 0.04;
   ctx.save();
   ctx.beginPath();
@@ -123,6 +124,11 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
     ctx.fillRect(x, y, w * 0.004, w * 0.004);
   }
 
+  if (mini) {
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
   // 창 안 글자
   const top = spec.stops[0].color;
   const ink = lum(mix(top, "#ffffff", 0.2)) > 0.3 ? INK : "#ffffff";

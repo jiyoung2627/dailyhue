@@ -14,6 +14,7 @@ import Backdrop from "./Backdrop";
 import CareCard from "./CareCard";
 import CoverCanvas from "./CoverCanvas";
 import HelpPanel from "./HelpPanel";
+import MiniStamp from "./MiniStamp";
 import Orb from "./Orb";
 import { useDiary } from "./useDiary";
 import { useFeatures } from "./useFeatures";
@@ -349,6 +350,7 @@ export default function Today() {
                       style={em ? { ["--emo" as string]: em.color } : undefined}
                       title={em ? `${n}일 ${em.label}` : `${n}일`}
                     >
+                      {r && <MiniStamp rec={r} />}
                       <span>{n}</span>
                     </li>
                   );

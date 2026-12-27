@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ACTIVITY } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { demoMonth } from "@/lib/demo";
@@ -11,6 +11,8 @@ import { dayLabel, gr } from "@/lib/format";
 import { nextMonth, prevMonth, reviewMonth } from "@/lib/month";
 import type { Care } from "@/lib/types";
 import CoverCanvas from "./CoverCanvas";
+import MiniStamp from "./MiniStamp";
+import Toast from "./Toast";
 import MonthCanvas from "./MonthCanvas";
 import { loadCare } from "./useCare";
 import { useDiary } from "./useDiary";
@@ -33,6 +35,8 @@ export default function Calendar() {
   const [month, setMonth] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
+  const [planToast, setPlanToast] = useState(false);
+  const closePlanToast = useCallback(() => setPlanToast(false), []);
   const [aiNotes, setAiNotes] = useState<Record<string, Care>>({});
 
   useEffect(() => {
@@ -112,6 +116,7 @@ export default function Calendar() {
                 aria-label={`${i + 1}일${d ? `, ${EMOTION[d.emotion].label}, 처방 ${d.picks}개 중 ${d.done}개` : future ? "" : ", 기록 없음"}`}
                 onClick={() => (d ? setSel(day) : day === now ? (window.location.href = "/") : null)}
               >
+                {diary[day] && <MiniStamp rec={diary[day]} />}
                 <span className="cal-n">{i + 1}</span>
                 {d && <span className="cal-e">{EMOTION[d.emotion].label}</span>}
                 {d && d.picks > 0 && (
@@ -269,6 +274,7 @@ export default function Calendar() {
                     window.localStorage.setItem(`dailyhue:plan:${next}`, JSON.stringify(review.plan));
                   } catch {}
                   setSaved(review.plan);
+                  setPlanToast(true);
                 }}
               >
                 {planSaved ? `${Number(next.slice(5))}월 처방에 넣었어요` : `${Number(next.slice(5))}월 처방에 넣기`}
@@ -283,6 +289,11 @@ export default function Calendar() {
             </div>
           </div>
         </section>
+      )}
+      {planToast && next && (
+        <Toast onClose={closePlanToast}>
+          넣기를 완료했어요! 이제 {Number(next.slice(5))}월에는 이 처방들이 자주 나와요
+        </Toast>
       )}
     </div>
   );

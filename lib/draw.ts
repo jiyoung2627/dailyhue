@@ -7,8 +7,8 @@ import { mix } from "./cover";
  */
 export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string };
 
-const SERIF = '"Do Hyeon", "NanumSquareRound", sans-serif'; // 제목 글꼴
-const SANS = '"NanumSquareRound", system-ui, sans-serif'; // 본문 글꼴
+const SERIF = '"Pretendard Variable", Pretendard, system-ui, sans-serif'; // 제목 글꼴
+const SANS = '"Pretendard Variable", Pretendard, system-ui, sans-serif'; // 본문 글꼴
 
 function lum(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -79,12 +79,12 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.fillText(text.kicker, pad, pad + w * 0.04);
 
   ctx.fillStyle = ink;
-  ctx.font = `400 ${w * 0.2}px ${SERIF}`;
+  ctx.font = `800 ${w * 0.2}px ${SERIF}`;
   ctx.fillText(text.date, pad - w * 0.008, pad + w * 0.27);
-  ctx.font = `400 ${w * 0.045}px ${SERIF}`;
+  ctx.font = `500 ${w * 0.045}px ${SERIF}`;
   ctx.fillText(text.weekday, pad, pad + w * 0.345);
 
-  ctx.font = `400 ${w * 0.11}px ${SERIF}`;
+  ctx.font = `750 ${w * 0.11}px ${SERIF}`;
   ctx.fillText(text.emotion, pad, h * 0.56);
 
   // 6) 데이터 무늬: 한 활동마다 한 줄, AI 추천 비율만큼 굵기가 다른 막대

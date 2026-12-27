@@ -6,8 +6,8 @@
   --ink: #1f2029;
   --sub: #5b5e6b;
   --line: #e0e2e9;
-  --serif: "Do Hyeon", sans-serif;
-  --sans: "NanumSquareRound", sans-serif;
+  --serif: "Pretendard Variable", Pretendard, sans-serif;
+  --sans: "Pretendard Variable", Pretendard, sans-serif;
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 24px;
@@ -316,17 +316,13 @@ a.name-chip[href]:hover { border-color: var(--ink); }
 }
 
 /* ================= 파스텔 · 둥근 글꼴 테마 ================= */
-/* 본문: 나눔스퀘어라운드 (네이버, SIL Open Font License) — 저장소 public/fonts 에 직접 둔다 */
-@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundR.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundB.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "NanumSquareRound"; src: url("/fonts/NanumSquareRoundEB.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 :root {
   --ink: #3a3550;
   --sub: #7b7592;
   --line: #ece6f6;
   --paper: #ffffff;
-  --serif: "Do Hyeon", "NanumSquareRound", sans-serif; /* 제목: 도현 */
-  --sans: "NanumSquareRound", -apple-system, "Apple SD Gothic Neo", sans-serif; /* 본문: 나눔스퀘어라운드 */
+  --serif: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; /* 제목도 깔끔한 프리텐다드 */
+  --sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
   --r-sm: 14px;
   --r-md: 22px;
   --r-lg: 30px;
@@ -344,11 +340,12 @@ body {
 h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .care-reason, .emo-label, .memo-label, .how-steps b, .done-btn, .name-chip,
 .cal-n, .cal-e, .cal-w, .cares-kicker, .act-feel, .friend, .int span, .link-btn, .features summary, .feat b, .help-num, .all-done, .bars a, .bars span:first-child,
 .helpful b, .plan a, .strip-legend li, .review-body h3, .cal-sel-title, .act-sec h2, .prose h2, .prose h3, .how h2, .emo-map b {
-  font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
-.pick-title, .cares-title, .act-title, .prose h1, .review-title { font-weight: 400; letter-spacing: -0.01em; }
+.pick-title, .cares-title, .act-title, .prose h1, .review-title, .hello-title { font-weight: 750; letter-spacing: -0.03em; }
+.care-title, .emo-label { font-weight: 700; }
 .brand-mark i { border-radius: 99px; }
 
 .top { padding-top: 22px; }
@@ -399,7 +396,7 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 .help-num { color: #2d4483; }
 
 .how-steps li { border-radius: var(--r-md); background: #ffffffcc; }
-.how-steps li::before { background: var(--accent); color: var(--ink-mood); font-family: var(--serif); font-weight: 400; }
+.how-steps li::before { background: var(--accent); color: var(--ink-mood); font-weight: 700; }
 .emo-map li { border-radius: var(--r-sm); border-left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--emo) 35%, white), #ffffffcc 40%); }
 
 .cal-day { border-radius: 14px; border: 2px dashed #e4dcf2; }
@@ -418,3 +415,16 @@ h1, h2, h3, b, strong, legend, .btn, .nav a, .brand, .care-label, .care-title, .
 .foot { border-top: 2px dotted #e4dcf2; }
 .spot { opacity: 0.45; }
 .m-none .spot { opacity: 0.2; }
+
+/* 첫 인사 화면 */
+.hello { min-height: calc(100vh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 40px; animation: rise 700ms ease both; }
+.orb { display: block; aspect-ratio: 1; height: auto; max-width: 74vw; }
+.hello-greet { margin: 18px 0 0; font-weight: 600; font-size: 19px; color: var(--sub); }
+.hello-title { margin: 4px 0 0; font-family: var(--sans); font-weight: 750; letter-spacing: -0.03em; font-size: clamp(30px, 5vw, 44px); line-height: 1.25; color: var(--ink-mood); }
+.hello-sub { margin: 12px auto 0; max-width: 460px; font-size: 16.5px; color: var(--sub); }
+.hello-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.btn-big { min-height: 52px; padding: 12px 30px; font-size: 18px; }
+.hello ~ .how { display: none; }
+.today.enter { animation: rise 500ms ease both; }
+.hello .btn-main { background: linear-gradient(100deg, #ffd77a, #ffb1c3 35%, #c6bcec 70%, #a4d5e3); color: #3a3550; box-shadow: 0 10px 24px -12px rgba(150, 120, 200, 0.6); }
+.hello .btn-main:hover { filter: saturate(1.1); }

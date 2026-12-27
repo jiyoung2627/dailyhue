@@ -74,7 +74,7 @@ npm test
 
 - 데이터: GenRank.com API (출처: GenRank.com)
 - 프레임워크: Next.js, React (MIT)
-- 글꼴: 도현(Do Hyeon, Google Fonts), 나눔스퀘어라운드(네이버) — 모두 SIL Open Font License
+- 글꼴: Pretendard (SIL Open Font License)
 - AI 도구: 기획 정리, 코드 작성, 화면 디자인에 Claude(Anthropic)를 사용했어요.
 
 ## 고지

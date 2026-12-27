@@ -14,6 +14,7 @@ import Backdrop from "./Backdrop";
 import CareCard from "./CareCard";
 import CoverCanvas from "./CoverCanvas";
 import HelpPanel from "./HelpPanel";
+import Orb from "./Orb";
 import { useDiary } from "./useDiary";
 import { useFeatures } from "./useFeatures";
 
@@ -49,10 +50,15 @@ export default function Today() {
   const [crisisOk, setCrisisOk] = useState(false);
   const [cares, setCares] = useState<Record<string, Care>>({});
   const [friend, setFriend] = useState<string | null>(null);
+  // 처음 들어오면 인사 화면부터 (동그라미 + 인사 → 감정 고르기 → 처방)
+  const [hello, setHello] = useState(true);
+  const [greet, setGreet] = useState("반가워요");
 
   useEffect(() => {
     setDay(today());
     setFriend(readLocal("dailyhue:friend"));
+    const h = new Date().getHours();
+    setGreet(h < 5 ? "늦은 밤이네요" : h < 11 ? "좋은 아침이에요" : h < 17 ? "좋은 오후예요" : h < 21 ? "편안한 저녁이에요" : "오늘도 수고했어요");
   }, []);
 
   const rec: DayRecord | undefined = day ? diary[day] : undefined;
@@ -152,10 +158,53 @@ export default function Today() {
   const agrees = picks.map((id) => cares[id]?.agreement).filter((x): x is number => typeof x === "number");
   const wave = f.dataMotion && agrees.length ? 1 - agrees.reduce((a, b) => a + b, 0) / agrees.length : 0.35;
 
+  if (hello) {
+    return (
+      <>
+        <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
+        <section className="hello" aria-labelledby="hello-title">
+          <Orb colors={EMOTIONS.map((x) => x.color)} size={300} label="여러 감정의 색이 천천히 섞이는 동그라미" />
+          <p className="hello-greet">{greet}</p>
+          <h1 id="hello-title" className="hello-title">
+            데일리 휴에 오신 걸 환영해요
+          </h1>
+          <p className="hello-sub">
+            {rec
+              ? `오늘은 이미 ${EMOTION[rec.emotion].label}의 색으로 시작했어요. 처방을 이어서 해 볼까요?`
+              : "오늘 하루, 마음은 어떤 색인가요? 감정을 고르면 그 색에 맞는 처방 세 가지를 드릴게요."}
+          </p>
+          <div className="hello-actions">
+            {rec ? (
+              <>
+                <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
+                  오늘의 처방 이어 보기
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    startEdit();
+                    setHello(false);
+                  }}
+                >
+                  감정 다시 고르기
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
+                오늘의 마음 고르기
+              </button>
+            )}
+          </div>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
-      <div className="today">
+      <div className="today enter">
         <aside className="today-cover">
           <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} pattern={f.coverPattern} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
         </aside>

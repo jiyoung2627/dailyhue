@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { MonthReview } from "@/lib/month";
 import { EMOTION } from "@/lib/emotions";
 
-const SERIF = '"Do Hyeon", "NanumSquareRound", sans-serif';
-const SANS = '"NanumSquareRound", system-ui, sans-serif'; // 본문 글꼴
+const SERIF = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
+const SANS = '"Pretendard Variable", Pretendard, system-ui, sans-serif'; // 본문 글꼴
 
 /** 이달의 팔레트: 날마다의 표지 색이 모여 한 장이 된다 */
 function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: number) {
@@ -38,7 +38,7 @@ function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: numbe
   ctx.font = `700 ${w * 0.036}px ${SANS}`;
   ctx.fillText("이달의 팔레트", pad, pad + w * 0.03);
   ctx.fillStyle = "#3a3550";
-  ctx.font = `400 ${w * 0.15}px ${SERIF}`;
+  ctx.font = `800 ${w * 0.15}px ${SERIF}`;
   ctx.fillText(`${y}.${String(m).padStart(2, "0")}`, pad - w * 0.006, pad + w * 0.2);
   ctx.font = `400 ${w * 0.038}px ${SANS}`;
   ctx.fillStyle = "rgba(58,53,80,0.8)";

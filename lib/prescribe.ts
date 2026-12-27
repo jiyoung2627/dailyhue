@@ -24,7 +24,8 @@ export function prescribe({ emotion, intensity, memo = "", recent = [], boost = 
   const text = memo.replace(/\s+/g, "");
   const scores = new Map<string, Prescription>();
 
-  e.activities.forEach((id, i) => scores.set(id, { id, score: e.activities.length - i, reason: "emotion" }));
+  // 감정 후보는 앞에 둔 것일수록 높게 (후보 수와 관계없이 6점에서 시작)
+  e.activities.forEach((id, i) => scores.set(id, { id, score: (6 * (e.activities.length - i)) / e.activities.length, reason: "emotion" }));
 
   if (text) {
     for (const a of ACTIVITIES) {
@@ -51,7 +52,7 @@ export function prescribe({ emotion, intensity, memo = "", recent = [], boost = 
   const heavy = (emotion === "sad" || emotion === "anxious") && (intensity >= 3 || together);
   const memoCare = ACTIVITY.counseling.words.some((w) => text.includes(w));
   if (!heavy && !memoCare) scores.delete("counseling");
-  else if (scores.has("counseling")) scores.set("counseling", { ...scores.get("counseling")!, score: Math.max(scores.get("counseling")!.score, 4.5) });
+  else if (scores.has("counseling")) scores.set("counseling", { ...scores.get("counseling")!, score: Math.max(scores.get("counseling")!.score, 5) });
 
   return [...scores.values()]
     .filter((p) => ACTIVITY[p.id])

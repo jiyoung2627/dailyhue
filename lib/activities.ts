@@ -1,5 +1,5 @@
 /**
- * 처방 활동: 활동마다 GenRank.com 업종 하나와 잇는다.
+ * 처방 활동: 활동마다 GenRank.com 업종 하나와 잇는다. (모두 42가지, 활동마다 해 볼 방법 3가지)
  * color 는 '했어요'를 누르면 오늘의 표지에 섞이는 색이다.
  */
 
@@ -46,6 +46,25 @@ export const ACTIVITIES: Activity[] = [
   { id: "fragrance", title: "좋아하는 향 입기", why: "향 하나로 기분을 바꿀 수 있어요", color: "#DDD0E9", categoryKey: "products-beauty-fragrance", categoryName: "향수", thing: "향수", words: ["향", "향수", "냄새", "외출", "약속"] },
   { id: "travel", title: "작은 여행 계획 세우기", why: "갈 곳을 정하는 것만으로도 설레요", color: "#92D9EA", categoryKey: "services-travel-booking", categoryName: "여행사 및 예약 플랫폼", thing: "여행 예약 플랫폼", words: ["여행", "휴가", "주말", "떠나", "비행기"] },
   { id: "counseling", title: "마음 전문가와 이야기하기", why: "혼자 버거울 땐 이야기를 들어 줄 사람이 있어요", color: "#C3E1E2", categoryKey: "services-health-mental", categoryName: "정신건강의학과 및 심리상담", thing: "심리상담·정신건강의학과", words: ["상담", "병원", "힘들", "버거", "혼자", "우울", "불안"], careful: true },
+  // ── 더한 처방 (GenRank 업종을 넓혀 몇 달을 써도 새롭게) ──
+  { id: "podcast", title: "좋아하는 팟캐스트 한 편", why: "누군가의 목소리가 조용한 방을 채워 줘요", color: "#C9C2EE", categoryKey: "content-podcasts", categoryName: "팟캐스트", thing: "팟캐스트", words: ["팟캐스트", "라디오", "목소리", "듣", "출퇴근", "이야기"] },
+  { id: "animation", title: "따뜻한 애니메이션 한 편", why: "그림으로 된 이야기가 마음을 말랑하게 해요", color: "#F6C9DC", categoryKey: "content-film-animated", categoryName: "애니메이션 영화", thing: "애니메이션 영화", words: ["애니", "만화영화", "영화", "지브리", "따뜻"] },
+  { id: "documentary", title: "자연 다큐 한 편", why: "넓은 세상을 보면 내 고민이 조금 작아져요", color: "#B5D8C6", categoryKey: "content-film-documentaries", categoryName: "다큐멘터리", thing: "다큐멘터리", words: ["다큐", "자연", "동물", "바다", "지구"] },
+  { id: "movie", title: "한국 영화 한 편", why: "두 시간 동안 다른 사람의 하루를 살아 봐요", color: "#D8C6F0", categoryKey: "content-film-korean", categoryName: "한국 영화", thing: "한국 영화", words: ["영화", "극장", "넷플릭스", "보고"] },
+  { id: "cooking", title: "새 요리 하나 해 보기", why: "손을 움직여 만든 한 그릇이 하루를 채워요", color: "#F5D3A6", categoryKey: "content-recipes", categoryName: "레시피 및 요리 콘텐츠", thing: "레시피 채널", words: ["요리", "밥", "레시피", "배고", "먹", "집밥"] },
+  { id: "youtube", title: "좋아하는 유튜브 채널 보기", why: "가벼운 웃음이 무거운 머리를 식혀 줘요", color: "#F4B9B9", categoryKey: "content-youtube", categoryName: "유튜브 채널", thing: "유튜브 채널", words: ["유튜브", "영상", "웃", "브이로그"] },
+  { id: "manga", title: "만화책 몇 권 읽기", why: "칸칸이 넘기는 재미에 시간이 금방 가요", color: "#C6D4F2", categoryKey: "content-manga", categoryName: "만화 및 라이트노벨", thing: "만화", words: ["만화", "책", "라노벨", "재밌"] },
+  { id: "museum", title: "전시 보러 가기", why: "조용한 전시장에서는 생각도 천천히 걸어요", color: "#D9CBB8", categoryKey: "places-cultural", categoryName: "박물관 및 문화 명소", thing: "박물관·전시 공간", words: ["전시", "박물관", "미술관", "그림", "구경"] },
+  { id: "mountain", title: "가까운 산 오르기", why: "꼭대기에서 내려다보면 숨이 탁 트여요", color: "#A9CDA4", categoryKey: "places-travel-mountains", categoryName: "산 및 등산로", thing: "산·등산로", words: ["산", "등산", "숲", "걷", "바람"] },
+  { id: "beach", title: "바다 보러 가기", why: "파도 소리가 복잡한 생각을 쓸어 가요", color: "#A8D6E8", categoryKey: "places-travel-beaches", categoryName: "해변", thing: "해변", words: ["바다", "해변", "파도", "여름", "모래"] },
+  { id: "sightseeing", title: "가까운 명소 산책", why: "익숙한 도시도 여행자처럼 걸으면 새로워요", color: "#E9D7B0", categoryKey: "places-travel-attractions", categoryName: "관광 명소", thing: "관광 명소", words: ["구경", "명소", "산책", "나들이", "주말"] },
+  { id: "fun", title: "노래방이나 오락실 가기", why: "실컷 소리 내고 웃으면 속이 시원해져요", color: "#F2B8D0", categoryKey: "places-entertainment", categoryName: "엔터테인먼트 시설", thing: "놀거리 시설", words: ["노래", "노래방", "오락실", "놀", "스트레스", "신나"] },
+  { id: "sports", title: "볼링이나 탁구 한 게임", why: "공을 따라 움직이다 보면 잡생각이 사라져요", color: "#BFE0D2", categoryKey: "places-sports", categoryName: "스포츠 및 레크리에이션", thing: "스포츠·레저 시설", words: ["볼링", "탁구", "배드민턴", "운동", "게임"] },
+  { id: "plant", title: "작은 식물 하나 들이기", why: "날마다 조금씩 자라는 걸 보면 힘이 나요", color: "#B6DDB0", categoryKey: "animals-plants", categoryName: "식물 및 가드닝", thing: "반려식물", words: ["식물", "화분", "초록", "키우", "정원"] },
+  { id: "learn", title: "새로운 거 하나 배우기", why: "몰랐던 걸 알게 되면 하루가 달라 보여요", color: "#CFC4EA", categoryKey: "activities-learning", categoryName: "학습 및 스킬 개발", thing: "배울거리", words: ["배우", "공부", "취미", "새로", "강의", "자격증"] },
+  { id: "social", title: "사람들과 가볍게 어울리기", why: "가벼운 수다 한 번이 하루의 무게를 나눠요", color: "#F6CDB8", categoryKey: "activities-social", categoryName: "사교 활동", thing: "모임·사교 활동", words: ["친구", "모임", "수다", "사람", "외로", "심심"] },
+  { id: "cats", title: "귀여운 고양이 구경하기", why: "말랑한 발바닥 하나에 마음이 풀려요", color: "#EAD0C2", categoryKey: "animals-cats", categoryName: "고양이", thing: "고양이 품종", words: ["고양이", "냥", "귀여", "동물", "반려"] },
+  { id: "webnovel", title: "웹소설 몇 화 읽기", why: "다음 화가 궁금한 마음이 하루를 설레게 해요", color: "#D5CCEF", categoryKey: "content-webnovels", categoryName: "웹소설", thing: "웹소설", words: ["웹소설", "소설", "로판", "판타지", "다음화"] },
 ];
 
 export const ACTIVITY: Record<string, Activity> = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a]));
@@ -78,6 +97,24 @@ export const WAYS: Record<string, [string, string][]> = {
   icecream: [["새로운 맛 하나 골라 보기", "낯선 맛이 기분을 깨워 줘요"], ["산책하며 아이스크림 먹기", "걸으며 먹는 시원함이 머리를 맑게 해요"]],
   fragrance: [["오늘의 향 하나 정하기", "향을 고르는 순간 기분도 골라져요"], ["향초 켜고 쉬기", "은은한 향이 방을 쉬는 곳으로 바꿔요"]],
   travel: [["가 보고 싶은 곳 세 군데 적기", "떠날 곳을 떠올리기만 해도 설레요"], ["당일치기 여행 알아보기", "하루만 다녀와도 기분이 새로 고쳐져요"]],
+  podcast: [["산책하며 팟캐스트 듣기", "걸으며 듣는 이야기는 머리에 더 잘 들어와요"], ["처음 듣는 주제 골라 보기", "모르던 이야기가 생각에 새 창을 내요"]],
+  animation: [["어릴 때 보던 만화영화 다시 보기", "그때의 마음이 지금의 나를 토닥여요"], ["포근한 담요 덮고 애니 한 편", "따뜻한 화면이 하루의 끝을 감싸 줘요"]],
+  documentary: [["바다 다큐 30분 보기", "깊고 푸른 화면이 마음을 가라앉혀요"], ["동물 다큐 한 편", "동물들의 하루를 보면 웃음이 나요"]],
+  movie: [["보고 싶던 영화 하나 고르기", "미뤄 둔 즐거움을 오늘 꺼내요"], ["예전에 좋았던 영화 다시 보기", "아는 장면이 주는 편안함이 있어요"]],
+  cooking: [["냉장고 속 재료로 한 그릇", "있는 걸로 만든 요리가 뿌듯함을 줘요"], ["좋아하는 사람에게 요리해 주기", "누군가 맛있게 먹는 모습이 큰 위로가 돼요"]],
+  youtube: [["오늘의 웃긴 영상 하나", "실컷 웃고 나면 몸이 가벼워져요"], ["잔잔한 브이로그 보기", "남의 평범한 하루가 마음을 쉬게 해요"]],
+  manga: [["완결된 만화 한 질 시작", "끝이 정해진 이야기는 편하게 즐길 수 있어요"], ["만화카페에서 한 시간", "푹신한 자리에서 읽는 만화는 최고의 휴식이에요"]],
+  museum: [["가까운 미술관 한 바퀴", "그림 앞에 서면 마음도 잠시 멈춰요"], ["무료 전시 찾아가기", "가볍게 들른 전시가 하루를 특별하게 해요"]],
+  mountain: [["동네 뒷산 천천히 오르기", "작은 산도 오르고 나면 뿌듯해요"], ["산책로 따라 숲길 걷기", "나무 사이를 걸으면 숨이 깊어져요"]],
+  beach: [["바다 사진 찾아보며 여행 계획", "떠날 곳을 떠올리기만 해도 설레요"], ["바닷가 카페에서 멍하니", "파도를 보는 시간이 마음을 비워 줘요"]],
+  sightseeing: [["우리 동네 숨은 명소 찾기", "익숙한 곳에서 새로운 걸 발견해요"], ["사진 찍으며 천천히 걷기", "예쁜 장면을 찾다 보면 기분이 밝아져요"]],
+  fun: [["노래 세 곡 크게 부르기", "목청껏 부르면 쌓인 게 풀려요"], ["오락실에서 게임 한 판", "단순한 게임에 몰입하면 머리가 개운해져요"]],
+  sports: [["친구와 볼링 한 게임", "함께 웃고 떠들면 스트레스가 날아가요"], ["탁구 랠리 열 번 이어 보기", "작은 목표를 이루는 재미가 있어요"]],
+  plant: [["화분에 물 주며 잎 살피기", "작은 돌봄이 나에게도 돌아와요"], ["초록 식물 하나 고르러 가기", "초록색이 방과 마음을 밝혀요"]],
+  learn: [["궁금했던 것 10분 찾아보기", "짧게 배워도 하루가 꽉 찬 느낌이에요"], ["취미 클래스 하나 알아보기", "새로운 시작을 상상하는 것만으로 설레요"]],
+  social: [["오랜만에 친구에게 연락하기", "안부 한 줄이 서로의 하루를 밝혀요"], ["작은 모임에 가 보기", "새로운 사람들과의 대화가 생각을 넓혀요"]],
+  cats: [["고양이 사진 실컷 보기", "귀여운 얼굴들이 미소를 데려와요"], ["고양이 카페 들르기", "느긋한 고양이를 보면 나도 느긋해져요"]],
+  webnovel: [["새 웹소설 1화 시작하기", "첫 화를 여는 설렘이 기분을 바꿔요"], ["보던 웹소설 다음 화 읽기", "궁금했던 뒷이야기가 작은 즐거움이 돼요"]],
   counseling: [["믿는 사람에게 마음 털어놓기", "말로 꺼내면 마음의 짐이 나눠져요"], ["상담 받을 곳 알아 두기", "기댈 곳을 알아 두는 것만으로 든든해요"]],
 };
 
@@ -95,9 +132,9 @@ export function wayFor(id: string, day?: string | null): { title: string; why: s
 
 /** 지금 필요한 것: 고르면 그쪽 활동이 처방에 더 잘 나온다 */
 export const NEEDS = [
-  { id: "rest", label: "푹 쉬고 싶어요", acts: ["tea", "spa", "massage", "meditation", "sleep", "reading", "fragrance", "music", "sweets", "journal", "webtoon"] },
-  { id: "move", label: "몸을 움직이고 싶어요", acts: ["climbing", "gym", "yoga", "running", "camping", "travel", "icecream"] },
-  { id: "make", label: "뭔가 해 보고 싶어요", acts: ["drawing", "instrument", "journal", "flower", "travel", "reading"] },
-  { id: "together", label: "누군가와 함께하고 싶어요", acts: ["boardgame", "cafe", "flower", "camping", "travel", "counseling"] },
+  { id: "rest", label: "푹 쉬고 싶어요", acts: ["tea", "spa", "massage", "meditation", "sleep", "reading", "fragrance", "music", "sweets", "journal", "webtoon", "podcast", "animation", "documentary", "movie", "manga", "cats", "webnovel"] },
+  { id: "move", label: "몸을 움직이고 싶어요", acts: ["climbing", "gym", "yoga", "running", "camping", "travel", "icecream", "mountain", "beach", "sightseeing", "sports"] },
+  { id: "make", label: "뭔가 해 보고 싶어요", acts: ["drawing", "instrument", "journal", "flower", "travel", "reading", "cooking", "plant", "learn", "museum"] },
+  { id: "together", label: "누군가와 함께하고 싶어요", acts: ["boardgame", "cafe", "flower", "camping", "travel", "counseling", "social", "fun", "sports", "cooking"] },
 ] as const;
 export type NeedId = (typeof NEEDS)[number]["id"];

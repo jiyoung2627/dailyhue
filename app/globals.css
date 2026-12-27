@@ -1015,3 +1015,12 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 }
 .done-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--act) 70%, #3a3550); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .care.is-next { animation: none; } }
+
+/* 휴대폰: 끝 화면이 옆으로 넘치지 않게, 우표 아래 버튼은 한 줄로 */
+.stampday { overflow-x: clip; }
+@media (max-width: 900px) {
+  .today-cover { width: 100%; max-width: none; display: flex; flex-direction: column; align-items: center; }
+  .today-cover .cover { width: min(250px, 66vw); }
+  .today-cover .cover-actions { flex-wrap: nowrap; }
+  .today-cover .cover-actions .btn { white-space: nowrap; }
+}

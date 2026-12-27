@@ -124,14 +124,6 @@ export default function Calendar() {
               >
                 {diary[day] && <MiniStamp rec={diary[day]} />}
                 <span className="cal-n">{i + 1}</span>
-                {d && <span className="cal-e">{EMOTION[d.emotion].label}</span>}
-                {d && d.picks > 0 && (
-                  <span className="cal-dots" aria-hidden>
-                    {Array.from({ length: d.picks }, (_, k) => (
-                      <i key={k} className={k < d.done ? "on" : ""} />
-                    ))}
-                  </span>
-                )}
               </button>
             );
           })}

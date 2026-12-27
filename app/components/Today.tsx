@@ -360,7 +360,7 @@ export default function Today() {
           <div className="finale-links">
             <button
               type="button"
-              className="link-btn"
+              className="btn btn-ghost again-btn"
               onClick={() => {
                 setFinale(false);
                 window.scrollTo({ top: 0 });

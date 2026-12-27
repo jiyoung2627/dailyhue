@@ -193,94 +193,129 @@ export default function Calendar() {
 
       {review.days.length > 0 && (
         <section className="review" aria-labelledby="review-title">
-          <h2 id="review-title" className="review-title">
-            {m}월 돌아보기
-          </h2>
-          <div className="review-grid">
+          <div className="review-head">
+            <h2 id="review-title" className="review-title">
+              {m}월 돌아보기
+            </h2>
+            <p className="review-sub">한 달 동안 모인 마음의 색을 돌아보고, 다음 달 처방을 준비해요.</p>
+          </div>
+
+          <div className="review-top">
             <MonthCanvas review={review} />
-            <div className="review-body">
+            <div className="review-card review-stats">
+              <div className="stat-row">
+                <div className="stat">
+                  <b>{review.days.length}일</b>
+                  <span>기록한 날</span>
+                </div>
+                <div className="stat">
+                  <b>{review.doneTotal}번</b>
+                  <span>해 본 처방</span>
+                </div>
+                <div className="stat">
+                  <b>{review.topEmotion ? EMOTION[review.topEmotion].label : "-"}</b>
+                  <span>가장 많던 마음</span>
+                </div>
+              </div>
               <h3>어떤 마음이 많았나요</h3>
               <div className="strip" role="img" aria-label={review.counts.map((c) => `${EMOTION[c.emotion].label} ${c.days}일`).join(", ")}>
                 {review.counts.map((c) => (
                   <span key={c.emotion} style={{ flex: c.days, background: EMOTION[c.emotion].color }} title={`${EMOTION[c.emotion].label} ${c.days}일`} />
                 ))}
               </div>
-              <ul className="strip-legend">
+              <ul className="emo-chips">
                 {review.counts.map((c) => (
                   <li key={c.emotion} style={{ ["--emo" as string]: EMOTION[c.emotion].color }}>
-                    {EMOTION[c.emotion].label} {c.days}일
+                    <i aria-hidden />
+                    {EMOTION[c.emotion].label} <small>{c.days}일</small>
                   </li>
                 ))}
               </ul>
-              <p className="muted">
-                기록한 날 {review.days.length}일, 처방 {review.pickTotal}개 중 {review.doneTotal}개를 했어요.
-              </p>
+            </div>
+          </div>
 
+          <div className="review-cards">
+            <div className="review-card">
               <h3>나에게 잘 맞았던 처방</h3>
+              <p className="review-card-sub">한 다음 날 기분이 나아졌던 처방이에요.</p>
               {review.helpful.length ? (
-                <ul className="helpful">
+                <ul className="drops">
                   {review.helpful.map((h) => (
                     <li key={h.id} style={{ ["--act" as string]: ACTIVITY[h.id].color }}>
-                      <b>{ACTIVITY[h.id].title}</b>
-                      <span>한 다음 날 기분이 평균 {h.lift >= 1 ? "많이" : "조금"} 나아졌어요 ({h.times}번)</span>
+                      <i aria-hidden />
+                      <div>
+                        <b>{ACTIVITY[h.id].title}</b>
+                        <span>
+                          다음 날 {h.lift >= 1 ? "많이" : "조금"} 가벼워졌어요 · {h.times}번
+                        </span>
+                      </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted">처방을 한 다음 날도 기록하면, 기분이 나아졌던 처방을 찾아 드려요.</p>
+                <p className="muted small">처방을 한 다음 날도 기록하면, 기분이 나아졌던 처방을 찾아 드려요.</p>
               )}
+            </div>
 
-              {f.monthAi && review.often.length > 0 && (
-                <>
-                  <h3>내 한 달과 AI의 한 달</h3>
-                  <ul className="helpful">
-                    {review.often.map((o) => {
-                      const a = ACTIVITY[o.id];
-                      const c = aiNotes[o.id];
-                      const r = c?.rising[0];
-                      return (
-                        <li key={o.id} style={{ ["--act" as string]: a.color }}>
+            {f.monthAi && review.often.length > 0 && (
+              <div className="review-card">
+                <h3>내 한 달과 AI의 한 달</h3>
+                <p className="review-card-sub">자주 한 처방에서 AI 추천은 어떻게 바뀌었을까요.</p>
+                <ul className="drops">
+                  {review.often.map((o) => {
+                    const a = ACTIVITY[o.id];
+                    const c = aiNotes[o.id];
+                    const r = c?.rising[0];
+                    return (
+                      <li key={o.id} style={{ ["--act" as string]: a.color }}>
+                        <i aria-hidden />
+                        <div>
                           <b>
-                            {a.title} {o.times}번
+                            {a.title} <small>{o.times}번</small>
                           </b>
                           <span>
-                            {!c
-                              ? "AI 추천을 불러오는 중…"
-                              : r
-                                ? (
-                                    <>
-                                      그동안 AI가 새로 꼽기 시작한 곳:{" "}
-                                      <a href={gr.brand(r.slug)} target="_blank" rel="noopener noreferrer">
-                                        {r.name}
-                                      </a>{" "}
-                                      ({r.previous === null ? "새로 들어옴" : `${r.previous}위 → ${r.rank}위`})
-                                    </>
-                                  )
-                                : `AI 추천은 그대로예요. 여전히 ${c.brands[0]?.name ?? "같은 곳"}을 가장 많이 꼽아요.`}
+                            {!c ? (
+                              "AI 추천을 불러오는 중…"
+                            ) : r ? (
+                              <>
+                                새로 떠오른 곳:{" "}
+                                <a href={gr.brand(r.slug)} target="_blank" rel="noopener noreferrer">
+                                  {r.name}
+                                </a>{" "}
+                                ({r.previous === null ? "새로 들어옴" : `${r.previous}위 → ${r.rank}위`})
+                              </>
+                            ) : (
+                              `AI들은 여전히 ${c.brands[0]?.name ?? "같은 곳"}을 가장 많이 꼽아요`
+                            )}
                           </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
-              )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
+            <div className="review-card review-plan">
               <h3>{Number(next.slice(5))}월 처방</h3>
-              <p className="muted">
+              <p className="review-card-sub">
                 {review.helpful.length ? "잘 맞았던 처방을 이어 가고, " : ""}
-                {review.topEmotion ? `가장 많았던 마음(${EMOTION[review.topEmotion].label})을 튼튼하게 해 줄 처방을 더했어요.` : ""}
+                {review.topEmotion ? `${EMOTION[review.topEmotion].label}의 날을 위한 처방을 더했어요.` : "다음 달에 더 자주 만나요."}
               </p>
-              <ul className="plan">
+              <ul className="drops">
                 {review.plan.map((id) => (
                   <li key={id} style={{ ["--act" as string]: ACTIVITY[id].color }}>
-                    <Link href={`/a/${id}`}>{ACTIVITY[id].title}</Link>
-                    <small>{ACTIVITY[id].why}</small>
+                    <i aria-hidden />
+                    <div>
+                      <Link href={`/a/${id}`}>{ACTIVITY[id].title}</Link>
+                      <span>{ACTIVITY[id].why}</span>
+                    </div>
                   </li>
                 ))}
               </ul>
               <button
                 type="button"
-                className="btn btn-main"
+                className="btn btn-main review-plan-btn"
                 disabled={planSaved}
                 onClick={() => {
                   try {
@@ -292,15 +327,14 @@ export default function Calendar() {
               >
                 {planSaved ? `${Number(next.slice(5))}월 처방에 넣었어요` : `${Number(next.slice(5))}월 처방에 넣기`}
               </button>
-              <p className="muted small">넣어 두면 {Number(next.slice(5))}월에 이 활동들이 처방에 더 자주 나와요.</p>
-
-              {hasDemo && (
-                <button type="button" className="link-btn" onClick={() => writeMany((d) => Object.fromEntries(Object.entries(d).filter(([, r]) => !r.demo)))}>
-                  예시 기록 지우기
-                </button>
-              )}
             </div>
           </div>
+
+          {hasDemo && (
+            <button type="button" className="link-btn" onClick={() => writeMany((d) => Object.fromEntries(Object.entries(d).filter(([, r]) => !r.demo)))}>
+              예시 기록 지우기
+            </button>
+          )}
         </section>
       )}
       {planToast && next && (

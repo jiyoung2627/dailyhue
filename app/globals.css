@@ -1005,3 +1005,13 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 .cal-act-drop { width: 13px; height: 13px; }
 .cal-act-done { width: 19px; height: 19px; }
 .cal-act-done::after { width: 4px; height: 8px; }
+
+/* 다음 처방으로 옮겨 왔을 때: 카드가 한 번 은은하게 빛난다 */
+.care.is-next { animation: next-glow 1400ms ease; }
+@keyframes next-glow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--act) 0%, transparent), 0 14px 34px -24px rgba(120, 100, 180, 0.55); }
+  30% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--act) 45%, transparent), 0 14px 34px -24px rgba(120, 100, 180, 0.55); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--act) 0%, transparent), 0 14px 34px -24px rgba(120, 100, 180, 0.55); }
+}
+.done-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--act) 70%, #3a3550); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .care.is-next { animation: none; } }

@@ -69,7 +69,7 @@ export default function CareCard({
   const fr = care && f.aiFriend ? (care.friends.find((x) => x.modelId === friend) ?? null) : null;
 
   return (
-    <article className={done ? "care is-done" : "care"} style={{ ["--act" as string]: a.color }}>
+    <article className={done ? "care is-done" : "care"} data-care={a.id} style={{ ["--act" as string]: a.color }}>
       {/* 오늘 할 일: 처방 이름과 했어요를 한 판에 모아 눈에 먼저 들어오게 */}
       <header className="care-head">
         <span className="care-dot" aria-hidden />

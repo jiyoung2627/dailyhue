@@ -132,6 +132,25 @@ export default function Today() {
       next.week = care.week;
     }
     writeDay(day, next);
+
+    // 했어요를 누르면 아직 안 한 다음 처방으로 화면이 부드럽게 옮겨 가고, 그 카드의 '했어요'에 포커스
+    if (on) {
+      const order = rec.picks;
+      const at = order.indexOf(id);
+      const nextId = [...order.slice(at + 1), ...order.slice(0, at)].find((x) => !next.done.includes(x));
+      if (nextId) {
+        window.setTimeout(() => {
+          const card = document.querySelector<HTMLElement>(`[data-care="${nextId}"]`);
+          if (!card) return;
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 28, behavior: reduce ? "auto" : "smooth" });
+          card.querySelector<HTMLButtonElement>(".done-btn")?.focus({ preventScroll: true });
+          card.classList.remove("is-next");
+          void card.offsetWidth;
+          card.classList.add("is-next");
+        }, 450);
+      }
+    }
   }
 
   function startEdit() {

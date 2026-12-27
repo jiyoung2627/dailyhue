@@ -24,8 +24,8 @@ export type DayRecord = {
 };
 export type Diary = Record<string, DayRecord>; // 키: YYYY-MM-DD (한국 시간)
 
-const KEY = "huelog:diary:v1";
-export const DIARY_EVENT = "huelog:diary";
+const KEY = "dailyhue:diary:v1";
+export const DIARY_EVENT = "dailyhue:diary";
 
 /** 한국 시간 기준 날짜 */
 export function today(d = new Date()): string {

@@ -20,7 +20,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 function readPlan(month: string): string[] {
   try {
-    return JSON.parse(window.localStorage.getItem(`huelog:plan:${month}`) ?? "[]");
+    return JSON.parse(window.localStorage.getItem(`dailyhue:plan:${month}`) ?? "[]");
   } catch {
     return [];
   }
@@ -267,7 +267,7 @@ export default function Calendar() {
                 disabled={planSaved}
                 onClick={() => {
                   try {
-                    window.localStorage.setItem(`huelog:plan:${next}`, JSON.stringify(review.plan));
+                    window.localStorage.setItem(`dailyhue:plan:${next}`, JSON.stringify(review.plan));
                   } catch {}
                   setSaved(review.plan);
                 }}

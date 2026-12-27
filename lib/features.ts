@@ -17,8 +17,8 @@ export const FEATURES: { id: FeatureId; label: string; desc: string }[] = [
 export type Features = Record<FeatureId, boolean>;
 export const DEFAULT_FEATURES: Features = Object.fromEntries(FEATURES.map((f) => [f.id, true])) as Features;
 
-const KEY = "huelog:features:v1";
-export const FEATURES_EVENT = "huelog:features";
+const KEY = "dailyhue:features:v1";
+export const FEATURES_EVENT = "dailyhue:features";
 
 export function readFeatures(): Features {
   try {

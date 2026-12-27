@@ -52,7 +52,7 @@ export default function Today() {
 
   useEffect(() => {
     setDay(today());
-    setFriend(readLocal("huelog:friend"));
+    setFriend(readLocal("dailyhue:friend"));
   }, []);
 
   const rec: DayRecord | undefined = day ? diary[day] : undefined;
@@ -79,7 +79,7 @@ export default function Today() {
     const month = day.slice(0, 7);
     let boost: string[] = [];
     try {
-      boost = JSON.parse(readLocal(`huelog:plan:${month}`) ?? "[]");
+      boost = JSON.parse(readLocal(`dailyhue:plan:${month}`) ?? "[]");
     } catch {}
     const ps = prescribe({ emotion, intensity, memo, recent, boost });
     const keepDone = rec && rec.emotion === emotion ? rec.done.filter((id) => ps.some((p) => p.id === id)) : [];
@@ -166,7 +166,7 @@ export default function Today() {
               <h1 className="pick-title">
                 오늘은 <span className="nowrap">어떤 마음이에요?</span>
               </h1>
-              <p className="pick-sub">감정을 고르면 화면과 표지가 그 색으로 물들어요. 그 감정에 맞는 처방 세 가지를 드릴게요.</p>
+              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 섞여 오늘의 표지가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
 
               <div className="emotions" role="radiogroup" aria-label="오늘의 감정">
                 {EMOTIONS.map((x) => (
@@ -264,7 +264,7 @@ export default function Today() {
                       friend={friend}
                       onFriend={(m) => {
                         setFriend(m);
-                        writeLocal("huelog:friend", m);
+                        writeLocal("dailyhue:friend", m);
                       }}
                     />
                   ) : null,

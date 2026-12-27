@@ -4,11 +4,11 @@ import FeaturePanel from "./components/FeaturePanel";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://huelog.vercel.app"),
-  title: { default: "휴로그 Huelog — 오늘의 마음을 색으로 남기는 기록", template: "%s — 휴로그" },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://dailyhue.vercel.app"),
+  title: { default: "데일리 휴 Daily Hue — 오늘의 마음에 맞는 처방, 하루의 색이 모여 팔레트로", template: "%s — 데일리 휴" },
   description:
     "오늘의 감정을 고르면 화면이 그 색으로 물들고, AI들이 실제로 추천한 곳으로 처방 세 가지를 드려요. 해 본 만큼 색이 섞여 오늘의 표지가 되고, 한 달이 쌓이면 다음 달 처방을 받아요. 데이터 출처: GenRank.com",
-  openGraph: { type: "website", locale: "ko_KR", siteName: "휴로그 Huelog" },
+  openGraph: { type: "website", locale: "ko_KR", siteName: "데일리 휴 Daily Hue" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -28,13 +28,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           본문으로 건너뛰기
         </a>
         <header className="top">
-          <Link href="/" className="brand" aria-label="휴로그 처음으로">
+          <Link href="/" className="brand" aria-label="데일리 휴 처음으로">
             <span className="brand-mark" aria-hidden>
               <i />
               <i />
               <i />
             </span>
-            휴로그
+            데일리 휴
           </Link>
           <nav className="nav" aria-label="메뉴">
             <Link href="/">오늘</Link>
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             (GenRank.com API). AI가 많이 언급한 곳일 뿐, 품질이나 효과를 보증하는 순위가 아니에요.
           </p>
           <p>
-            휴로그는 의료 서비스가 아니에요. 많이 힘들 땐 자살예방 상담전화 <a href="tel:109">109</a>, 정신건강 위기상담전화{" "}
+            데일리 휴는 의료 서비스가 아니에요. 많이 힘들 땐 자살예방 상담전화 <a href="tel:109">109</a>, 정신건강 위기상담전화{" "}
             <a href="tel:15770199">1577-0199</a>에서 24시간 이야기를 들어 줘요.
           </p>
           <p>감정 기록은 이 기기의 브라우저에만 저장되고, 어디로도 보내지 않아요.</p>

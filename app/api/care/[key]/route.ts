@@ -1,6 +1,6 @@
 import { ACTIVITIES } from "@/lib/activities";
 import { toCare } from "@/lib/care";
-import { friendlyError, getCategoryData } from "@/lib/genrank";
+import { errorCode, friendlyError, getCategoryData } from "@/lib/genrank";
 
 /**
  * 처방 카드 하나의 AI 추천 데이터: 처방에 쓰는 업종만 허용하고, 가공한 값만 돌려준다.
@@ -18,6 +18,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
     }
     return Response.json(care, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
   } catch (e) {
-    return Response.json({ error: friendlyError(e) }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    console.error("care", key, errorCode(e));
+    return Response.json({ error: friendlyError(e), code: errorCode(e) }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

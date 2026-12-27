@@ -56,10 +56,19 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
   return { key, rankings, matrix, questions, citations, sample: false };
 }
 
+/** 원인 파악용 짧은 코드 (키나 주소 같은 민감한 값은 넣지 않는다) */
+export function errorCode(e: unknown): string {
+  if (e instanceof GenRankError) return `${e.status}:${e.code}`;
+  if (e instanceof Error) return e.name;
+  return "unknown";
+}
+
 export function friendlyError(e: unknown): string {
   if (e instanceof GenRankError) {
     if (e.code === "RATE_LIMITED") return "요청이 잠시 몰렸어요. 1분 뒤에 다시 시도해 주세요.";
     if (e.code === "QUOTA_EXCEEDED") return "오늘 데이터 요청 한도를 다 썼어요. 내일 다시 찾아와 주세요.";
+    if (e.status === 401 || e.status === 403) return "데이터 연결 설정(API 키)을 확인하고 있어요. 잠시 뒤 다시 시도해 주세요.";
+    if (e.status === 404) return "이 업종은 아직 AI 추천 데이터가 없어요.";
   }
   return "AI 추천 데이터를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 }

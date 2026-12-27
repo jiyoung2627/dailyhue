@@ -171,8 +171,13 @@ export default function Calendar() {
                 {selRec.picks.map((id) =>
                   ACTIVITY[id] ? (
                     <li key={id} className={selRec.done.includes(id) ? "on" : ""} style={{ ["--act" as string]: ACTIVITY[id].color }}>
-                      {wayFor(id, sel).title}
-                      {selRec.done.includes(id) ? " (했어요)" : ""}
+                      <span className="cal-act-drop" aria-hidden />
+                      <span className="cal-act-title">{wayFor(id, sel).title}</span>
+                      {selRec.done.includes(id) ? (
+                        <span className="cal-act-done" aria-label="했어요" />
+                      ) : (
+                        <span className="cal-act-skip">못 했어요</span>
+                      )}
                     </li>
                   ) : null,
                 )}

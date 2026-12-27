@@ -57,6 +57,13 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
   return { key, rankings, matrix, questions, citations, sample: false };
 }
 
+/** 키 모양 점검: 글자는 내보내지 않고 길이와 쓸 수 없는 글자 수만 (키가 바르게 들어갔는지 확인용) */
+export function keyShape(): string {
+  const k = apiKey();
+  const bad = [...k].filter((c) => c.charCodeAt(0) < 33 || c.charCodeAt(0) > 126).length;
+  return `len${k.length}-bad${bad}${k.includes("=") ? "-eq" : ""}`;
+}
+
 /** 원인 파악용 짧은 코드 (키나 주소 같은 민감한 값은 넣지 않는다) */
 export function errorCode(e: unknown): string {
   if (e instanceof GenRankError) return `${e.status}:${e.code}`;

@@ -999,3 +999,9 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 .review-title { font-size: clamp(32px, 4.6vw, 46px); }
 .review-sub { font-size: 16.5px; }
 @media (prefers-reduced-motion: reduce) { .review-drops i { animation: none; } }
+/* 그날의 처방 목록: 조금 더 얇게 */
+.cal-acts { gap: 6px; }
+.cal-acts li { padding: 7px 12px; gap: 10px; font-size: 14px; border-radius: 14px; }
+.cal-act-drop { width: 13px; height: 13px; }
+.cal-act-done { width: 19px; height: 19px; }
+.cal-act-done::after { width: 4px; height: 8px; }

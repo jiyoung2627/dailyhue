@@ -164,15 +164,21 @@ export default function Today() {
         <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
         <section className="hello" aria-labelledby="hello-title">
           <Orb colors={EMOTIONS.map((x) => x.color)} size={320} />
-          <p className="hello-greet">{greet}</p>
+          <p className="hello-greet">{greet}, 반가워요</p>
           <h1 id="hello-title" className="hello-title">
-            Daily Hue에 오신 걸 환영해요
+            {rec ? "다시 와 주셨네요" : "오늘 마음은 어떤 색인가요?"}
           </h1>
-          <p className="hello-sub">
-            {rec
-              ? `오늘은 이미 ${EMOTION[rec.emotion].label}의 색으로 시작했어요. 처방을 이어서 해 볼까요?`
-              : "오늘 하루, 마음은 어떤 색인가요? 감정을 고르면 그 색에 맞는 처방 세 가지를 드릴게요."}
-          </p>
+          {rec ? (
+            <p className="hello-sub">
+              <span>오늘은 {EMOTION[rec.emotion].label}의 색으로 시작했어요.</span>
+              <span>처방을 이어서 해 볼까요?</span>
+            </p>
+          ) : (
+            <p className="hello-sub">
+              <span>감정을 하나 고르면</span>
+              <span>그 색에 어울리는 처방 세 가지를 드릴게요.</span>
+            </p>
+          )}
           <div className="hello-actions">
             {rec ? (
               <>

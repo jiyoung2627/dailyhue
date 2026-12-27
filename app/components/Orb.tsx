@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 
 /**
  * 첫 화면 물방울
- * - 투명한 물방울 안에서 여러 색이 천천히 섞인다. 가장자리는 빛이 꺾여 살짝 어둡고, 안쪽 테두리는 맑게 빛난다.
- * - 마우스를 올리거나 손가락을 대기만 해도 그 자리에 가장 가까운 색의 비중이 커지고, 그 자리에서 잔물결이 퍼진다.
- * - 누른 채 바깥으로 끌면 표면장력처럼 살짝 당겨졌다가, 놓으면 빠르게 톡 돌아오며 잔물결이 인다.
+ * - 투명한 물방울 안에서 여러 색이 천천히 섞인다. 테두리는 흰 후광처럼 은은하게 빛난다.
+ * - 마우스를 올리거나 손가락을 대기만 해도 그 자리에 가장 가까운 색의 비중이 커지고, 
+ * - 누른 채 바깥으로 끌면 표면장력처럼 살짝 당겨졌다가, 놓으면 빠르게 톡 돌아온다.
  * 움직임 줄이기 설정을 켠 기기에서는 멈춘 그림으로 그리고, 반응할 때만 잠깐 그린다.
  */
 
@@ -29,12 +29,10 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let live = true;
-    let now = 0;
 
-    const hover = { on: false, x: 0, y: 0, lastRipple: 0, lx: 0, ly: 0 };
+    const hover = { on: false, x: 0, y: 0 };
     const boosts = colorsRef.current.map(() => 0);
     const pull = { angle: 0, amp: 0, vel: 0, target: 0 };
-    const ripples: { x: number; y: number; t0: number; s: number }[] = [];
     const blobPos: { x: number; y: number }[] = [];
     const geo = () => {
       const w = c.width;
@@ -51,8 +49,8 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       }
       return r;
     };
-    const shape = (t: number, cx: number, R: number) => {
-      ctx.beginPath();
+    const shape = (t: number, cx: number, R: number, keep = false) => {
+      if (!keep) ctx.beginPath();
       const N = 160;
       for (let i = 0; i <= N; i++) {
         const a = (i / N) * Math.PI * 2;
@@ -66,7 +64,6 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     };
 
     const draw = (ms: number) => {
-      now = ms;
       const t = reduce ? 0 : ms / 1000;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w0 = Math.round(c.clientWidth * dpr);
@@ -88,9 +85,9 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
             best = i;
           }
         });
-        boosts[best] = Math.min(1, boosts[best] + 0.014);
+        boosts[best] = Math.min(1, boosts[best] + 0.045);
       }
-      for (let i = 0; i < boosts.length; i++) boosts[i] = Math.max(0, boosts[i] - 0.004);
+      for (let i = 0; i < boosts.length; i++) boosts[i] = Math.max(0, boosts[i] - 0.009);
 
       // 표면장력: 단단한 스프링이라 빠르게 돌아오고 출렁임이 짧다
       pull.vel += (pull.target - pull.amp) * 0.32;
@@ -117,7 +114,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       ctx.clip();
 
       // 1) 투명한 몸통: 아주 옅은 물빛 바탕
-      ctx.fillStyle = "rgba(246,249,255,0.7)";
+      ctx.fillStyle = "rgba(250,248,255,0.55)";
       ctx.fillRect(0, 0, w, w);
 
       // 2) 안에서 섞이는 색들 (투명하게, 마우스 올린 색은 넓고 진하게)
@@ -129,44 +126,18 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
         blobPos[i] = { x, y };
         const b = boosts[i];
         const g = ctx.createRadialGradient(x, y, 0, x, y, R * (0.85 + b * 0.5));
-        g.addColorStop(0, cols[i] + hx(0xc0 + b * 63));
-        g.addColorStop(0.5, cols[i] + hx(0x50 + b * 70));
+        g.addColorStop(0, cols[i] + hx(0xe6 + b * 25));
+        g.addColorStop(0.5, cols[i] + hx(0x78 + b * 70));
         g.addColorStop(1, cols[i] + "00");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, w);
       }
 
-      // 3) 잔물결: 닿은 자리에서 동심원이 퍼지며 사라진다
-      for (let k = ripples.length - 1; k >= 0; k--) {
-        const r = ripples[k];
-        const age = (ms - r.t0) / 1000;
-        if (age > 1.6) {
-          ripples.splice(k, 1);
-          continue;
-        }
-        for (let j = 0; j < 2; j++) {
-          const a2 = age - j * 0.18;
-          if (a2 <= 0) continue;
-          const rad = R * 0.05 + a2 * R * 0.55 * r.s;
-          const alpha = (1 - a2 / 1.6) * 0.55;
-          ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
-          ctx.lineWidth = w * 0.006 * (1 - a2 / 2);
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = `rgba(120,130,190,${alpha * 0.25})`;
-          ctx.lineWidth = w * 0.004;
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, rad + w * 0.006, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-
       // 4) 굴절 테두리: 가장자리로 갈수록 빛이 꺾여 살짝 어둡고 푸른빛
       const edge = ctx.createRadialGradient(cx, cx, R * 0.7, cx, cx, R * 1.02);
       edge.addColorStop(0, "rgba(140,155,210,0)");
-      edge.addColorStop(0.75, "rgba(140,155,210,0.12)");
-      edge.addColorStop(1, "rgba(110,125,190,0.38)");
+      edge.addColorStop(0.8, "rgba(255,255,255,0.08)");
+      edge.addColorStop(1, "rgba(255,255,255,0.4)");
       ctx.fillStyle = edge;
       ctx.fillRect(0, 0, w, w);
 
@@ -204,30 +175,48 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       ctx.fill();
       ctx.restore();
 
-      // 7) 맑은 테두리: 바깥은 얇은 물빛 선, 안쪽은 흰 반짝임
+      // 7) 성스러운 빛 테두리: 바깥으로 번지는 흰 후광 + 천천히 숨 쉬듯 밝아지는 빛 테두리 + 아주 옅은 무지갯빛
+      const breathe = 0.8 + 0.2 * Math.sin(t * 1.1);
+      const halo = ctx.createRadialGradient(cx, cx, R * 0.92, cx, cx, R * 1.32);
+      halo.addColorStop(0, `rgba(255,255,255,${0.95 * breathe})`);
+      halo.addColorStop(0.18, `rgba(240,232,255,${0.6 * breathe})`);
+      halo.addColorStop(0.5, `rgba(228,220,255,${0.25 * breathe})`);
+      halo.addColorStop(1, "rgba(228,220,255,0)");
+      ctx.save();
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.rect(0, 0, w, w);
+      shape(t, cx, R, true);
+      ctx.fill("evenodd");
+      ctx.restore();
+
+      ctx.save();
       shape(t, cx, R);
-      ctx.strokeStyle = "rgba(130,145,200,0.35)";
-      ctx.lineWidth = w * 0.004;
-      ctx.stroke();
-      shape(t, cx, R * 0.985);
-      const rim = ctx.createLinearGradient(cx - R, cx - R, cx + R, cx + R);
-      rim.addColorStop(0, "rgba(255,255,255,0.95)");
-      rim.addColorStop(0.45, "rgba(255,255,255,0.1)");
-      rim.addColorStop(0.8, "rgba(255,255,255,0.15)");
-      rim.addColorStop(1, "rgba(255,255,255,0.9)");
-      ctx.strokeStyle = rim;
+      ctx.shadowColor = `rgba(214,200,255,${breathe})`;
+      ctx.shadowBlur = w * 0.05;
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
       ctx.lineWidth = w * 0.006;
       ctx.stroke();
+      ctx.shadowBlur = w * 0.02;
+      ctx.stroke();
+      ctx.restore();
+
+      // 무지갯빛 결: 테두리를 따라 아주 옅게 천천히 돈다
+      const cg = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
+      if (cg) {
+        const g = cg.call(ctx, t * 0.15, cx, cx);
+        ["#ffd6e6", "#e6dcff", "#d4f0ff", "#ddf7e8", "#fff0d6", "#ffd6e6"].forEach((col, i, arr) => g.addColorStop(i / (arr.length - 1), col + "aa"));
+        shape(t, cx, R * 0.975);
+        ctx.strokeStyle = g;
+        ctx.lineWidth = w * 0.008;
+        ctx.stroke();
+      }
     };
 
     const toCanvas = (e: PointerEvent) => {
       const r = c.getBoundingClientRect();
       const k = c.width / r.width;
       return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
-    };
-    const addRipple = (x: number, y: number, s = 1) => {
-      ripples.push({ x, y, t0: now, s });
-      if (ripples.length > 8) ripples.shift();
     };
     let pressed = false;
     const onMove = (e: PointerEvent) => {
@@ -239,12 +228,6 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       hover.x = p.x;
       hover.y = p.y;
       hover.on = d < R;
-      if (hover.on && now - hover.lastRipple > 280 && Math.hypot(p.x - hover.lx, p.y - hover.ly) > R * 0.12) {
-        addRipple(p.x, p.y, 0.8);
-        hover.lastRipple = now;
-        hover.lx = p.x;
-        hover.ly = p.y;
-      }
       if (pressed) {
         pull.angle = Math.atan2(dy, dx);
         pull.target = Math.max(0, Math.min(R * 0.14, (d - R * 0.65) * 0.35));
@@ -255,13 +238,8 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       pressed = true;
       c.setPointerCapture(e.pointerId);
       onMove(e);
-      addRipple(hover.x, hover.y, 1.2);
     };
     const onUp = () => {
-      if (pressed && pull.amp > 2) {
-        const { cx, R } = geo();
-        addRipple(cx + Math.cos(pull.angle) * R * 0.9, cx + Math.sin(pull.angle) * R * 0.9, 1.4);
-      }
       pressed = false;
       pull.target = 0;
       wake();
@@ -314,7 +292,7 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       className="orb"
       style={{ width: size }}
       role="img"
-      aria-label={label ?? "여러 색이 섞인 투명한 물방울. 마우스를 올리면 그 색이 퍼지고 잔물결이 일어요"}
+      aria-label={label ?? "여러 색이 섞인 투명한 물방울. 마우스를 올리면 그 색이 퍼져요"}
     />
   );
 }

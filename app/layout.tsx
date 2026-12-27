@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import Logo from "./components/Logo";
+import NavMotion from "./components/NavMotion";
 import TopNav from "./components/TopNav";
 import "@fontsource/comfortaa/latin-700.css";
 import "@fontsource/pacifico/latin-400.css";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Link>
           <TopNav />
         </header>
+        <NavMotion />
         <main id="main">{children}</main>
         <footer className="foot">
           <nav className="foot-links" aria-label="더 보기">

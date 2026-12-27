@@ -884,10 +884,10 @@ a.btn { text-decoration: none; }
 @media (max-width: 900px) { .cal-grid-wrap { grid-template-columns: 1fr; } .cal-sel { position: static; } }
 
 /* 로고: 투명한 물감 방울 + 흰 흘림 글씨 */
-.brand-logo { display: block; width: 168px; height: auto; margin: 6px 0 -34px -10px; overflow: visible; }
+.brand-logo { display: block; width: 168px; height: auto; margin: 6px 0 -10px -10px; overflow: visible; }
 .logo-word { font-family: Pacifico, var(--sans); font-size: 40px; }
 .brand:hover .brand-logo circle { transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-@media (max-width: 640px) { .brand-logo { width: 118px; margin: 4px 0 -24px -6px; } }
+@media (max-width: 640px) { .brand-logo { width: 118px; margin: 4px 0 -8px -6px; } }
 
 /* 그날 한 처방: 감정 물방울 + 처방 이름 + 했어요 표시 */
 .cal-acts { width: 100%; gap: 8px; margin-top: 4px; }
@@ -956,3 +956,18 @@ a.btn { text-decoration: none; }
 .review > .link-btn { display: block; margin: 20px auto 0; background: none; border: 0; cursor: pointer; }
 @media (max-width: 1000px) { .review-cards { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .review-top, .review-cards { grid-template-columns: 1fr; } .review-top .cover { max-width: 320px; margin: 0 auto; } }
+
+/* 머리와 본문 사이 여유 (로고와 붙지 않게) */
+#main { padding-top: 18px; }
+/* 페이지를 떠날 때: 살짝 가라앉으며 흐려진다 */
+main { transition: opacity 200ms ease, transform 200ms ease, filter 200ms ease; }
+html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filter: blur(3px); }
+/* 다른 처방·링크 칩: 마우스를 올리면 떠오르고, 누르면 쏙 */
+.other a, .drops a, .emo-map a, .foot-btn, .cal-day.has, .album-cell.has {
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease, background-color 220ms ease;
+}
+.other a:hover, .foot-btn:hover, .cal-day.has:hover, .album-cell.has:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -12px rgba(110, 90, 160, 0.5); }
+.other a:active, .drops a:active, .emo-map a:active, .foot-btn:active, .cal-day.has:active { transform: scale(0.95); transition-duration: 90ms; }
+.emo-map a { display: inline-block; }
+.emo-map a:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { main { transition: none; } html.is-leaving main { opacity: 1; transform: none; filter: none; } }

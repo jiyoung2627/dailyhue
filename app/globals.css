@@ -971,3 +971,7 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 .emo-map a { display: inline-block; }
 .emo-map a:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { main { transition: none; } html.is-leaving main { opacity: 1; transform: none; filter: none; } }
+/* 끝 화면: 제목·설명과 우표(테이프) 사이 여유 */
+.stampday-head { margin-bottom: 64px; }
+.stampday .finale-title { margin: 10px 0 14px; }
+.stampday .finale-sub { line-height: 1.6; }

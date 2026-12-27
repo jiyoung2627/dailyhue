@@ -184,7 +184,7 @@ export default function CareCard({
 
       <button type="button" className="done-btn" aria-pressed={done} onClick={onToggle}>
         <span className="done-box" aria-hidden />
-        {done ? "했어요! 표지에 색이 섞였어요" : "했어요"}
+        {done ? "했어요 · 우표에 한 방울 번졌어요" : "했어요"}
       </button>
     </article>
   );

@@ -57,17 +57,25 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       }
       return r;
     };
+    // 모양: 감정 우표 속 물방울처럼 아래는 둥글고 위는 뾰족하다 (둥근 부분은 여전히 잔잔하게 일렁인다)
     const shape = (t: number, cx: number, R: number, keep = false) => {
       if (!keep) ctx.beginPath();
-      const N = 160;
+      const cy = cx + R * 0.2; // 뾰족한 끝까지 포함해 가운데에 오도록 둥근 부분을 조금 내린다
+      const a0 = -Math.PI / 4; // 오른쪽 위 접점
+      const a1 = (Math.PI * 5) / 4; // 왼쪽 위 접점 (아래를 돌아서)
+      const N = 140;
       for (let i = 0; i <= N; i++) {
-        const a = (i / N) * Math.PI * 2;
+        const a = a0 + ((a1 - a0) * i) / N;
         const r = radiusAt(a, t, R);
         const x = cx + Math.cos(a) * r;
-        const y = cx + Math.sin(a) * r;
+        const y = cy + Math.sin(a) * r;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
+      const tipY = cy - R * Math.SQRT2 * (1 + 0.006 * Math.sin(t * 0.9));
+      const sx = cx + Math.cos(a0) * radiusAt(a0, t, R);
+      const sy = cy + Math.sin(a0) * radiusAt(a0, t, R);
+      ctx.arcTo(cx, tipY, sx, sy, R * 0.08);
       ctx.closePath();
     };
 

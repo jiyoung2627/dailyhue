@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ACTIVITY } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { addDays, today, writeDay, type DayRecord } from "@/lib/diary";
 import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
-import { dayLabel } from "@/lib/format";
+import { dayLabel, josa } from "@/lib/format";
 import { prescribe } from "@/lib/prescribe";
 import { isCrisis } from "@/lib/safety";
 import type { Care } from "@/lib/types";
@@ -53,6 +53,9 @@ export default function Today() {
   // 처음 들어오면 인사 화면부터 (동그라미 + 인사 → 감정 고르기 → 처방)
   const [hello, setHello] = useState(true);
   const [greet, setGreet] = useState("반가워요");
+  const [finale, setFinale] = useState(false); // 처방을 다 하면: 우표를 가운데에 모아 보는 화면
+  const [toast, setToast] = useState(false);
+  const prevAll = useRef<boolean | null>(null);
 
   useEffect(() => {
     setDay(today());
@@ -148,11 +151,44 @@ export default function Today() {
       date: label.date,
       weekday: label.weekday,
       emotion: e ? (picking ? e.label : `${INTENSITY[(rec?.intensity ?? 2) - 1].label} ${e.label}`) : "오늘은 어떤 마음?",
-      line: picking || !rec ? "감정을 고르면 표지가 물들어요" : rec.done.length ? `처방 ${rec.picks.length}개 중 ${rec.done.length}개를 했어요` : "처방을 하면 색이 섞여요",
+      line:
+        picking || !rec
+          ? "감정을 고르면 표지가 물들어요"
+          : rec.done.length === rec.picks.length && rec.picks.length > 0
+            ? "오늘의 우표가 완성됐어요"
+            : rec.done.length
+              ? `처방 ${rec.picks.length}개 중 ${rec.done.length}개를 했어요`
+              : "처방을 하나씩 하면 색이 번져요",
       foot: "데이터 출처: GenRank.com",
     }),
     [label.date, label.weekday, e, picking, rec],
   );
+
+  // 처방을 다 했는지: 막 다 한 순간에는 알림을 띄우고, 처음 들어왔을 때 이미 다 했으면 바로 우표를 보여 준다
+  const allDone = !picking && !!rec && rec.picks.length > 0 && rec.done.length === rec.picks.length;
+  useEffect(() => {
+    if (prevAll.current === null) {
+      prevAll.current = allDone;
+      if (allDone) setFinale(true);
+      return;
+    }
+    if (allDone && !prevAll.current) setToast(true);
+    if (!allDone) {
+      setFinale(false);
+      setToast(false);
+    }
+    prevAll.current = allDone;
+  }, [allDone]);
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(false), 9000);
+    return () => clearTimeout(id);
+  }, [toast]);
+  function openFinale() {
+    setToast(false);
+    setFinale(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   // 움직임 세기: 오늘 처방 업종들의 AI 의견이 엇갈린 정도
   const agrees = picks.map((id) => cares[id]?.agreement).filter((x): x is number => typeof x === "number");
@@ -210,9 +246,52 @@ export default function Today() {
   return (
     <>
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
-      <div className="today enter">
+      <div className={finale && allDone ? "today enter finale" : "today enter"}>
         <aside className="today-cover">
-          <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} pattern={f.coverPattern} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+          {finale && allDone && (
+            <div className="finale-head">
+              <p className="finale-kicker">{label.long}</p>
+              <h1 className="finale-title">오늘의 우표가 완성됐어요</h1>
+              <p className="finale-sub">
+                {e ? josa(e.label, "으로/로") : ""} 시작한 하루에 처방 {rec?.picks.length}가지의 색이 번졌어요.
+              </p>
+            </div>
+          )}
+          <div className="stamp-stage">
+            {finale && allDone && (
+              <>
+                <span className="stage-glow" aria-hidden />
+                <span className="tape tape-l" aria-hidden />
+                <span className="tape tape-r" aria-hidden />
+                <svg className="postmark" viewBox="0 0 120 120" aria-hidden>
+                  <defs>
+                    <path id="pm-ring" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0" />
+                  </defs>
+                  <circle cx="60" cy="60" r="52" fill="none" strokeWidth="2.4" />
+                  <circle cx="60" cy="60" r="31" fill="none" strokeWidth="1.4" />
+                  <text className="pm-ring">
+                    <textPath href="#pm-ring" startOffset="0">
+                      DAILY HUE · {day?.replace(/-/g, ".")} · DAILY HUE ·
+                    </textPath>
+                  </text>
+                  <text className="pm-date" x="60" y="66" textAnchor="middle">
+                    {label.date}
+                  </text>
+                </svg>
+              </>
+            )}
+            <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} pattern={f.coverPattern} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+          </div>
+          {finale && allDone && (
+            <div className="finale-links">
+              <Link href="/calendar" className="link-btn">
+                이달의 우표첩 보기
+              </Link>
+              <button type="button" className="link-btn" onClick={() => document.querySelector(".cares-wrap")?.scrollIntoView({ behavior: "smooth" })}>
+                오늘의 처방 다시 보기
+              </button>
+            </div>
+          )}
         </aside>
 
         <section className="today-main">
@@ -221,7 +300,7 @@ export default function Today() {
               <h1 className="pick-title">
                 오늘은 <span className="nowrap">어떤 마음이에요?</span>
               </h1>
-              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 섞여 오늘의 표지가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
+              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 번져 오늘의 표지가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
 
               <div className="emotions" role="radiogroup" aria-label="오늘의 감정">
                 {EMOTIONS.map((x) => (
@@ -293,7 +372,7 @@ export default function Today() {
                 <p className="cares-kicker">{label.long}</p>
                 <h1 className="cares-title">{e.care}</h1>
                 <p className="cares-sub">
-                  오늘의 처방 {rec.picks.length}가지예요. 해 본 것은 &lsquo;했어요&rsquo;를 눌러 주세요. 한 만큼 표지에 색이 섞여요.
+                  오늘의 처방 {rec.picks.length}가지예요. 해 본 것에 &lsquo;했어요&rsquo;를 누르면 그 색이 오늘의 우표에 한 방울씩 번져요.
                 </p>
                 <div className="cares-tools">
                   <button type="button" className="link-btn" onClick={startEdit}>
@@ -332,13 +411,30 @@ export default function Today() {
 
               {rec.done.length === rec.picks.length && rec.picks.length > 0 && (
                 <p className="all-done" role="status">
-                  오늘의 처방을 다 했어요. 오늘의 표지가 완성됐어요!
+                  오늘의 처방을 다 했어요.{" "}
+                  {!finale && (
+                    <button type="button" className="link-btn" onClick={openFinale}>
+                      완성된 우표 보기
+                    </button>
+                  )}
                 </p>
               )}
             </div>
           )}
         </section>
       </div>
+      {toast && (
+        <div className="toast" role="status">
+          <span className="toast-drop" aria-hidden />
+          <span className="toast-text">오늘의 처방을 다 했어요</span>
+          <button type="button" className="toast-btn" onClick={openFinale}>
+            오늘의 표지를 보러 가요!
+          </button>
+          <button type="button" className="toast-x" aria-label="알림 닫기" onClick={() => setToast(false)}>
+            ×
+          </button>
+        </div>
+      )}
     </>
   );
 }

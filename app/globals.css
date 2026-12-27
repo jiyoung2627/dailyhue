@@ -633,3 +633,55 @@ body {
   .btn, .done-btn, .friend, .link-btn, .int span, .nav a, .emo.emo { transition: none; }
   .btn:hover:not(:disabled), .btn:active:not(:disabled), .done-btn:active, .friend:active, .int span:active, .nav a:active, .emo.emo:active { transform: none; }
 }
+
+/* ───────── 처방을 다 한 날: 우표를 가운데에 모아 본다 ───────── */
+.today.finale { grid-template-columns: 1fr; gap: 40px; }
+.today.finale .today-cover { position: static; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.today.finale .today-main { margin: 0 auto; width: 100%; }
+.finale-head { margin-bottom: 30px; animation: rise 600ms ease both; }
+.finale-kicker { margin: 0; color: #7a7494; font-weight: 600; font-size: 15px; }
+.finale-title { margin: 6px 0 8px; font-size: clamp(28px, 4vw, 42px); font-weight: 750; letter-spacing: -0.03em; color: #2f2b45; }
+.finale-sub { margin: 0; color: #6f6a86; font-size: 16px; word-break: keep-all; }
+.stamp-stage { position: relative; width: 100%; }
+.today.finale .stamp-stage { width: min(400px, 82vw); animation: stage-in 700ms cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.stage-glow { position: absolute; inset: -18% -30%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent); filter: blur(10px); opacity: 0.8; }
+/* 마스킹테이프로 붙여 둔 우표 */
+.tape { position: absolute; top: -10px; z-index: 2; width: 92px; height: 26px; opacity: 0.85; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 6px, transparent 6px 12px), color-mix(in srgb, var(--accent) 55%, #fff);
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent 0); mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent 0);
+  box-shadow: 0 2px 6px -3px rgba(80, 60, 120, 0.4); animation: tape-in 500ms 500ms ease both; }
+.tape-l { left: -18px; transform: rotate(-32deg); }
+.tape-r { right: -18px; transform: rotate(30deg); background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 6px, transparent 6px 12px), #dcd3f6; }
+/* 소인: 쿵 하고 찍힌다 */
+.postmark { position: absolute; right: -34px; top: 40%; z-index: 3; width: 128px; height: 128px; stroke: #5a4f7a; color: #5a4f7a; opacity: 0.55; mix-blend-mode: multiply; transform: rotate(-14deg); animation: postmark 650ms 900ms cubic-bezier(0.3, 1.4, 0.5, 1) both; pointer-events: none; }
+.postmark text { fill: currentColor; stroke: none; font-family: "Comfortaa", var(--sans); font-weight: 700; }
+.pm-ring { font-size: 9.5px; letter-spacing: 0.08em; }
+.pm-date { font-size: 18px; }
+.finale-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-top: 18px; }
+.finale-links .link-btn { background: none; border: 0; padding: 0; cursor: pointer; font-size: 15px; }
+.today.finale .cover-actions { justify-content: center; }
+@keyframes stage-in { from { opacity: 0; transform: translateY(24px) scale(0.92) rotate(-3deg); } to { opacity: 1; transform: none; } }
+@keyframes tape-in { from { opacity: 0; transform: translateY(-14px) rotate(var(--rot, 0deg)); } }
+.tape-l { --rot: -32deg; } .tape-r { --rot: 30deg; }
+@keyframes postmark { from { opacity: 0; transform: scale(1.8) rotate(-30deg); } 70% { opacity: 0.65; } to { opacity: 0.55; transform: scale(1) rotate(-14deg); } }
+@media (max-width: 600px) { .postmark { right: -14px; width: 104px; height: 104px; } .tape { width: 72px; } }
+
+/* ───────── 알림(토스트) ───────── */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 10px 10px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82); border: 1px solid #fff; box-shadow: 0 18px 40px -18px rgba(110, 90, 170, 0.6);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  animation: toast-in 520ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.toast-drop { width: 18px; height: 18px; flex: none; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background: radial-gradient(circle at 38% 62%, #fff 0 10%, transparent 30%), linear-gradient(225deg, #ffe7ad, #ffb1c3 50%, #c6bcec); }
+.toast-text { font-weight: 600; color: #4a4466; font-size: 15px; white-space: nowrap; }
+.toast-btn { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 15px; color: #3a3550;
+  background: linear-gradient(100deg, #ffe7ad, #ffd0dc 35%, #ddd6f5 70%, #c6e6ef); white-space: nowrap;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.toast-btn:active { transform: scale(0.94); transition-duration: 90ms; }
+.toast-x { border: 0; background: none; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; color: #8a85a0; font-size: 20px; line-height: 1; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 30px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 480px) { .toast-text { display: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .postmark, .tape, .today.finale .stamp-stage, .finale-head { animation: none; } }

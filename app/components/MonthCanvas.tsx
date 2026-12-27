@@ -7,7 +7,7 @@ import { EMOTION } from "@/lib/emotions";
 const SERIF = '"Do Hyeon", "NanumSquareRound", sans-serif';
 const SANS = '"NanumSquareRound", system-ui, sans-serif'; // 본문 글꼴
 
-/** 이달의 표지: 날마다의 표지 색이 모여 한 장이 된다 */
+/** 이달의 팔레트: 날마다의 표지 색이 모여 한 장이 된다 */
 function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: number) {
   ctx.clearRect(0, 0, w, h);
   const bg = ctx.createLinearGradient(0, 0, w, h);
@@ -36,7 +36,7 @@ function draw(ctx: CanvasRenderingContext2D, r: MonthReview, w: number, h: numbe
   }
   ctx.fillStyle = "rgba(58,53,80,0.6)";
   ctx.font = `700 ${w * 0.036}px ${SANS}`;
-  ctx.fillText("이달의 표지", pad, pad + w * 0.03);
+  ctx.fillText("이달의 팔레트", pad, pad + w * 0.03);
   ctx.fillStyle = "#3a3550";
   ctx.font = `400 ${w * 0.15}px ${SERIF}`;
   ctx.fillText(`${y}.${String(m).padStart(2, "0")}`, pad - w * 0.006, pad + w * 0.2);
@@ -79,7 +79,7 @@ export default function MonthCanvas({ review }: { review: MonthReview }) {
       if (!b) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(b);
-      a.download = `이달의 표지 ${review.month}.png`;
+      a.download = `이달의 팔레트 ${review.month}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       setNote("그림으로 저장했어요");
@@ -88,10 +88,10 @@ export default function MonthCanvas({ review }: { review: MonthReview }) {
 
   return (
     <figure className="cover">
-      <canvas ref={ref} className="cover-canvas" role="img" aria-label={`${review.month} 이달의 표지, 기록 ${review.days.length}일`} />
+      <canvas ref={ref} className="cover-canvas" role="img" aria-label={`${review.month} 이달의 팔레트, 기록 ${review.days.length}일`} />
       <figcaption className="cover-actions">
         <button type="button" className="btn btn-soft" onClick={save}>
-          이달의 표지 저장
+          이달의 팔레트 저장
         </button>
         <span className="cover-note" role="status">
           {note}

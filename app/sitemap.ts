@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ACTIVITIES } from "@/lib/activities";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://todays-cover.vercel.app";
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://huelog.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

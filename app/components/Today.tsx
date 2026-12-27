@@ -52,7 +52,7 @@ export default function Today() {
 
   useEffect(() => {
     setDay(today());
-    setFriend(readLocal("todays-cover:friend"));
+    setFriend(readLocal("huelog:friend"));
   }, []);
 
   const rec: DayRecord | undefined = day ? diary[day] : undefined;
@@ -79,7 +79,7 @@ export default function Today() {
     const month = day.slice(0, 7);
     let boost: string[] = [];
     try {
-      boost = JSON.parse(readLocal(`todays-cover:plan:${month}`) ?? "[]");
+      boost = JSON.parse(readLocal(`huelog:plan:${month}`) ?? "[]");
     } catch {}
     const ps = prescribe({ emotion, intensity, memo, recent, boost });
     const keepDone = rec && rec.emotion === emotion ? rec.done.filter((id) => ps.some((p) => p.id === id)) : [];
@@ -241,7 +241,7 @@ export default function Today() {
                     감정 다시 고르기
                   </button>
                   <Link href="/calendar" className="link-btn">
-                    이번 달 표지 보기
+                    이달의 팔레트 보기
                   </Link>
                 </div>
               </div>
@@ -264,7 +264,7 @@ export default function Today() {
                       friend={friend}
                       onFriend={(m) => {
                         setFriend(m);
-                        writeLocal("todays-cover:friend", m);
+                        writeLocal("huelog:friend", m);
                       }}
                     />
                   ) : null,

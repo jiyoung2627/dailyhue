@@ -29,7 +29,7 @@ export default function Home() {
           <li>
             <b>한 달 돌아보기</b>
             <span>
-              <Link href="/calendar">이번 달</Link>에서 표지들이 모인 달력과, 다음 날 기분이 나아졌던 활동을 보여 주고 다음 달 처방을 세워 드려요.
+              <Link href="/calendar">이번 달</Link>에서 표지들이 모인 이달의 팔레트과, 다음 날 기분이 나아졌던 활동을 보여 주고 다음 달 처방을 세워 드려요.
             </span>
           </li>
         </ol>

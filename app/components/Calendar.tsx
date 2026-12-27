@@ -20,7 +20,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 function readPlan(month: string): string[] {
   try {
-    return JSON.parse(window.localStorage.getItem(`todays-cover:plan:${month}`) ?? "[]");
+    return JSON.parse(window.localStorage.getItem(`huelog:plan:${month}`) ?? "[]");
   } catch {
     return [];
   }
@@ -74,7 +74,7 @@ export default function Calendar() {
         <div>
           <p className="cares-kicker">이번 달</p>
           <h1 className="cares-title">
-            {y}년 {m}월의 표지들
+            {y}년 {m}월의 팔레트
           </h1>
         </div>
         <div className="cal-nav">
@@ -267,7 +267,7 @@ export default function Calendar() {
                 disabled={planSaved}
                 onClick={() => {
                   try {
-                    window.localStorage.setItem(`todays-cover:plan:${next}`, JSON.stringify(review.plan));
+                    window.localStorage.setItem(`huelog:plan:${next}`, JSON.stringify(review.plan));
                   } catch {}
                   setSaved(review.plan);
                 }}

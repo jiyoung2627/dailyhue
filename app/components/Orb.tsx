@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
  * 첫 화면 물방울
  * - 투명한 물방울 안에서 여러 색이 천천히 섞인다. 테두리는 흰 후광처럼 은은하게 빛난다.
  * - 마우스를 올리거나 손가락을 대기만 해도 그 자리에 가장 가까운 색의 비중이 커지고, 
- * - 누른 채 바깥으로 끌면 표면이 당겨지다가, 끝까지 당기거나 손을 놓으면 그 자리에서 물이 튀며 퍼지고 표면은 제자리로 돌아온다.
+ * - 누른 채 바깥으로 끌면 표면이 당겨지다가, 끝까지 당기거나 손을 놓으면 그 자리에서 비눗방울이 피어올라 떠다니다 톡 터지고, 표면은 제자리로 돌아온다.
  * 움직임 줄이기 설정을 켠 기기에서는 멈춘 그림으로 그리고, 반응할 때만 잠깐 그린다.
  */
 
@@ -35,8 +35,8 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
     const hover = { on: false, x: 0, y: 0 };
     const boosts = colorsRef.current.map(() => 0);
     const pull = { angle: 0, amp: 0, vel: 0, target: 0 };
-    // 튀는 물방울: 위치·속도·크기·색·남은 시간
-    const drops: { x: number; y: number; vx: number; vy: number; r: number; col: string; life: number }[] = [];
+    // 비눗방울: 위치·속도·크기·색·남은 시간
+    const drops: { x: number; y: number; vx: number; vy: number; r: number; col: string; life: number; seed: number; born: number }[] = [];
     let burst = false; // 한 번 튀고 나면 손을 뗄 때까지 다시 당겨지지 않는다
     let last = 0;
     const blobPos: { x: number; y: number }[] = [];
@@ -220,12 +220,12 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       drawDrops(ms);
     };
 
+    // 비눗방울: 당긴 자리에서 투명한 방울들이 피어올라 둥실 떠다니다가 톡 터진다
     const splash = () => {
       const { cx, R, w } = geo();
       const colors0 = rawRef.current;
-      const ex = cx + Math.cos(pull.angle) * (R + pull.amp);
-      const ey = cx + Math.sin(pull.angle) * (R + pull.amp);
-      // 당긴 쪽 끝에서 가장 가까운 색으로 튄다
+      const ex = cx + Math.cos(pull.angle) * (R + pull.amp * 0.6);
+      const ey = cx + Math.sin(pull.angle) * (R + pull.amp * 0.6);
       let col = colors0[0];
       let bd = Infinity;
       blobPos.forEach((p, i) => {
@@ -235,24 +235,25 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
           col = colors0[i];
         }
       });
-      const n = 22;
+      const n = 7 + Math.floor(Math.random() * 3);
       for (let k = 0; k < n; k++) {
-        const a = pull.angle + (Math.random() - 0.5) * 1.6;
-        const sp = w * (0.004 + Math.random() * 0.008);
+        const a = pull.angle + (Math.random() - 0.5) * 1.9;
+        const sp = w * (0.0025 + Math.random() * 0.004);
         drops.push({
-          x: ex,
-          y: ey,
+          x: ex + (Math.random() - 0.5) * w * 0.02,
+          y: ey + (Math.random() - 0.5) * w * 0.02,
           vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - w * 0.002,
-          r: w * (0.007 + Math.random() * 0.014),
-          col: Math.random() < 0.35 ? "#ffffff" : col,
-          life: 1,
+          vy: Math.sin(a) * sp,
+          r: w * (k === 0 ? 0.045 : 0.012 + Math.random() * 0.028),
+          col,
+          life: 1 + Math.random() * 0.6, // 방울마다 터지는 때가 다르다
+          seed: Math.random() * 10,
+          born: 0,
         });
       }
-      if (drops.length > 80) drops.splice(0, drops.length - 80);
-      // 표면은 툭 끊기며 제자리로 (살짝 안쪽으로 튕겼다가 돌아온다)
+      if (drops.length > 40) drops.splice(0, drops.length - 40);
       pull.target = 0;
-      pull.vel = -pull.amp * 0.9;
+      pull.vel = -pull.amp * 0.7;
       burst = true;
     };
 
@@ -260,32 +261,71 @@ export default function Orb({ colors, size = 280, label }: { colors: string[]; s
       const dt = last ? Math.min(3, (ms - last) / 16.7) : 1;
       last = ms;
       const { w } = geo();
+      const t = ms / 1000;
       for (let k = drops.length - 1; k >= 0; k--) {
         const d = drops[k];
-        d.vy += w * 0.0004 * dt; // 아래로 살짝 떨어진다
-        d.vx *= 0.96;
-        d.x += d.vx * dt;
+        d.born = Math.min(1, d.born + 0.12 * dt); // 작게 시작해 부풀어 오른다
+        d.vy -= w * 0.00003 * dt; // 가볍게 위로 떠오른다
+        d.vx *= 0.97;
+        d.vy *= 0.985;
+        d.x += (d.vx + Math.sin(t * 2 + d.seed) * w * 0.0007) * dt; // 좌우로 살랑
         d.y += d.vy * dt;
-        d.life -= 0.022 * dt;
-        if (d.life <= 0) {
+        d.life -= 0.009 * dt;
+        if (d.life <= -0.12) {
           drops.splice(k, 1);
           continue;
         }
-        const r = d.r * (0.6 + 0.4 * d.life);
-        ctx.globalAlpha = Math.min(1, d.life * 1.4);
-        ctx.fillStyle = d.col;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(150,140,200,0.45)";
-        ctx.lineWidth = Math.max(1, r * 0.16);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255,0.95)";
-        ctx.beginPath();
-        ctx.arc(d.x - r * 0.35, d.y - r * 0.35, r * 0.3, 0, Math.PI * 2);
-        ctx.fill();
+        const wob = 1 + 0.04 * Math.sin(t * 5 + d.seed);
+        if (d.life > 0) {
+          const r = d.r * d.born;
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          ctx.scale(wob, 2 - wob);
+          // 속은 거의 투명, 가장자리만 은은한 색
+          const body = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
+          body.addColorStop(0, "rgba(255,255,255,0.04)");
+          body.addColorStop(0.8, d.col + "33");
+          body.addColorStop(1, "rgba(255,255,255,0.35)");
+          ctx.fillStyle = body;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          // 무지갯빛 얇은 막
+          const cg = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
+          if (cg) {
+            const g = cg.call(ctx, t * 0.8 + d.seed, 0, 0);
+            ["#ffc4dc", "#d6c8ff", "#bfe6ff", "#c9f2d8", "#fff0bf", "#ffc4dc"].forEach((c2, i, arr) => g.addColorStop(i / (arr.length - 1), c2));
+            ctx.strokeStyle = g;
+          } else ctx.strokeStyle = "rgba(200,190,240,0.9)";
+          ctx.lineWidth = Math.max(1, r * 0.09);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.7)";
+          ctx.lineWidth = Math.max(0.8, r * 0.03);
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.97, 0, Math.PI * 2);
+          ctx.stroke();
+          // 반짝이는 빛 두 점
+          ctx.fillStyle = "rgba(255,255,255,0.95)";
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.38, -r * 0.42, r * 0.2, r * 0.11, -0.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(r * 0.35, r * 0.4, r * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // 톡: 터지는 순간 작은 물보라 점들이 둘레로 흩어진다
+          const p = -d.life / 0.12;
+          ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - p)})`;
+          for (let j = 0; j < 8; j++) {
+            const a = (j / 8) * Math.PI * 2 + d.seed;
+            const rr = d.r * (1 + p * 0.6);
+            ctx.beginPath();
+            ctx.arc(d.x + Math.cos(a) * rr, d.y + Math.sin(a) * rr, Math.max(0.8, d.r * 0.07 * (1 - p)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
-      ctx.globalAlpha = 1;
     };
 
     const toCanvas = (e: PointerEvent) => {

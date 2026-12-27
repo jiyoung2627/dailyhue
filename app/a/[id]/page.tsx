@@ -7,7 +7,7 @@ import { EMOTIONS } from "@/lib/emotions";
 import { gr, josa, weekLabel } from "@/lib/format";
 import { friendlyError, getCategoryData } from "@/lib/genrank";
 
-export const revalidate = 86400; // 하루 캐시
+export const revalidate = 259200; // 사흘 캐시 (순위는 주 1회 갱신)
 
 type P = { params: Promise<{ id: string }> };
 

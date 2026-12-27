@@ -16,7 +16,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
     if (!care.brands.length && !care.questions.length) {
       return Response.json({ error: "이 업종은 아직 AI 추천 데이터가 없어요." }, { status: 404 });
     }
-    return Response.json(care, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
+    return Response.json(care, { headers: { "Cache-Control": "public, s-maxage=259200, stale-while-revalidate=604800" } });
   } catch (e) {
     console.error("care", key, errorCode(e));
     return Response.json({ error: friendlyError(e), code: errorCode(e) + (errorCode(e).includes("header") ? ` ${keyShape()}` : "") }, { status: 503, headers: { "Cache-Control": "no-store" } });

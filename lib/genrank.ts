@@ -13,7 +13,7 @@ import { sampleCategory } from "./sample";
  */
 
 const BASE = "https://www.genrank.com/api/v2";
-export const REVALIDATE_SECONDS = 60 * 60 * 24;
+export const REVALIDATE_SECONDS = 60 * 60 * 24 * 3; // GenRank 순위는 한 주에 한 번 바뀌어서 사흘 동안 같은 응답을 다시 쓴다 (API 한도 아끼기)
 
 // 붙여 넣을 때 섞인 앞뒤 공백·줄바꿈·따옴표를 지운다 (그대로 두면 요청 머리글이 깨져 호출이 실패한다)
 const apiKey = () => (process.env.GENRANK_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");

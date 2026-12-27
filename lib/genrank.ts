@@ -26,7 +26,6 @@ async function get<T>(path: string, params: Record<string, string | number> = {}
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${apiKey()}` },
     next: { revalidate: REVALIDATE_SECONDS },
-    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) {
     let code = "UNKNOWN";
@@ -61,7 +60,13 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
 /** 원인 파악용 짧은 코드 (키나 주소 같은 민감한 값은 넣지 않는다) */
 export function errorCode(e: unknown): string {
   if (e instanceof GenRankError) return `${e.status}:${e.code}`;
-  if (e instanceof Error) return e.name;
+  if (e instanceof Error) {
+    // 메시지는 그대로 내보내지 않고 종류만 (머리글 오류 메시지에는 키가 섞일 수 있음)
+    const m = e.message.toLowerCase();
+    const kind = m.includes("header") ? "header" : m.includes("fetch failed") ? "network" : m.includes("abort") || m.includes("timeout") ? "timeout" : m.includes("json") ? "json" : "other";
+    const cause = (e as { cause?: { code?: string } }).cause?.code ?? "";
+    return [e.name, kind, cause].filter(Boolean).join(":");
+  }
   return "unknown";
 }
 

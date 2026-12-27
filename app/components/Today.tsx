@@ -465,10 +465,12 @@ export default function Today() {
                   오늘의 처방 {rec.picks.length}가지예요. 해 본 것에 &lsquo;했어요&rsquo;를 누르면 그 색이 오늘의 우표에 한 방울씩 번져요.
                 </p>
                 <div className="cares-tools">
-                  <button type="button" className="link-btn" onClick={startEdit}>
+                  <button type="button" className="btn btn-ghost tool-btn" onClick={startEdit}>
+                    <span className="tool-ic tool-ic-drop" aria-hidden />
                     감정 다시 고르기
                   </button>
-                  <Link href="/calendar" className="link-btn">
+                  <Link href="/calendar" className="btn btn-ghost tool-btn">
+                    <span className="tool-ic tool-ic-pal" aria-hidden />
                     이달의 팔레트 보기
                   </Link>
                 </div>

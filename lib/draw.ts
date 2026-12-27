@@ -179,51 +179,53 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.font = `500 ${w * 0.042}px ${FONT}`;
   ctx.fillStyle = sub;
   ctx.fillText(text.weekday, wx + p, wy + p + w * 0.275);
-  // 오늘의 색: 붓으로 한 번씩 그은 물감 자국. 첫 붓질은 오늘의 감정 색, 다음은 '했어요'를 누른 처방의 색
+  // 오늘의 색: 종이에 물감을 한 방울씩 떨어뜨린 수채 자국. 첫 방울은 오늘의 감정 색, 다음은 '했어요'를 누른 처방의 색.
+  // 수채 물감처럼 속은 맑고 가장자리에 물감이 고여 살짝 진하다 (광택 없이 납작하게)
   const strokes = spec.stops;
   const sx0 = wx + p;
-  const sh = w * 0.05;
-  const sw = w * 0.15;
-  const sgap = w * 0.02;
-  const sy = wy + wh - p - sh;
+  const br = w * 0.052;
+  const step = br * 2.25;
+  const cyb = wy + wh - p - br;
   ctx.fillStyle = sub;
   ctx.font = `600 ${w * 0.03}px ${FONT}`;
-  ctx.fillText("오늘의 색", sx0, sy - w * 0.022);
+  ctx.fillText("오늘의 색", sx0, cyb - br - w * 0.02);
   strokes.forEach((st, i) => {
-    const x = sx0 + i * (sw + sgap);
-    const y = sy + sh / 2;
-    // 붓 자국: 시작은 둥글고 끝은 가늘게 흩어지는 모양
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-0.06 + (i % 2) * 0.08);
+    const cx = sx0 + br + i * step;
+    const cy = cyb + (i % 2 ? w * 0.004 : -w * 0.003);
+    const N = 14;
     ctx.beginPath();
-    ctx.moveTo(sh * 0.4, -sh * 0.5);
-    ctx.bezierCurveTo(sw * 0.45, -sh * 0.62, sw * 0.8, -sh * 0.42, sw, -sh * 0.12);
-    ctx.bezierCurveTo(sw * 0.92, sh * 0.05, sw * 0.98, sh * 0.2, sw * 0.9, sh * 0.32);
-    ctx.bezierCurveTo(sw * 0.6, sh * 0.52, sw * 0.3, sh * 0.58, sh * 0.4, sh * 0.5);
-    ctx.bezierCurveTo(-sh * 0.1, sh * 0.45, -sh * 0.1, -sh * 0.45, sh * 0.4, -sh * 0.5);
-    ctx.closePath();
-    const g = ctx.createLinearGradient(0, -sh / 2, sw, sh / 2);
-    g.addColorStop(0, mix(st.color, "#5d4f8a", 0.12));
-    g.addColorStop(0.5, st.color);
-    g.addColorStop(1, mix(st.color, "#ffffff", 0.3));
-    ctx.fillStyle = g;
-    ctx.shadowColor = "rgba(90,70,140,0.18)";
-    ctx.shadowBlur = w * 0.012;
-    ctx.shadowOffsetY = w * 0.004;
-    ctx.fill();
-    ctx.shadowColor = "transparent";
-    // 붓결: 옅은 흰 줄 두 개
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
-    ctx.lineWidth = w * 0.003;
-    for (const off of [-0.18, 0.12]) {
-      ctx.beginPath();
-      ctx.moveTo(sh * 0.5, sh * off);
-      ctx.quadraticCurveTo(sw * 0.5, sh * (off - 0.08), sw * 0.85, sh * (off + 0.02));
-      ctx.stroke();
+    const pts = Array.from({ length: N }, (_, k) => {
+      const a = (k / N) * Math.PI * 2;
+      const rr = br * (0.95 + 0.05 * Math.sin(k * 2.7 + i * 1.9) + 0.03 * Math.cos(k * 4.3 + i));
+      return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+    });
+    for (let k = 0; k <= N; k++) {
+      const [x1, y1] = pts[k % N];
+      const [x2, y2] = pts[(k + 1) % N];
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      if (k === 0) ctx.moveTo(mx, my);
+      else ctx.quadraticCurveTo(x1, y1, mx, my);
     }
-    ctx.restore();
+    ctx.closePath();
+    const g = ctx.createRadialGradient(cx - br * 0.15, cy - br * 0.1, 0, cx, cy, br * 1.05);
+    g.addColorStop(0, mix(st.color, "#ffffff", 0.25) + "e6");
+    g.addColorStop(0.75, st.color + "f0");
+    g.addColorStop(1, mix(st.color, "#5d4f8a", 0.28));
+    ctx.fillStyle = g;
+    ctx.fill();
+    // 고인 가장자리 선
+    ctx.strokeStyle = mix(st.color, "#5d4f8a", 0.3) + "aa";
+    ctx.lineWidth = w * 0.003;
+    ctx.stroke();
   });
+  ctx.restore();
+
+  // 창 오른쪽 위 물방울
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(wx, wy, ww, wh, rad);
+  ctx.clip();
   droplet(ctx, wx + ww - p - w * 0.02, wy + p + w * 0.045, w * 0.04);
   ctx.restore();
 

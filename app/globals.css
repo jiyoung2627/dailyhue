@@ -975,3 +975,12 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
 .stampday-head { margin-bottom: 64px; }
 .stampday .finale-title { margin: 10px 0 14px; }
 .stampday .finale-sub { line-height: 1.6; }
+
+/* 처방 화면 위쪽 버튼: 잘 보이는 둥근 버튼 */
+.cares-tools { gap: 10px; margin-top: 20px; }
+.tool-btn { min-height: 44px; padding: 10px 18px 10px 14px; font-size: 15px; color: #3a3550; gap: 8px; }
+.tool-ic { width: 14px; height: 14px; flex: none; }
+.tool-ic-drop { margin: 2px 2px 0; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 38% 62%, #fff 0 12%, transparent 32%), linear-gradient(225deg, #ffd0dc, #c6bcec); }
+.tool-ic-pal { border-radius: 50%; background: conic-gradient(#ffd0dc 0 25%, #ffe7ad 0 50%, #c6e6ef 0 75%, #ddd6f5 0); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7); }
+/* 오른쪽 칸 글을 살짝 안쪽으로 */
+.cares-head, .pick > .pick-title, .pick > .pick-sub { padding-left: 14px; }

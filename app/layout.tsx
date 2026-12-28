@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://dailyhue.vercel.app"),
   title: { default: "Daily Hue — 오늘의 마음에 맞는 처방, 하루의 색이 모여 팔레트로", template: "%s — Daily Hue" },
   description:
-    "오늘의 감정을 고르면 화면이 그 색으로 물들고, AI들이 실제로 추천한 곳으로 처방 세 가지를 드려요. 해 본 만큼 색이 섞여 오늘의 표지가 되고, 한 달이 쌓이면 다음 달 처방을 받아요. 데이터 출처: GenRank.com",
+    "오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 처방 세 가지를 드려요. 해 본 만큼 그 색이 번져 오늘의 우표가 되고, 우표가 모여 이달의 팔레트와 다음 달 처방이 돼요. 데이터 출처: GenRank.com",
   openGraph: { type: "website", locale: "ko_KR", siteName: "Daily Hue" },
   twitter: { card: "summary_large_image" },
 };

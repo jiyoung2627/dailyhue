@@ -153,7 +153,7 @@ export default function Calendar() {
                   foot: "데이터 출처: GenRank.com",
                 }}
                 animate={false}
-                fileName={`오늘의 표지 ${sel}.png`}
+                fileName={`오늘의 우표 ${sel}.png`}
               />
             </div>
             <div>
@@ -183,7 +183,7 @@ export default function Calendar() {
       {ready && review.days.length === 0 && (
         <div className="cal-empty">
           <p>
-            아직 이번 달 기록이 없어요. <Link href="/">오늘의 감정</Link>을 고르면 첫 표지가 생겨요.
+            아직 이번 달 기록이 없어요. <Link href="/">오늘의 감정</Link>을 고르면 첫 우표가 생겨요.
           </p>
           <button type="button" className="btn btn-soft" onClick={() => writeMany((d) => ({ ...demoMonth(month, now), ...d }))}>
             예시 기록으로 한 달 채워 보기

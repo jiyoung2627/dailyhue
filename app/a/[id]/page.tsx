@@ -74,9 +74,12 @@ export default async function ActivityPage({ params }: P) {
                 {care.brands.map((b) => (
                   <li key={b.name}>
                     {b.slug ? (
-                      <a href={gr.brand(b.slug)} target="_blank" rel="noopener noreferrer">
-                        {b.name}
-                      </a>
+                      <span className="bar-name">
+                        <Link href={`/a/${a.id}/b/${encodeURIComponent(b.slug)}`}>{b.name}</Link>{" "}
+                        <a className="gr-link" href={gr.brand(b.slug)} target="_blank" rel="noopener noreferrer">
+                          GenRank
+                        </a>
+                      </span>
                     ) : (
                       <span>{b.name}</span>
                     )}
@@ -115,8 +118,9 @@ export default async function ActivityPage({ params }: P) {
               <ul className="q-list">
                 {care.questions.slice(0, 6).map((q) => (
                   <li key={q.slug}>
-                    <a href={gr.question(q.slug)} target="_blank" rel="noopener noreferrer">
-                      {q.text}
+                    <Link href={`/a/${a.id}/q/${encodeURIComponent(q.slug)}`}>{q.text}</Link>{" "}
+                    <a className="gr-link" href={gr.question(q.slug)} target="_blank" rel="noopener noreferrer">
+                      GenRank
                     </a>
                   </li>
                 ))}

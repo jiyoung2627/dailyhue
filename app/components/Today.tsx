@@ -398,7 +398,7 @@ export default function Today() {
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
       <div className="today enter">
         <aside className="today-cover">
-          <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 표지 ${day ?? ""}.png`} />
+          <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 우표 ${day ?? ""}.png`} />
           {picking && <p className="cover-hint">감정을 고르면 이 우표가 그 색으로 물들어요</p>}
         </aside>
 
@@ -408,7 +408,7 @@ export default function Today() {
               <h1 className="pick-title">
                 오늘은 <span className="nowrap">어떤 마음이에요?</span>
               </h1>
-              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 번져 오늘의 표지가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
+              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 번져 오늘의 우표가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
 
               <div className="emotions" role="radiogroup" aria-label="오늘의 감정">
                 {EMOTIONS.map((x) => (

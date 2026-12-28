@@ -7,7 +7,7 @@ import { HELP_LINES } from "@/lib/safety";
 
 export const metadata: Metadata = {
   title: "만든 방법",
-  description: "감정마다 처방을 고르는 방법, GenRank.com 데이터를 쓰는 방법, 표지를 만드는 방법과 한계를 적었어요.",
+  description: "감정마다 처방을 고르는 방법, GenRank.com 데이터를 쓰는 방법, 우표를 만드는 방법과 한계를 적었어요.",
   alternates: { canonical: "/method" },
 };
 
@@ -44,7 +44,7 @@ export default function Method() {
           <b>이번 주 새로 떠오른 곳</b>: 지난주보다 순위가 오르거나 새로 들어온 이름이에요.
         </li>
         <li>
-          <b>표지와 화면 움직임</b>: 처방 업종의 AI 의견이 엇갈릴수록 표지의 물감이 크게 흘러 다니고 화면이 크게 출렁여요.
+          <b>우표와 화면 움직임</b>: 처방 업종의 AI 의견이 엇갈릴수록 우표의 물감이 크게 흘러 다니고 화면이 크게 출렁여요.
         </li>
       </ul>
       <p>

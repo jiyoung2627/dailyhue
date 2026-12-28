@@ -100,3 +100,36 @@ function safeHost(u: string) {
     return u;
   }
 }
+
+/** 브랜드 한 곳: AI마다 이 이름을 말한 비율 (같은 업종 응답에서 계산, API를 더 부르지 않는다) */
+export type BrandDetail = {
+  name: string;
+  slug: string;
+  share: number;
+  rank: number | null;
+  previous: number | null;
+  perAi: { aiName: string; rate: number; isTop: boolean }[];
+  others: { name: string; slug: string }[];
+};
+
+export function brandDetail(d: CategoryData, slug: string): BrandDetail | null {
+  const care = toCare(d);
+  const surfaces = d.matrix?.surfaces.filter((s) => s.role === "scored") ?? [];
+  const rankings = d.rankings?.rankings ?? [];
+  const slugOf = new Map(rankings.map((r) => [r.name, r.slug]));
+  const row = (d.matrix?.rows ?? []).find((r) => (slugOf.get(r.name) ?? r.slug) === slug);
+  const ranked = rankings.find((r) => r.slug === slug);
+  if (!row && !ranked) return null;
+  const name = row?.name ?? ranked!.name;
+  const perAi = surfaces
+    .map((s) => {
+      const c = row?.cells.find((x) => x.model_id === s.model_id);
+      return { aiName: s.name, rate: c && c.trials > 0 ? c.mentions / c.trials : 0, isTop: care.friends.some((f) => f.modelId === s.model_id && f.pick === name), has: !!c && c.trials > 0 };
+    })
+    .filter((x) => x.has)
+    .map(({ has: _h, ...x }) => x)
+    .sort((a, b) => b.rate - a.rate);
+  const share = care.brands.find((b) => b.name === name)?.share ?? (perAi.length ? perAi.reduce((a, b) => a + b.rate, 0) / perAi.length : 0);
+  const others = care.brands.filter((b) => b.name !== name && b.slug).map((b) => ({ name: b.name, slug: b.slug! }));
+  return { name, slug, share, rank: ranked?.rank ?? null, previous: ranked?.previous_rank ?? null, perAi, others };
+}

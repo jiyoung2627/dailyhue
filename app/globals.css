@@ -1024,3 +1024,57 @@ html.is-leaving main { opacity: 0; transform: translateY(10px) scale(0.99); filt
   .today-cover .cover-actions { flex-wrap: nowrap; }
   .today-cover .cover-actions .btn { white-space: nowrap; }
 }
+
+/* ───────── 종이 질감으로 (유리 효과·보라파랑 그라데이션 버튼 걷어내기) ─────────
+   카드·칸은 우표와 같은 크림 종이 한 장, 버튼은 물감 한 가지 색 */
+:root { --paper-warm: #fffdf8; --paper-edge: #ece6dc; --wash: #fbd3dc; --wash-ink: #3a3550; }
+body { background: #f5f3f7; }
+.care, .how-steps li, .cal-sel, .cal-empty, .help, .memo textarea,
+.tomorrow-wait, .album, .review-card, .toast, .nav {
+  background: var(--paper-warm);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 1px 0 #fff inset, 0 12px 26px -22px rgba(70, 55, 90, 0.4);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.care.is-done { background: color-mix(in srgb, var(--act) 14%, var(--paper-warm)); }
+.nav a:hover { background: #f4efe6; }
+.btn-ghost, .btn-soft { background: var(--paper-warm); border: 1px solid var(--paper-edge); box-shadow: 0 6px 14px -12px rgba(70, 55, 90, 0.45); }
+.btn-main, .hello .btn-main, .toast-btn, .need[aria-pressed="true"] {
+  background: var(--wash); color: var(--wash-ink);
+  box-shadow: 0 10px 22px -16px rgba(200, 110, 140, 0.7);
+}
+.hello .btn-main:hover, .btn-main:hover { filter: none; background: #f8c6d2; }
+.btn-main:disabled { background: #ece9ef; color: #9a95ad; box-shadow: none; }
+.emo-map li { background: color-mix(in srgb, var(--emo) 16%, var(--paper-warm)); }
+.helpful li, .plan li { background: color-mix(in srgb, var(--act) 18%, var(--paper-warm)); }
+.drops li, .cal-acts li.on { background: color-mix(in srgb, var(--act) 16%, var(--paper-warm)); box-shadow: none; }
+.stat { background: #fff; box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.emo-chips li { background: #fff; box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.care.is-done .care-head { background: color-mix(in srgb, var(--act) 40%, #fff); }
+.review::before { background: var(--paper-edge); }
+.int span { background: var(--paper-warm); border-color: var(--paper-edge); }
+
+/* 돌아보기 카드 세 장이 똑같아 보이지 않게: 잘 맞았던 처방은 넓은 종이,
+   AI의 한 달은 그 옆 좁은 메모, 다음 달 처방은 아래 가로로 긴 띠 */
+.review-cards { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px 24px; }
+.review-cards > .review-card:first-child { padding: 28px; border-radius: 6px 28px 28px 28px; }
+.review-cards > .review-card:nth-child(2):not(.review-plan) { border-radius: 22px; background: #fff; transform: rotate(0.6deg); margin-top: 18px; }
+.review-cards > .review-plan { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px;
+  border-radius: 30px; padding: 24px 26px 24px 30px; background: color-mix(in srgb, var(--wash) 30%, var(--paper-warm)); }
+.review-plan > h3, .review-plan > .review-card-sub { grid-column: 1; }
+.review-plan > .review-card-sub { margin-bottom: 0; }
+.review-plan > .drops { grid-column: 1 / -1; grid-row: 3; margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.review-plan .drops li { background: #fff; }
+.review-plan > .review-plan-btn { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; }
+@media (max-width: 760px) {
+  .review-cards { grid-template-columns: 1fr; }
+  .review-cards > .review-card:nth-child(2):not(.review-plan) { transform: none; margin-top: 0; }
+  .review-cards > .review-plan { display: block; border-radius: 28px; padding: 22px; }
+  .review-plan > .review-plan-btn { width: 100%; margin-top: 14px; }
+}
+
+/* 브랜드·질문 페이지 */
+.bar-name { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.gr-link { font-size: 12.5px; color: #8a85a0; }
+.top-tag { margin-left: 6px; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--act) 60%, #3a3550); }
+.act-q { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; }

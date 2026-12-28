@@ -5,7 +5,7 @@ import type { Activity } from "@/lib/activities";
 
 /**
  * '바로 하기': 처방을 받은 자리에서 바로 실제 행동으로 이어지게 한다.
- * 장소는 지도에서 찾기, 작품은 바로 보기, 물건은 살펴보기, 혼자 하는 일은 그 자리에서 타이머.
+ * 장소는 지도에서 찾기, 작품은 바로 보기, 물건은 살펴보기(네이버 검색), 혼자 하는 일은 그 자리에서 타이머.
  * 검색어는 GenRank.com에서 AI들이 가장 많이 꼽은 이름을 그대로 쓴다.
  */
 const TIMER: Record<string, { min: number; label: string }> = {
@@ -20,7 +20,7 @@ type Go = { label: string; hint: string; href: string };
 
 const naver = (q: string) => `https://search.naver.com/search.naver?query=${encodeURIComponent(q)}`;
 const map = (q: string) => `https://map.naver.com/p/search/${encodeURIComponent(q)}`;
-const shop = (q: string) => `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}`;
+
 
 export function goFor(a: Activity, top: string | null): Go | null {
   const k = a.categoryKey;
@@ -34,7 +34,8 @@ export function goFor(a: Activity, top: string | null): Go | null {
   if (k.startsWith("content-")) return { label: "바로 보기", hint: `'${q}' 찾아보기`, href: naver(q) };
   if (k === "animals-cats") return { label: "고양이 사진 보기", hint: `'${q}' 사진 보기`, href: `https://search.naver.com/search.naver?where=image&query=${encodeURIComponent(q)}` };
   if (k === "services-travel-booking") return { label: "여행지 둘러보기", hint: `'${q}'에서 둘러보기`, href: naver(q) };
-  if (k.startsWith("products-") || k === "animals-plants") return { label: "살펴보기", hint: `네이버 쇼핑에서 '${q}' 보기`, href: shop(q) };
+  // 네이버 쇼핑은 다른 사이트에서 바로 열면 막혀서, 네이버 통합검색으로 연다
+  if (k.startsWith("products-") || k === "animals-plants") return { label: "살펴보기", hint: `네이버에서 '${q}' 찾아보기`, href: naver(q) };
   return { label: "찾아보기", hint: `'${q}' 찾아보기`, href: naver(q) };
 }
 

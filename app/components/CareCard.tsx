@@ -185,7 +185,7 @@ export default function CareCard({
                       <a href={gr.brand(r.slug)} target="_blank" rel="noopener noreferrer">
                         {r.name}
                       </a>{" "}
-                      ({r.previous === null ? "새로 들어옴" : `${r.previous}위 → ${r.rank}위`})
+                      ({r.previous === null ? "새로 들어옴" : `AI 언급 ${r.previous}위 → ${r.rank}위`})
                     </span>
                   ))}
                 </p>

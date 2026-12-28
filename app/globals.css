@@ -1192,3 +1192,21 @@ body { background: #f5f3f7; }
 .tour-title { margin: 0; font-size: 18px; font-weight: 750; color: #2f2b45; }
 .tour-sub { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: #6f6a86; }
 .tour-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+/* 첫 화면: 무엇을 해 주는지, 왜 써야 하는지 */
+.hello-why { list-style: none; margin: 30px auto 0; padding: 0; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; text-align: left; }
+.hello-why li { position: relative; padding-left: 26px; }
+.hello-why li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 14px; height: 14px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background: radial-gradient(circle at 38% 62%, #fff 0 12%, transparent 32%), var(--d); }
+.hello-why b { display: block; font-size: 16px; color: #2f2b45; }
+.hello-why span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.55; color: #6f6a86; }
+@media (max-width: 760px) {
+  .hello-why { grid-template-columns: 1fr; gap: 12px; max-width: 360px; margin-top: 24px; }
+}
+@media (max-width: 600px) {
+  .hello .orb-wrap { width: 430px !important; height: 430px !important; margin-left: calc(50% - 215px) !important; margin-right: calc(50% - 215px) !important; margin-top: -150px; margin-bottom: -95px; }
+  .hello-greet { font-size: 16px; }
+  .hello-title { font-size: 28px; }
+  .hello-sub { font-size: 16px; }
+  .hello .btn-main.btn-big { min-height: 58px; font-size: 21px; padding: 12px 40px; }
+}

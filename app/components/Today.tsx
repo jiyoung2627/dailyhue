@@ -335,9 +335,9 @@ export default function Today() {
         <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
         <section className="hello" aria-labelledby="hello-title">
           <Orb colors={EMOTIONS.map((x) => x.color)} size={600} />
-          <p className="hello-greet">{greet}, 반가워요</p>
+          <p className="hello-greet">{allDone || rec ? `${greet}, 반가워요` : `${greet}. 오늘 마음은 어떤 색인가요?`}</p>
           <h1 id="hello-title" className="hello-title">
-            {allDone ? "오늘의 우표가 완성됐어요" : rec ? "다시 와 주셨네요" : "오늘 마음은 어떤 색인가요?"}
+            {allDone ? "오늘의 우표가 완성됐어요" : rec ? "다시 와 주셨네요" : "지친 날, 뭘 할지 대신 골라 드려요"}
           </h1>
           {allDone ? (
             <p className="hello-sub">
@@ -351,9 +351,8 @@ export default function Today() {
             </p>
           ) : (
             <p className="hello-sub">
-              <span>감정 하나만 고르면, AI 6곳이 실제로 추천한 곳으로</span>
-              <span>오늘 해 볼 일 세 가지를 정해 드려요.</span>
-              <span className="hello-note">해 본 만큼 물드는 우표로 모으고, 친구에게 엽서로 보내요.</span>
+              <span>감정 하나만 누르면 오늘 해 볼 일 세 가지와,</span>
+              <span>어디서 할지까지 정해 드려요.</span>
             </p>
           )}
           {askY && yRec && (
@@ -432,6 +431,22 @@ export default function Today() {
               </>
             )}
           </div>
+          {!allDone && !rec && (
+            <ul className="hello-why" aria-label="Daily Hue를 쓰는 이유">
+              <li style={{ ["--d" as string]: "#F6B8C8" }}>
+                <b>AI 6곳의 답을 모아서</b>
+                <span>ChatGPT·Gemini·Claude·네이버 등 한 곳에만 물어보면 제각각인 추천을, 기분에 맞게 골라요</span>
+              </li>
+              <li style={{ ["--d" as string]: "#A8D6E8" }}>
+                <b>근처에서 바로</b>
+                <span>처방마다 지도·검색·타이머 버튼이 있어서 고민 없이 바로 해 봐요</span>
+              </li>
+              <li style={{ ["--d" as string]: "#BFE0B8" }}>
+                <b>해 볼수록 나에게 맞게</b>
+                <span>다음 날 &ldquo;어땠어요?&rdquo;를 물어 나에게 잘 맞는 처방을 찾고, 하루는 우표로 남아 친구에게 보낼 수 있어요</span>
+              </li>
+            </ul>
+          )}
         </section>
       </>
     );

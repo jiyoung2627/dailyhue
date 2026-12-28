@@ -7,7 +7,7 @@ import { mix } from "./cover";
  * 물감처럼 번져 섞이고, 그 위에 날짜·감정과 작은 물방울. 아래에는 이름(Daily Hue)과 오늘의 한 줄.
  * 물감이 흘러 다니는 폭은 AI 의견이 엇갈린 정도(spec.wave)를 따른다.
  */
-export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string; memo?: string; music?: { genre: string; artist: string } | null };
+export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string; memo?: string; music?: { genre: string; artist: string; song?: string } | null };
 
 const FONT = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
 const ROUND = 'Comfortaa, "Pretendard Variable", Pretendard, system-ui, sans-serif';
@@ -190,12 +190,19 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   if (text.music) {
     const mx = wx + p;
     const myb = wy + wh - p;
+    const artistName = text.music.artist.replace(/\s*\([^)]*\)$/, ""); // "린 (가수)" → "린"
+    const song = text.music.song;
     ctx.fillStyle = sub;
     ctx.font = `600 ${w * 0.03}px ${FONT}`;
-    ctx.fillText(`♪ 오늘의 음악 · ${text.music.genre}`, mx, myb - w * 0.075);
+    ctx.fillText(`♪ 오늘의 음악 · ${text.music.genre}`, mx, myb - (song ? w * 0.125 : w * 0.075));
     ctx.fillStyle = ink;
-    ctx.font = `800 ${w * 0.058}px ${FONT}`;
-    ctx.fillText(wrap(ctx, text.music.artist.replace(/\s*\([^)]*\)$/, ""), ww - p * 2, 1)[0], mx, myb - w * 0.01); // "린 (가수)" → "린"
+    ctx.font = `800 ${w * 0.056}px ${FONT}`;
+    ctx.fillText(wrap(ctx, song ?? artistName, ww - p * 2, 1)[0], mx, myb - (song ? w * 0.06 : w * 0.01));
+    if (song) {
+      ctx.fillStyle = sub;
+      ctx.font = `600 ${w * 0.036}px ${FONT}`;
+      ctx.fillText(wrap(ctx, artistName, ww - p * 2, 1)[0], mx, myb - w * 0.01);
+    }
   }
   ctx.restore();
 

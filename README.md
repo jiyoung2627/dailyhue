@@ -22,7 +22,7 @@
 - AI가 답할 때 참고한 글 → '쉬어 가며 읽어 볼 글'
 - 지난주보다 오르거나 새로 들어온 이름 → '이번 주 새로 떠오른 곳'
 - AI 6곳 각각의 선택 → '오늘의 AI 친구'
-- 감정마다 어울리는 음악 장르(기쁨 K-Pop, 설렘 팝, 평온 인디, 심심함 일렉트로닉, 지침 OST, 불안 클래식, 우울 발라드, 화남 록)에서 AI들이 많이 꼽은 가수 → 우표 안 '오늘의 음악' (`lib/music.ts`). GenRank.com에 노래 제목 데이터는 없어서 가수를 추천하고, 노래 제목은 지어내지 않아요.
+- 감정마다 어울리는 음악 장르(기쁨 K-Pop, 설렘 팝, 평온 인디, 심심함 일렉트로닉, 지침 OST, 불안 클래식, 우울 발라드, 화남 록)에서 AI들이 많이 꼽은 가수 → 우표 안 '오늘의 음악' (`lib/music.ts`). GenRank.com에 노래 제목 데이터는 없어서, 고른 가수의 실제 노래를 Apple Music(iTunes) 공개 검색 API에서 받아 와요 (`app/api/song/route.ts`, 키 없음, 서버에서 일주일 캐시). 노래 제목을 지어내지 않고, 화면에 'Apple Music에서 듣기' 링크와 '노래 정보: Apple Music' 출처를 적어요.
 
 **사용자와 문제, 다시 올 이유**
 - 하루를 마무리하며 기분을 돌보고 싶은 사람. 감정 하나 고르면 바로 할 일 세 가지가 생겨요.
@@ -75,6 +75,7 @@ npm test
 ## 사용한 도구와 출처
 
 - 데이터: GenRank.com API (출처: GenRank.com)
+- 노래 정보: Apple Music(iTunes Search API) — 오늘의 음악에서 가수의 실제 노래 제목과 듣기 링크
 - 프레임워크: Next.js, React (MIT)
 - 글꼴: Pretendard, 로고는 Pacifico, 우표 속 이름은 Comfortaa (모두 SIL Open Font License)
 - AI 도구: 기획 정리, 코드 작성, 화면 디자인에 Claude(Anthropic)를 사용했어요.

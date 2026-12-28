@@ -1082,3 +1082,5 @@ body { background: #f5f3f7; }
 /* 우표 아래: 오늘의 음악 출처 */
 .music-note { max-width: 320px; margin: 12px auto 0; text-align: center; font-size: 12.5px; line-height: 1.55; color: #8a85a0; }
 .music-note a { color: #6f6a86; }
+.music-play { display: inline-block; margin-bottom: 4px; font-size: 14px; font-weight: 700; color: #4a4466 !important; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--paper-warm); border: 1px solid var(--paper-edge); }
+.music-play:hover { background: #fff; }

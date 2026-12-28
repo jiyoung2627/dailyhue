@@ -152,7 +152,7 @@ export default function Calendar() {
                   line: `처방 ${selRec.picks.length}개 중 ${selRec.done.length}개를 했어요`,
                   foot: "데이터 출처: GenRank.com",
                   memo: selRec.memo?.trim() || undefined,
-                  music: selRec.music ?? null,
+                  music: selRec.music ? { genre: selRec.music.genre, artist: selRec.music.artist, song: selRec.music.song?.title } : null,
                 }}
                 animate={false}
                 fileName={`오늘의 우표 ${sel}.png`}

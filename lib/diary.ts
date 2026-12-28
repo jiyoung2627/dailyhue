@@ -21,7 +21,7 @@ export type DayRecord = {
   names?: Record<string, string[]>;
   week?: string | null;
   /** 오늘의 음악: 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수 (GenRank.com) */
-  music?: { genre: string; artist: string; slug?: string | null; week?: string | null };
+  music?: { genre: string; artist: string; slug?: string | null; week?: string | null; song?: { title: string; url: string } | null };
   /** 예시로 채운 기록 (지울 수 있게 표시) */
   demo?: boolean;
   at: number;

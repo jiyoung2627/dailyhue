@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ACTIVITY, NEEDS } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
-import { addDays, today, writeDay, type DayRecord } from "@/lib/diary";
+import { addDays, readDiary, today, writeDay, type DayRecord } from "@/lib/diary";
 import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
 import { dayLabel, gr, josa, weekLabel } from "@/lib/format";
 import { prescribe } from "@/lib/prescribe";
@@ -178,6 +178,18 @@ export default function Today() {
   );
   const neutralSpec = useMemo(() => ({ ...spec, stops: [{ color: NEUTRAL.color, share: 1, label: "" }] }), [spec]);
   const label = day ? dayLabel(day) : { date: "", weekday: "", long: "" };
+  // 오늘의 음악 노래 제목 (Apple Music 검색). 못 받아도 가수는 보여 준다
+  async function loadSong(artist: string, d: string): Promise<{ title: string; url: string } | null> {
+    try {
+      const r = await fetch(`/api/song?artist=${encodeURIComponent(artist)}&day=${d}`, { signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return null;
+      const j = (await r.json()) as { title?: string; url?: string };
+      return j.title && j.url ? { title: j.title, url: j.url } : null;
+    } catch {
+      return null;
+    }
+  }
+
   // 오늘의 음악: 처방을 받은 날, 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수를 한 번 골라 기록에 남긴다
   const musicKey = rec && !rec.music ? MUSIC[rec.emotion]?.key : undefined;
   useEffect(() => {
@@ -185,12 +197,14 @@ export default function Today() {
     let live = true;
     const m = MUSIC[rec.emotion];
     loadCare(musicKey)
-      .then((c) => {
+      .then(async (c) => {
         const artist = pickArtist(c.brands.map((x) => x.name), day);
         if (!live || !artist) return;
         const slug = c.brands.find((x) => x.name === artist)?.slug ?? null;
-        const cur = diary[day];
-        if (cur && !cur.music) writeDay(day, { ...cur, music: { genre: m.genre, artist, slug, week: c.week } });
+        const song = await loadSong(artist, day);
+        if (!live) return;
+        const cur = readDiary()[day];
+        if (cur && !cur.music) writeDay(day, { ...cur, music: { genre: m.genre, artist, slug, week: c.week, song } });
       })
       .catch(() => {});
     return () => {
@@ -199,9 +213,32 @@ export default function Today() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [musicKey, day]);
 
+  // 노래 제목이 생기기 전에 받은 기록: 가수는 그대로 두고 노래만 채운다
+  const songFor = rec?.music && rec.music.song === undefined ? rec.music.artist : undefined;
+  useEffect(() => {
+    if (!songFor || !day) return;
+    let live = true;
+    loadSong(songFor, day).then((song) => {
+      const cur = readDiary()[day];
+      if (live && cur?.music && cur.music.song === undefined) writeDay(day, { ...cur, music: { ...cur.music, song } });
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songFor, day]);
+
   const musicNote = !picking && rec?.music ? (
     <p className="music-note">
-      오늘의 음악은 {MUSIC[rec.emotion]?.genre ?? rec.music.genre} 장르에서 AI들이 많이 꼽은 가수예요 ·{" "}
+      {rec.music.song && (
+        <>
+          <a className="music-play" href={rec.music.song.url} target="_blank" rel="noopener noreferrer">
+            ♪ Apple Music에서 &lsquo;{rec.music.song.title}&rsquo; 듣기
+          </a>
+          <br />
+        </>
+      )}
+      가수는 {MUSIC[rec.emotion]?.genre ?? rec.music.genre} 장르에서 AI들이 많이 꼽은 사람이에요 ·{" "}
       {rec.music.slug ? (
         <a href={gr.brand(rec.music.slug)} target="_blank" rel="noopener noreferrer">
           GenRank.com &lsquo;{rec.music.artist}&rsquo;
@@ -210,6 +247,7 @@ export default function Today() {
         <>GenRank.com</>
       )}
       {rec.music.week && <> · {weekLabel(rec.music.week)} 데이터</>}
+      {rec.music.song && <> · 노래 정보: Apple Music</>}
     </p>
   ) : null;
 
@@ -229,7 +267,7 @@ export default function Today() {
               : "처방을 하나씩 하면 색이 번져요",
       foot: "데이터 출처: GenRank.com",
       memo: picking ? undefined : rec?.memo?.trim() || undefined,
-      music: picking ? null : (rec?.music ?? null),
+      music: picking || !rec?.music ? null : { genre: rec.music.genre, artist: rec.music.artist, song: rec.music.song?.title },
     }),
     [label.date, label.weekday, e, picking, rec],
   );

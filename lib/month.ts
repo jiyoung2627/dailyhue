@@ -8,7 +8,8 @@ import { prescribe } from "./prescribe";
 /**
  * 한 달 돌아보기 (순수 함수)
  * - 감정별 날 수, 대표 색
- * - 나에게 효과 있었던 활동: 그 활동을 한 날보다 다음 날 기분 점수가 얼마나 올랐나 (다음 날 기록이 있을 때만)
+ * - 나에게 효과 있었던 활동: 다음 날 직접 답한 '해 보니 어땠어요?'가 있으면 그걸 먼저 쓰고,
+ *   없으면 그 활동을 한 날보다 다음 날 기분 점수가 얼마나 올랐나 (다음 날 기록이 있을 때만)
  * - 다음 달 처방: 효과 있었던 활동 + 가장 많았던 감정에 맞는 활동
  */
 export type MonthReview = {
@@ -18,7 +19,7 @@ export type MonthReview = {
   topEmotion: EmotionId | null;
   doneTotal: number;
   pickTotal: number;
-  helpful: { id: string; lift: number; times: number }[];
+  helpful: { id: string; lift: number; times: number; liked: number }[];
   often: { id: string; times: number }[];
   plan: string[];
 };
@@ -38,16 +39,24 @@ export function reviewMonth(diary: Diary, month: string): MonthReview {
 
   const lifts = new Map<string, number[]>();
   const times = new Map<string, number>();
+  const liked = new Map<string, number>();
   for (const { day } of days) {
     const r = diary[day];
     for (const id of r.done) times.set(id, (times.get(id) ?? 0) + 1);
-    const next = diary[addDays(day, 1)];
-    if (!next) continue;
-    const lift = moodScore(next.emotion, next.intensity) - moodScore(r.emotion, r.intensity);
+    let lift: number;
+    if (r.felt !== undefined) {
+      // 직접 답한 느낌을 먼저 (좋아졌어요 = 기분 점수 2만큼 오른 것과 같게 본다)
+      lift = r.felt * 2;
+      if (r.felt === 1) for (const id of r.done) liked.set(id, (liked.get(id) ?? 0) + 1);
+    } else {
+      const next = diary[addDays(day, 1)];
+      if (!next) continue;
+      lift = moodScore(next.emotion, next.intensity) - moodScore(r.emotion, r.intensity);
+    }
     for (const id of r.done) lifts.set(id, [...(lifts.get(id) ?? []), lift]);
   }
   const helpful = [...lifts.entries()]
-    .map(([id, l]) => ({ id, lift: l.reduce((a, b) => a + b, 0) / l.length, times: l.length }))
+    .map(([id, l]) => ({ id, lift: l.reduce((a, b) => a + b, 0) / l.length, times: l.length, liked: liked.get(id) ?? 0 }))
     .filter((h) => h.lift > 0 && ACTIVITY[h.id])
     .sort((a, b) => b.lift - a.lift || b.times - a.times)
     .slice(0, 3);

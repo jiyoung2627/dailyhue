@@ -22,6 +22,8 @@ export type DayRecord = {
   week?: string | null;
   /** 오늘의 음악: 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수 (GenRank.com) */
   music?: { genre: string; artist: string; slug?: string | null; week?: string | null; song?: { title: string; url: string } | null };
+  /** 다음 날 물어본 "어제 처방, 해 보니 어땠어요?": 1 좋아졌어요 · 0 그저 그랬어요 · -1 별로였어요 */
+  felt?: 1 | 0 | -1;
   /** 예시로 채운 기록 (지울 수 있게 표시) */
   demo?: boolean;
   at: number;

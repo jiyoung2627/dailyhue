@@ -24,9 +24,10 @@ export default async function PostcardPage({ params }: P) {
     <>
       <PostcardView card={card} />
       <p className="pc-cta">
-        <Link href="/" className="btn btn-main btn-big">
-          나도 오늘의 우표 만들기
+        <Link href={`/?reply=${(await params).code}`} className="btn btn-main btn-big">
+          오늘의 우표 만들어 답장하기
         </Link>
+        <span className="pc-cta-sub">감정 하나만 고르면 나도 오늘의 우표를 만들고, 완성하면 답장 엽서로 보낼 수 있어요.</span>
       </p>
     </>
   );

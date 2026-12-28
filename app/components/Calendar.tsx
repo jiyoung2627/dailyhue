@@ -245,7 +245,7 @@ export default function Calendar() {
           <div className="review-cards">
             <div className="review-card">
               <h3>나에게 잘 맞았던 처방</h3>
-              <p className="review-card-sub">한 다음 날 기분이 나아졌던 처방이에요.</p>
+              <p className="review-card-sub">해 보니 좋았다고 답했거나, 한 다음 날 기분이 나아졌던 처방이에요.</p>
               {review.helpful.length ? (
                 <ul className="drops">
                   {review.helpful.map((h) => (
@@ -254,7 +254,7 @@ export default function Calendar() {
                       <div>
                         <b>{ACTIVITY[h.id].title}</b>
                         <span>
-                          다음 날 {h.lift >= 1 ? "많이" : "조금"} 가벼워졌어요 · {h.times}번
+                          {h.liked > 0 ? `해 보니 좋았다고 답했어요 · ${h.liked}번` : `다음 날 ${h.lift >= 1 ? "많이" : "조금"} 가벼워졌어요 · ${h.times}번`}
                         </span>
                       </div>
                     </li>

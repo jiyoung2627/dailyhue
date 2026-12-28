@@ -12,6 +12,8 @@ export type Postcard = {
   m?: string;
   t?: string;
   s?: { g: string; ar: string; ti?: string; u?: string };
+  /** 답장이면: 받았던 엽서의 날짜·감정·말 */
+  r?: { d: string; e: EmotionId; t?: string };
 };
 
 export const POSTCARD_MSG_MAX = 60;
@@ -50,8 +52,40 @@ export function decodePostcard(code: string): Postcard | null {
       s0 && cut(s0.ar, 60)
         ? { g: cut(s0.g, 20) ?? "", ar: cut(s0.ar, 60)!, ti: cut(s0.ti, 120), u: u && /^https:\/\/music\.apple\.com\//.test(u) ? u : undefined }
         : undefined;
-    return { d, e, a, m: cut(raw.m, 120) || undefined, t: cut(raw.t, POSTCARD_MSG_MAX) || undefined, s };
+    const r0 = raw.r as Record<string, unknown> | undefined;
+    const rd = cut(r0?.d, 10);
+    const r = r0 && rd && /^\d{4}-\d{2}-\d{2}$/.test(rd) && EMOTION[r0.e as EmotionId] ? { d: rd, e: r0.e as EmotionId, t: cut(r0.t, POSTCARD_MSG_MAX) || undefined } : undefined;
+    const out: Postcard = { d, e, a, m: cut(raw.m, 120) || undefined, t: cut(raw.t, POSTCARD_MSG_MAX) || undefined, s };
+    if (r) out.r = r;
+    return out;
   } catch {
     return null;
   }
+}
+
+/** 답장할 엽서: 받은 엽서에서 '답장하기'를 누르면 이 기기에 잠시 기억해 둔다 (2주) */
+const REPLY_KEY = "dailyhue:reply";
+export type ReplyTo = { d: string; e: EmotionId; t?: string; at: number };
+
+export function saveReply(card: Postcard) {
+  try {
+    const v: ReplyTo = { d: card.d, e: card.e, t: card.t, at: Date.now() };
+    window.localStorage.setItem(REPLY_KEY, JSON.stringify(v));
+  } catch {}
+}
+
+export function readReply(): ReplyTo | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(REPLY_KEY) ?? "null") as ReplyTo | null;
+    if (!v || !EMOTION[v.e] || Date.now() - v.at > 14 * 864e5) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+
+export function clearReply() {
+  try {
+    window.localStorage.removeItem(REPLY_KEY);
+  } catch {}
 }

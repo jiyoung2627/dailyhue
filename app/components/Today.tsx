@@ -9,6 +9,7 @@ import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
 import { dayLabel, gr, josa, weekLabel } from "@/lib/format";
 import { prescribe } from "@/lib/prescribe";
 import { MUSIC, pickArtist } from "@/lib/music";
+import { decodePostcard, readReply, saveReply, type ReplyTo } from "@/lib/postcard";
 import { isCrisis } from "@/lib/safety";
 import type { Care } from "@/lib/types";
 import Backdrop from "./Backdrop";
@@ -179,6 +180,31 @@ export default function Today() {
   );
   const neutralSpec = useMemo(() => ({ ...spec, stops: [{ color: NEUTRAL.color, share: 1, label: "" }] }), [spec]);
   const label = day ? dayLabel(day) : { date: "", weekday: "", long: "" };
+  // 다음 날 한 번만 묻기: 어제 '했어요'를 누른 처방이 있고 아직 답하지 않았으면
+  const yDay = day ? addDays(day, -1) : null;
+  const yRec = yDay ? diary[yDay] : undefined;
+  const [feltDone, setFeltDone] = useState(false);
+  const askY = !!yRec && !yRec.demo && yRec.done.length > 0 && (yRec.felt === undefined || feltDone);
+  function answerFelt(v: 1 | 0 | -1) {
+    if (!yDay) return;
+    const cur = readDiary()[yDay];
+    if (!cur) return;
+    writeDay(yDay, { ...cur, felt: v });
+    setFeltDone(true);
+  }
+
+  // 받은 엽서에서 '답장하기'로 들어왔으면 기억해 두고, 주소는 깨끗하게
+  const [replyTo, setReplyTo] = useState<ReplyTo | null>(null);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("reply");
+    if (code) {
+      const card = decodePostcard(code);
+      if (card) saveReply(card);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    setReplyTo(readReply());
+  }, []);
+
   // 오늘의 음악 노래 제목 (Apple Music 검색). 못 받아도 가수는 보여 준다
   async function loadSong(artist: string, d: string): Promise<{ title: string; url: string } | null> {
     try {
@@ -328,6 +354,38 @@ export default function Today() {
               <span>감정 하나만 고르면, AI 6곳이 실제로 추천한 곳으로</span>
               <span>오늘 해 볼 일 세 가지를 정해 드려요.</span>
               <span className="hello-note">해 본 만큼 물드는 우표로 모으고, 친구에게 엽서로 보내요.</span>
+            </p>
+          )}
+          {askY && yRec && (
+            <div className="felt">
+              {feltDone ? (
+                <p className="felt-thanks">고마워요. 다음 달 처방에 꼭 반영할게요.</p>
+              ) : (
+                <>
+                  <p className="felt-q">
+                    어제 해 본 <b>{yRec.done.map((id) => ACTIVITY[id]?.title).filter(Boolean).join(", ")}</b>, 해 보니 어땠어요?
+                  </p>
+                  <div className="felt-btns">
+                    {(
+                      [
+                        [1, "좋아졌어요"],
+                        [0, "그저 그랬어요"],
+                        [-1, "별로였어요"],
+                      ] as const
+                    ).map(([v, t]) => (
+                      <button key={v} type="button" className="btn btn-ghost felt-btn" onClick={() => answerFelt(v)}>
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {replyTo && (
+            <p className="hello-reply" style={{ ["--emo2" as string]: EMOTION[replyTo.e].color }}>
+              <i className="pc-drop pc-drop2" aria-hidden />
+              친구의 {EMOTION[replyTo.e].label} 엽서가 와 있어요. 오늘의 우표를 완성하면 답장으로 보낼 수 있어요.
             </p>
           )}
           <div className="hello-actions">

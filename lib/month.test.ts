@@ -54,3 +54,17 @@ describe("reviewMonth", () => {
     expect(today(new Date("2026-12-27T16:00:00Z"))).toBe("2026-12-28");
   });
 });
+
+describe("어제 처방 어땠어요?", () => {
+  it("직접 답한 '좋아졌어요'가 잘 맞았던 처방에 먼저 들어간다", () => {
+    const base = { intensity: 2, memo: "", at: 0 };
+    const d: Diary = {
+      "2026-12-01": { ...base, emotion: "tired", picks: ["tea", "sleep"], done: ["tea"], felt: 1 },
+      "2026-12-02": { ...base, emotion: "tired", picks: ["sleep"], done: ["sleep"], felt: -1 },
+      "2026-12-03": { ...base, emotion: "tired", picks: [], done: [] },
+    };
+    const r = reviewMonth(d, "2026-12");
+    expect(r.helpful.map((h) => h.id)).toEqual(["tea"]);
+    expect(r.helpful[0].liked).toBe(1);
+  });
+});

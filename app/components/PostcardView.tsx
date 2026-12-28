@@ -24,8 +24,15 @@ export default function PostcardView({ card }: { card: Postcard }) {
   return (
     <article className="postcard" style={{ ["--emo" as string]: e.color }}>
       <div className="pc-side">
-        <p className="pc-kicker">우표 엽서가 도착했어요</p>
+        <p className="pc-kicker">{card.r ? "답장 엽서가 도착했어요" : "우표 엽서가 도착했어요"}</p>
         <h1 className="pc-title">{label.long}의 하루</h1>
+        {card.r && (
+          <p className="pc-replyto" style={{ ["--emo2" as string]: EMOTION[card.r.e].color }}>
+            <i className="pc-drop pc-drop2" aria-hidden />
+            {dayLabel(card.r.d).long}, {EMOTION[card.r.e].label}의 색으로 보냈던 엽서에 대한 답장이에요
+            {card.r.t && <> &mdash; &ldquo;{card.r.t}&rdquo;</>}
+          </p>
+        )}
         {card.t && <p className="pc-msg">{card.t}</p>}
         <dl className="pc-lines">
           <div>

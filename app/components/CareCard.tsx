@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { wayFor, type Activity } from "@/lib/activities";
 import type { Emotion } from "@/lib/emotions";
 import type { Features } from "@/lib/features";
@@ -56,6 +56,8 @@ export default function CareCard({
   useEffect(() => {
     if (care) onData(a.id, care);
   }, [care, a.id, onData]);
+
+  const change = useWeekChange(a.categoryKey, care);
 
   const pickMode = f.aiMood ? emotion.pick : null;
   const shown = care ? (pickMode === "variety" && care.variety.length ? care.variety : pickMode ? care.consensus : care.brands.slice(0, 3)) : [];
@@ -141,6 +143,31 @@ export default function CareCard({
               </div>
             )}
 
+            {change && !a.careful && (
+              <div className="care-block care-change">
+                <p className="care-label">지난번과 달라진 AI 추천</p>
+                <p className="care-note">
+                  지난번에 본 {weekLabel(change.prevWeek)}엔 AI들이{" "}
+                  {change.prevSlug ? (
+                    <a href={gr.brand(change.prevSlug)} target="_blank" rel="noopener noreferrer">
+                      {change.prevTop}
+                    </a>
+                  ) : (
+                    change.prevTop
+                  )}
+                  {josa(change.prevTop, "을/를").slice(change.prevTop.length)} 가장 많이 꼽았는데, 이번 주엔{" "}
+                  {change.slug ? (
+                    <a href={gr.brand(change.slug)} target="_blank" rel="noopener noreferrer">
+                      {change.top}
+                    </a>
+                  ) : (
+                    change.top
+                  )}
+                  {josa(change.top, "이/가").slice(change.top.length)} 가장 많아요.
+                </p>
+              </div>
+            )}
+
             {f.rising && care.rising.length > 0 && !a.careful && (
               <div className="care-block">
                 <p className="care-label">이번 주 새로 떠오른 곳</p>
@@ -184,4 +211,35 @@ export default function CareCard({
 
     </article>
   );
+}
+
+/**
+ * 지난번과 달라진 AI 추천: 업종마다 마지막으로 본 측정 주와 1등을 이 기기에 남겨 두고,
+ * 새 주 데이터가 오면 비교해서 가장 많이 꼽힌 곳이 바뀌었는지 알려 준다 (그 주 동안 계속 보여 준다)
+ */
+type Seen = { week: string; top: string; slug: string | null; prevWeek?: string; prevTop?: string; prevSlug?: string | null };
+function useWeekChange(key: string, care: Care | null) {
+  const [change, setChange] = useState<{ prevWeek: string; prevTop: string; prevSlug: string | null; top: string; slug: string | null } | null>(null);
+  useEffect(() => {
+    if (!care || care.sample || !care.week || !care.brands[0]) return;
+    const sk = `dailyhue:seen:${key}`;
+    const top = care.brands[0];
+    let seen: Seen | null = null;
+    try {
+      seen = JSON.parse(window.localStorage.getItem(sk) ?? "null");
+    } catch {}
+    let next: Seen | null = null;
+    if (!seen) next = { week: care.week, top: top.name, slug: top.slug };
+    else if (care.week > seen.week) next = { week: care.week, top: top.name, slug: top.slug, prevWeek: seen.week, prevTop: seen.top, prevSlug: seen.slug };
+    const cur = next ?? seen;
+    if (next) {
+      try {
+        window.localStorage.setItem(sk, JSON.stringify(next));
+      } catch {}
+    }
+    if (cur && cur.week === care.week && cur.prevTop && cur.prevWeek && cur.prevTop !== cur.top) {
+      setChange({ prevWeek: cur.prevWeek, prevTop: cur.prevTop, prevSlug: cur.prevSlug ?? null, top: cur.top, slug: cur.slug });
+    }
+  }, [key, care]);
+  return change;
 }

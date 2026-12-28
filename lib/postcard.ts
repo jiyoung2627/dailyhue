@@ -1,5 +1,6 @@
 import { ACTIVITY } from "./activities";
 import { EMOTION, type EmotionId } from "./emotions";
+import { MUSIC } from "./music";
 
 /**
  * 엽서: 오늘의 우표를 친구에게 보내는 링크. 내용은 서버에 저장하지 않고 링크 안에만 담는다.
@@ -31,8 +32,45 @@ function fromB64Url(s: string): string {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
+/**
+ * 짧은 링크용 모양 (카카오톡 같은 메신저가 긴 링크의 미리 보기를 못 만들어서 줄인다):
+ * [날짜 YYMMDD, 감정, 한 처방, 메모, 전하는 말, [가수, 노래, Apple Music 곡 번호], [답장: 날짜, 감정, 말]]
+ * 장르는 감정에서, 노래 주소는 곡 번호에서 다시 만든다. 비어 있는 칸은 0
+ */
+const ymd = (d: string) => d.slice(2).replace(/-/g, "");
+const unYmd = (s: unknown) => (typeof s === "string" && /^\d{6}$/.test(s) ? `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4)}` : "");
+const trackId = (u?: string) => u?.match(/[?&]i=(\d+)/)?.[1] ?? u?.match(/\/song\/(?:[^/]+\/)?(\d+)/)?.[1];
+const songUrl = (id: string) => `https://music.apple.com/us/song/${id}`;
+
 export function encodePostcard(p: Postcard): string {
-  return toB64Url(JSON.stringify(p));
+  const arr: unknown[] = [
+    ymd(p.d),
+    p.e,
+    p.a,
+    p.m ?? 0,
+    p.t ?? 0,
+    p.s ? [p.s.ar, p.s.ti ?? 0, trackId(p.s.u) ?? 0] : 0,
+    p.r ? [ymd(p.r.d), p.r.e, p.r.t ?? 0] : 0,
+  ];
+  while (arr.length && arr[arr.length - 1] === 0) arr.pop();
+  return toB64Url(JSON.stringify(arr));
+}
+
+/** 짧은 모양을 예전 모양(키가 있는 객체)으로 바꾼다. 확인은 decodePostcard가 한다 */
+function fromArray(a: unknown[]): Record<string, unknown> {
+  const e = a[1] as EmotionId;
+  const s = Array.isArray(a[5]) ? (a[5] as unknown[]) : null;
+  const r = Array.isArray(a[6]) ? (a[6] as unknown[]) : null;
+  const id = s && typeof s[2] === "string" && /^\d{1,15}$/.test(s[2]) ? s[2] : null;
+  return {
+    d: unYmd(a[0]),
+    e,
+    a: a[2],
+    m: a[3] || undefined,
+    t: a[4] || undefined,
+    s: s ? { g: MUSIC[e]?.genre ?? "", ar: s[0], ti: s[1] || undefined, u: id ? songUrl(id) : undefined } : undefined,
+    r: r ? { d: unYmd(r[0]), e: r[1], t: r[2] || undefined } : undefined,
+  };
 }
 
 const cut = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) : undefined);
@@ -41,7 +79,8 @@ const cut = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u00
 export function decodePostcard(code: string): Postcard | null {
   try {
     if (code.length > 2000) return null;
-    const raw = JSON.parse(fromB64Url(decodeURIComponent(code))) as Record<string, unknown>;
+    const parsed = JSON.parse(fromB64Url(decodeURIComponent(code))) as unknown;
+    const raw = (Array.isArray(parsed) ? fromArray(parsed) : parsed) as Record<string, unknown>; // 예전에 보낸 긴 링크도 열린다
     const d = cut(raw.d, 10);
     const e = raw.e as EmotionId;
     if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !EMOTION[e]) return null;

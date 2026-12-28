@@ -191,7 +191,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
     const mx = wx + p;
     const myb = wy + wh - p;
     const artistName = text.music.artist.replace(/\s*\([^)]*\)$/, ""); // "린 (가수)" → "린"
-    const song = text.music.song;
+    const song = text.music.song?.replace(/\s*[(\[][^)\]]*[)\]]\s*$/, "") || text.music.song; // "(Bonus Track)" 같은 뒤 괄호는 우표에서만 뺀다
     ctx.fillStyle = sub;
     ctx.font = `600 ${w * 0.03}px ${FONT}`;
     ctx.fillText(`♪ 오늘의 음악 · ${text.music.genre}`, mx, myb - (song ? w * 0.125 : w * 0.075));

@@ -12,6 +12,32 @@ export async function GET(req: Request) {
   const artist = clean((u.searchParams.get("artist") ?? "").slice(0, 60));
   const day = (u.searchParams.get("day") ?? "").slice(0, 10);
   if (!artist) return Response.json({ error: "가수 이름이 없어요." }, { status: 400 });
+  if (u.searchParams.get("t") === "1") {
+    // 원인 확인용 (잠시만): 여러 방식으로 물어 결과 수만 돌려준다
+    const tries: Record<string, string> = {
+      kr: `https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&entity=song&country=KR&limit=5`,
+      us: `https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&entity=song&country=US&limit=5`,
+      plain: `https://itunes.apple.com/search?term=${encodeURIComponent(artist)}&limit=5`,
+      deezer: `https://api.deezer.com/search?q=${encodeURIComponent(artist)}&limit=5`,
+    };
+    const out: Record<string, unknown> = {};
+    for (const [k, url] of Object.entries(tries)) {
+      try {
+        const r = await fetch(url, { cache: "no-store", headers: { "User-Agent": "DailyHue/1.0 (+https://dailyhue.vercel.app)", Accept: "application/json" } });
+        const t = await r.text();
+        let n: unknown = null;
+        try {
+          const j = JSON.parse(t);
+          n = j.resultCount ?? j.total ?? (Array.isArray(j.data) ? j.data.length : null);
+          if (k === "deezer" && Array.isArray(j.data) && j.data[0]) n = `${n} ${j.data[0].title} / ${j.data[0].artist?.name}`;
+        } catch {}
+        out[k] = { status: r.status, n, len: t.length };
+      } catch (e) {
+        out[k] = { err: e instanceof Error ? e.message.slice(0, 60) : "?" };
+      }
+    }
+    return Response.json(out, { headers: { "Cache-Control": "no-store" } });
+  }
   try {
     const q = new URL("https://itunes.apple.com/search");
     q.searchParams.set("term", artist);

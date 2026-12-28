@@ -195,7 +195,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
     ctx.fillText(`♪ 오늘의 음악 · ${text.music.genre}`, mx, myb - w * 0.075);
     ctx.fillStyle = ink;
     ctx.font = `800 ${w * 0.058}px ${FONT}`;
-    ctx.fillText(wrap(ctx, text.music.artist, ww - p * 2, 1)[0], mx, myb - w * 0.01);
+    ctx.fillText(wrap(ctx, text.music.artist.replace(/\s*\([^)]*\)$/, ""), ww - p * 2, 1)[0], mx, myb - w * 0.01); // "린 (가수)" → "린"
   }
   ctx.restore();
 

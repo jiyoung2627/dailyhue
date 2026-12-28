@@ -25,11 +25,20 @@ export async function GET(req: Request) {
     const songs = (data.results ?? []).filter((s) => s.kind === "song" && s.trackName && s.trackViewUrl);
     // 이름이 맞는 가수의 노래를 먼저 (검색어가 다른 가수 노래에 걸리는 걸 막는다)
     const mine = songs.filter((s) => norm(s.artistName ?? "").includes(norm(artist)) || norm(artist).includes(norm(s.artistName ?? "")));
-    // 이름이 맞는 가수가 없으면 다른 사람 노래를 내보내지 않는다 (틀린 노래보다 가수만 보여 주는 게 낫다)
-    const pool = mine.slice(0, 5);
+    // 한국 가수는 영어 이름으로 올라가 있어서('성시경' → 'Sung Si Kyung') 이름이 안 맞을 수 있다.
+    // 그때는 검색 결과 위쪽 다섯 곡 중 세 곡 이상이 같은 가수일 때만 그 가수로 본다.
+    // 그래도 정해지지 않으면 다른 사람 노래를 내보내지 않는다 (틀린 노래보다 가수만 보여 주는 게 낫다)
+    let picked = mine;
+    if (!picked.length) {
+      const count = new Map<string, number>();
+      for (const x of songs.slice(0, 5)) count.set(x.artistName ?? "", (count.get(x.artistName ?? "") ?? 0) + 1);
+      const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (top && top[0] && top[1] >= 3) picked = songs.filter((x) => x.artistName === top[0]);
+    }
+    const pool = picked.slice(0, 5);
     // 같은 노래가 여러 앨범에 있으면 하나만
     const uniq = pool.filter((s, i) => pool.findIndex((x) => norm(x.trackName!) === norm(s.trackName!)) === i);
-    if (!uniq.length) return Response.json({ error: "노래를 찾지 못했어요.", seen: songs.slice(0, 3).map((x) => x.artistName) }, { status: 404, headers: { "Cache-Control": "public, s-maxage=86400" } });
+    if (!uniq.length) return Response.json({ error: "노래를 찾지 못했어요." }, { status: 404, headers: { "Cache-Control": "public, s-maxage=86400" } });
     let h = 0;
     for (const c of day + artist) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const s = uniq[h % uniq.length];

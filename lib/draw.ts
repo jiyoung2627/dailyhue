@@ -7,7 +7,7 @@ import { mix } from "./cover";
  * 물감처럼 번져 섞이고, 그 위에 날짜·감정과 작은 물방울. 아래에는 이름(Daily Hue)과 오늘의 한 줄.
  * 물감이 흘러 다니는 폭은 AI 의견이 엇갈린 정도(spec.wave)를 따른다.
  */
-export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string };
+export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string; memo?: string; music?: { genre: string; artist: string } | null };
 
 const FONT = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
 const ROUND = 'Comfortaa, "Pretendard Variable", Pretendard, system-ui, sans-serif';
@@ -179,46 +179,24 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.font = `500 ${w * 0.042}px ${FONT}`;
   ctx.fillStyle = sub;
   ctx.fillText(text.weekday, wx + p, wy + p + w * 0.275);
-  // 오늘의 색: 종이에 물감을 한 방울씩 떨어뜨린 수채 자국. 첫 방울은 오늘의 감정 색, 다음은 '했어요'를 누른 처방의 색.
-  // 수채 물감처럼 속은 맑고 가장자리에 물감이 고여 살짝 진하다 (광택 없이 납작하게)
-  const strokes = spec.stops;
-  const sx0 = wx + p;
-  const br = w * 0.052;
-  const step = br * 2.25;
-  const cyb = wy + wh - p - br;
-  ctx.fillStyle = sub;
-  ctx.font = `600 ${w * 0.03}px ${FONT}`;
-  ctx.fillText("오늘의 색", sx0, cyb - br - w * 0.02);
-  strokes.forEach((st, i) => {
-    const cx = sx0 + br + i * step;
-    const cy = cyb + (i % 2 ? w * 0.004 : -w * 0.003);
-    const N = 14;
-    ctx.beginPath();
-    const pts = Array.from({ length: N }, (_, k) => {
-      const a = (k / N) * Math.PI * 2;
-      const rr = br * (0.95 + 0.05 * Math.sin(k * 2.7 + i * 1.9) + 0.03 * Math.cos(k * 4.3 + i));
-      return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
-    });
-    for (let k = 0; k <= N; k++) {
-      const [x1, y1] = pts[k % N];
-      const [x2, y2] = pts[(k + 1) % N];
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2;
-      if (k === 0) ctx.moveTo(mx, my);
-      else ctx.quadraticCurveTo(x1, y1, mx, my);
-    }
-    ctx.closePath();
-    const g = ctx.createRadialGradient(cx - br * 0.15, cy - br * 0.1, 0, cx, cy, br * 1.05);
-    g.addColorStop(0, mix(st.color, "#ffffff", 0.25) + "e6");
-    g.addColorStop(0.75, st.color + "f0");
-    g.addColorStop(1, mix(st.color, "#5d4f8a", 0.28));
-    ctx.fillStyle = g;
-    ctx.fill();
-    // 고인 가장자리 선
-    ctx.strokeStyle = mix(st.color, "#5d4f8a", 0.3) + "aa";
-    ctx.lineWidth = w * 0.003;
-    ctx.stroke();
-  });
+  // 한 줄 메모: 요일 아래에 따옴표로, 창 너비에 맞춰 두 줄까지
+  if (text.memo) {
+    ctx.fillStyle = ink;
+    ctx.font = `500 ${w * 0.038}px ${FONT}`;
+    const lines = wrap(ctx, `“${text.memo}”`, ww - p * 2, 2);
+    lines.forEach((ln, i) => ctx.fillText(ln, wx + p, wy + p + w * 0.375 + i * w * 0.054));
+  }
+  // 오늘의 음악: 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수 (GenRank.com 데이터)
+  if (text.music) {
+    const mx = wx + p;
+    const myb = wy + wh - p;
+    ctx.fillStyle = sub;
+    ctx.font = `600 ${w * 0.03}px ${FONT}`;
+    ctx.fillText(`♪ 오늘의 음악 · ${text.music.genre}`, mx, myb - w * 0.075);
+    ctx.fillStyle = ink;
+    ctx.font = `800 ${w * 0.058}px ${FONT}`;
+    ctx.fillText(wrap(ctx, text.music.artist, ww - p * 2, 1)[0], mx, myb - w * 0.01);
+  }
   ctx.restore();
 
   // 창 오른쪽 위 물방울
@@ -272,4 +250,24 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
     ctx.fillText(text.foot, wx + w * 0.005, by + w * 0.055);
   }
   ctx.restore();
+}
+
+/** 글을 너비에 맞춰 줄로 나눈다. 넘치면 마지막 줄 끝을 …로 */
+function wrap(ctx: CanvasRenderingContext2D, t: string, max: number, maxLines: number): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (const ch of [...t]) {
+    if (ctx.measureText(cur + ch).width > max && cur) {
+      out.push(cur);
+      cur = ch;
+      if (out.length === maxLines) break;
+    } else cur += ch;
+  }
+  if (out.length < maxLines) out.push(cur);
+  else {
+    let last = out[maxLines - 1];
+    while (last && ctx.measureText(last + "…").width > max) last = last.slice(0, -1);
+    out[maxLines - 1] = last + "…";
+  }
+  return out.slice(0, maxLines);
 }

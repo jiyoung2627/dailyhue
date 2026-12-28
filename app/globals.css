@@ -1078,3 +1078,7 @@ body { background: #f5f3f7; }
 .gr-link { font-size: 12.5px; color: #8a85a0; }
 .top-tag { margin-left: 6px; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--act) 60%, #3a3550); }
 .act-q { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; }
+
+/* 우표 아래: 오늘의 음악 출처 */
+.music-note { max-width: 320px; margin: 12px auto 0; text-align: center; font-size: 12.5px; line-height: 1.55; color: #8a85a0; }
+.music-note a { color: #6f6a86; }

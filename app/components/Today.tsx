@@ -6,8 +6,9 @@ import { ACTIVITY, NEEDS } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { addDays, today, writeDay, type DayRecord } from "@/lib/diary";
 import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
-import { dayLabel, josa } from "@/lib/format";
+import { dayLabel, gr, josa, weekLabel } from "@/lib/format";
 import { prescribe } from "@/lib/prescribe";
+import { MUSIC, pickArtist } from "@/lib/music";
 import { isCrisis } from "@/lib/safety";
 import type { Care } from "@/lib/types";
 import Backdrop from "./Backdrop";
@@ -16,6 +17,7 @@ import CoverCanvas from "./CoverCanvas";
 import HelpPanel from "./HelpPanel";
 import MiniStamp from "./MiniStamp";
 import Orb from "./Orb";
+import { loadCare } from "./useCare";
 import { useDiary } from "./useDiary";
 import { useFeatures } from "./useFeatures";
 
@@ -176,6 +178,41 @@ export default function Today() {
   );
   const neutralSpec = useMemo(() => ({ ...spec, stops: [{ color: NEUTRAL.color, share: 1, label: "" }] }), [spec]);
   const label = day ? dayLabel(day) : { date: "", weekday: "", long: "" };
+  // 오늘의 음악: 처방을 받은 날, 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수를 한 번 골라 기록에 남긴다
+  const musicKey = rec && !rec.music ? MUSIC[rec.emotion]?.key : undefined;
+  useEffect(() => {
+    if (!musicKey || !day || !rec) return;
+    let live = true;
+    const m = MUSIC[rec.emotion];
+    loadCare(musicKey)
+      .then((c) => {
+        const artist = pickArtist(c.brands.map((x) => x.name), day);
+        if (!live || !artist) return;
+        const slug = c.brands.find((x) => x.name === artist)?.slug ?? null;
+        const cur = diary[day];
+        if (cur && !cur.music) writeDay(day, { ...cur, music: { genre: m.genre, artist, slug, week: c.week } });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [musicKey, day]);
+
+  const musicNote = !picking && rec?.music ? (
+    <p className="music-note">
+      오늘의 음악은 {MUSIC[rec.emotion]?.genre ?? rec.music.genre} 장르에서 AI들이 많이 꼽은 가수예요 ·{" "}
+      {rec.music.slug ? (
+        <a href={gr.brand(rec.music.slug)} target="_blank" rel="noopener noreferrer">
+          GenRank.com &lsquo;{rec.music.artist}&rsquo;
+        </a>
+      ) : (
+        <>GenRank.com</>
+      )}
+      {rec.music.week && <> · {weekLabel(rec.music.week)} 데이터</>}
+    </p>
+  ) : null;
+
   const text = useMemo(
     () => ({
       kicker: "오늘의 표지",
@@ -191,6 +228,8 @@ export default function Today() {
               ? `처방 ${rec.picks.length}개 중 ${rec.done.length}개를 했어요`
               : "처방을 하나씩 하면 색이 번져요",
       foot: "데이터 출처: GenRank.com",
+      memo: picking ? undefined : rec?.memo?.trim() || undefined,
+      music: picking ? null : (rec?.music ?? null),
     }),
     [label.date, label.weekday, e, picking, rec],
   );
@@ -335,6 +374,7 @@ export default function Today() {
               </text>
             </svg>
             <CoverCanvas spec={spec} text={text} animate={f.dataMotion} actions fileName={`오늘의 우표 ${day}.png`} />
+            {musicNote}
           </div>
 
           {/* 내일을 기다리며: 다음 우표까지 남은 시간과 이달의 우표첩 */}
@@ -400,6 +440,7 @@ export default function Today() {
         <aside className="today-cover">
           <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 우표 ${day ?? ""}.png`} />
           {picking && <p className="cover-hint">감정을 고르면 이 우표가 그 색으로 물들어요</p>}
+          {musicNote}
         </aside>
 
         <section className="today-main">

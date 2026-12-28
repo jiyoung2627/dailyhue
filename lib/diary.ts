@@ -20,6 +20,8 @@ export type DayRecord = {
   /** 했어요를 누른 활동에서 AI가 많이 꼽은 이름 (한 달 돌아보기용) */
   names?: Record<string, string[]>;
   week?: string | null;
+  /** 오늘의 음악: 감정에 어울리는 장르에서 AI들이 많이 꼽은 가수 (GenRank.com) */
+  music?: { genre: string; artist: string; slug?: string | null; week?: string | null };
   /** 예시로 채운 기록 (지울 수 있게 표시) */
   demo?: boolean;
   at: number;

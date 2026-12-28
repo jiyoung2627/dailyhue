@@ -24,6 +24,12 @@ export type InsightRow = {
 export type Fact = { kind: "agree" | "split" | "rise"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
 export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean };
 
+/** 받침이 있으면 '이에요', 없으면 '예요' */
+const ieyo = (w: string) => {
+  const c = w.charCodeAt(w.length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? "이에요" : "예요";
+};
+
 function pickActivities(): { emotion: Emotion; activity: Activity }[] {
   const used = new Set<string>();
   return EMOTIONS.map((e) => {
@@ -74,7 +80,7 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "agree",
       row,
-      text: `이번 주 AI들이 가장 한목소리를 낸 처방은 '${agree.x.activity.title}'이에요.`,
+      text: `이번 주 AI들이 가장 한목소리를 낸 처방은 '${agree.x.activity.title}'${ieyo(agree.x.activity.title)}.`,
       name: agree.top.name,
       slug: agree.top.slug,
       detail: `AI ${agree.x.care.aiCount}곳 중 ${agree.top.topOf}곳이 이곳을 가장 많이 꼽았어요`,
@@ -91,7 +97,7 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "split",
       row,
-      text: `AI끼리 의견이 가장 갈린 처방은 '${split.x.activity.title}'이에요.`,
+      text: `AI끼리 의견이 가장 갈린 처방은 '${split.x.activity.title}'${ieyo(split.x.activity.title)}.`,
       name: first?.pick ?? split.x.care.brands[0].name,
       slug: first?.pickSlug ?? split.x.care.brands[0].slug,
       detail: `AI ${split.x.care.aiCount}곳이 1등으로 꼽은 곳이 ${split.n}곳으로 나뉘었어요 (예: ${first?.aiName ?? "한 AI"}는 이곳)`,

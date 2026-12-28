@@ -71,7 +71,7 @@ export default async function WeeklyData() {
                 {r.activity.title}
               </Link>
               <span className="wr-pick">
-                {r.mode === "consensus" ? "AI들이 입을 모은 곳" : "AI마다 다르게 꼽은 곳"}:{" "}
+                {r.mode === "variety" ? "AI마다 다르게 꼽은 곳" : r.picks * 2 >= r.aiCount ? "AI들이 입을 모은 곳" : "AI들이 가장 많이 꼽은 곳"}:{" "}
                 {r.pick.slug ? (
                   <a href={gr.brand(r.pick.slug)} target="_blank" rel="noopener noreferrer">
                     {r.pick.name}

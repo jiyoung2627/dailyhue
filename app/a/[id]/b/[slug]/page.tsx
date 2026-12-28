@@ -72,7 +72,7 @@ export default async function BrandPage({ params }: P) {
             {b.name}
           </h1>
           <p className="act-why">
-            {feels.map((e) => e.label).join(", ")} 날의 처방 &lsquo;{a.title}&rsquo;에서 AI들이 꼽은 {a.thing}이에요.
+            {feels.map((e) => e.label).join(", ")} 날의 처방 &lsquo;{a.title}&rsquo;에서 AI들이 꼽은 곳이에요 ({a.thing}).
           </p>
 
           <section className="act-sec">

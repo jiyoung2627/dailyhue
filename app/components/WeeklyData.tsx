@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { gr, josa, weekLabel } from "@/lib/format";
+import { weeklyInsights } from "@/lib/insights";
+
+/**
+ * 첫 화면(서버에서 그림): GenRank.com 실제 응답으로 만든 '이번 주 발견'과 감정별 처방 미리 보기.
+ * 모든 이름에 GenRank.com 원본 링크, 모든 줄에 측정 주를 붙인다. 데이터를 못 받으면 이유를 적고 감정 고르기로 이어 준다.
+ */
+const DAY: Record<string, string> = { joy: "기쁜 날", flutter: "설레는 날", calm: "평온한 날", bored: "심심한 날", tired: "지친 날", anxious: "불안한 날", sad: "우울한 날", angry: "화난 날" };
+
+export default async function WeeklyData() {
+  const data = await weeklyInsights().catch(() => null);
+
+  if (!data) {
+    return (
+      <section className="weekly" aria-labelledby="weekly-title">
+        <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+        <p className="weekly-empty">지금은 GenRank.com 데이터를 불러오지 못했어요 (요청이 몰렸거나 하루 한도를 넘었을 수 있어요). 위에서 감정을 고르면 처방 카드에서 다시 불러와요.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="weekly" aria-labelledby="weekly-title">
+      <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+      <p className="weekly-sub">
+        GenRank.com이 AI 6곳(ChatGPT·Gemini·Claude·네이버 등)에 매주 같은 질문을 여러 번 묻고 센 결과예요. 감정을 고르면 이런 처방이 나와요.
+        {data.week && <> 측정: {weekLabel(data.week)}.</>}
+        {data.sample && <b className="sample-tag"> 샘플 데이터(API 키 없음)</b>}
+      </p>
+
+      {data.facts.length > 0 && (
+        <div className="weekly-facts">
+          <h3>이번 주 데이터에서 찾은 것</h3>
+          <ul>
+            {data.facts.map((f) => (
+              <li key={f.kind} style={{ ["--act" as string]: f.row.activity.color }}>
+                <b>{f.text}</b>
+                <span>
+                  {f.slug ? (
+                    <a href={gr.brand(f.slug)} target="_blank" rel="noopener noreferrer">
+                      {f.name}
+                    </a>
+                  ) : (
+                    f.name
+                  )}{" "}
+                  — {f.detail}.
+                </span>
+                <small>
+                  근거:{" "}
+                  <a href={gr.category(f.row.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
+                    GenRank.com &lsquo;{f.row.activity.categoryName}&rsquo;
+                  </a>
+                  {f.row.week && <> · {weekLabel(f.row.week)}</>}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <ul className="weekly-rows">
+        {data.rows.map((r) => (
+          <li key={r.emotion.id} style={{ ["--emo" as string]: r.emotion.color, ["--act" as string]: r.activity.color }}>
+            <span className="wr-emo">
+              <i aria-hidden />
+              {DAY[r.emotion.id] ?? r.emotion.label}
+            </span>
+            <span className="wr-main">
+              <Link href={`/a/${r.activity.id}`} className="wr-act">
+                {r.activity.title}
+              </Link>
+              <span className="wr-pick">
+                {r.mode === "consensus" ? "AI들이 입을 모은 곳" : "AI마다 다르게 꼽은 곳"}:{" "}
+                {r.pick.slug ? (
+                  <a href={gr.brand(r.pick.slug)} target="_blank" rel="noopener noreferrer">
+                    {r.pick.name}
+                  </a>
+                ) : (
+                  <b>{r.pick.name}</b>
+                )}
+                <small>
+                  {" "}
+                  ({r.picks > 0 ? `AI ${r.aiCount}곳 중 ${r.picks}곳이 1등, ` : ""}10번 물으면 평균 {Math.max(1, Math.round(r.pick.share * 10))}번 언급)
+                </small>
+              </span>
+              <small className="wr-src">
+                <a href={gr.category(r.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
+                  GenRank.com &lsquo;{r.activity.categoryName}&rsquo;
+                </a>
+                {r.week && <> · {weekLabel(r.week)}</>}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="weekly-note">
+        불안·지친 날엔 AI들이 {josa("입을 모은 곳", "을/를")}, 설레거나 심심한 날엔 AI마다 다르게 꼽은 곳을 처방해요. AI가 많이 언급한 곳일 뿐 품질이나 효과의 순위가 아니에요.
+      </p>
+    </section>
+  );
+}

@@ -22,6 +22,9 @@ function load(key: string): Promise<Care> {
 
 export type CareState = { status: "loading" } | { status: "ok"; care: Care } | { status: "error"; error: string };
 
+/** 느린 응답: 4초가 지나도 데이터가 없으면 카드에 '조금 오래 걸리고 있어요'를 보여 준다 (빈·오류 상태는 CareCard에서) */
+export const SLOW_MS = 4000;
+
 export function useCare(key: string): CareState & { retry: () => void; slow: boolean } {
   const [state, setState] = useState<CareState>({ status: "loading" });
   const [slow, setSlow] = useState(false);
@@ -30,7 +33,7 @@ export function useCare(key: string): CareState & { retry: () => void; slow: boo
     let live = true;
     setState({ status: "loading" });
     setSlow(false);
-    const t = setTimeout(() => live && setSlow(true), 4000);
+    const t = setTimeout(() => live && setSlow(true), SLOW_MS);
     load(key)
       .then((care) => live && setState({ status: "ok", care }))
       .catch((e: Error) =>

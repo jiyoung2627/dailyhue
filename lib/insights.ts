@@ -1,0 +1,119 @@
+import "server-only";
+
+import { ACTIVITY, type Activity } from "./activities";
+import { toCare } from "./care";
+import type { Care } from "./types";
+import { EMOTIONS, type Emotion } from "./emotions";
+import { getCategoryLite } from "./genrank";
+
+/**
+ * 첫 화면 '이번 주 데이터로 본 처방': 감정마다 대표 처방 하나를 GenRank.com 실제 응답으로 미리 보여 주고,
+ * 그 응답들에서 이번 주에만 보이는 사실(가장 한목소리인 처방, 가장 갈린 처방, 가장 크게 떠오른 곳)을 근거와 함께 찾는다.
+ * 감정 8개 × (순위, AI별 추천) 2번 = 16번 호출, 사흘 캐시. 일부가 실패하면 그 줄만 뺀다.
+ */
+export type InsightRow = {
+  emotion: Emotion;
+  activity: Activity;
+  week: string | null;
+  aiCount: number;
+  mode: "consensus" | "variety";
+  pick: { name: string; slug: string | null; share: number; topOf: number };
+  picks: number; // 이 곳을 1등으로 꼽은 AI 수
+  sample: boolean;
+};
+export type Fact = { kind: "agree" | "split" | "rise"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
+export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean };
+
+function pickActivities(): { emotion: Emotion; activity: Activity }[] {
+  const used = new Set<string>();
+  return EMOTIONS.map((e) => {
+    const id = e.activities.find((x) => !used.has(x) && ACTIVITY[x] && !ACTIVITY[x].careful) ?? e.activities[0];
+    used.add(id);
+    return { emotion: e, activity: ACTIVITY[id] };
+  });
+}
+
+export async function weeklyInsights(): Promise<Insights | null> {
+  const plan = pickActivities();
+  const cares = await Promise.all(
+    plan.map(async (p) => {
+      try {
+        return { ...p, care: toCare(await getCategoryLite(p.activity.categoryKey)) };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const ok = cares.filter((x): x is { emotion: Emotion; activity: Activity; care: Care } => !!x && x.care.brands.length > 0);
+  if (!ok.length) return null;
+
+  const rows: InsightRow[] = ok.map(({ emotion, activity, care }) => {
+    const mode = emotion.pick;
+    const list = mode === "variety" && care.variety.length ? care.variety : care.consensus.length ? care.consensus : care.brands;
+    const b = list[0];
+    return {
+      emotion,
+      activity,
+      week: care.week,
+      aiCount: care.aiCount,
+      mode,
+      pick: { name: b.name, slug: b.slug, share: b.share, topOf: b.topOf },
+      picks: care.friends.filter((f) => f.pick === b.name).length,
+      sample: care.sample,
+    };
+  });
+
+  const facts: Fact[] = [];
+  // 1) AI들이 가장 한목소리를 낸 처방: 1등 브랜드를 1등으로 꼽은 AI 비율이 가장 높은 업종
+  const byAgree = ok
+    .map((x) => ({ x, top: x.care.brands.reduce((m, b) => (b.topOf > m.topOf ? b : m), x.care.brands[0]) }))
+    .sort((a, b) => b.top.topOf / (b.x.care.aiCount || 1) - a.top.topOf / (a.x.care.aiCount || 1));
+  const agree = byAgree[0];
+  if (agree && agree.top.topOf > 0) {
+    const row = rows.find((r) => r.activity.id === agree.x.activity.id)!;
+    facts.push({
+      kind: "agree",
+      row,
+      text: `이번 주 AI들이 가장 한목소리를 낸 처방은 '${agree.x.activity.title}'이에요.`,
+      name: agree.top.name,
+      slug: agree.top.slug,
+      detail: `AI ${agree.x.care.aiCount}곳 중 ${agree.top.topOf}곳이 이곳을 가장 많이 꼽았어요`,
+    });
+  }
+  // 2) 가장 의견이 갈린 처방: AI마다 1등으로 꼽은 곳이 가장 여러 곳으로 나뉜 업종
+  const bySplit = ok
+    .map((x) => ({ x, n: new Set(x.care.friends.map((f) => f.pick).filter(Boolean)).size }))
+    .sort((a, b) => b.n - a.n);
+  const split = bySplit[0];
+  if (split && split.n >= 3 && split.x.activity.id !== agree?.x.activity.id) {
+    const row = rows.find((r) => r.activity.id === split.x.activity.id)!;
+    const first = split.x.care.friends.find((f) => f.pick);
+    facts.push({
+      kind: "split",
+      row,
+      text: `AI끼리 의견이 가장 갈린 처방은 '${split.x.activity.title}'이에요.`,
+      name: first?.pick ?? split.x.care.brands[0].name,
+      slug: first?.pickSlug ?? split.x.care.brands[0].slug,
+      detail: `AI ${split.x.care.aiCount}곳이 1등으로 꼽은 곳이 ${split.n}곳으로 나뉘었어요 (예: ${first?.aiName ?? "한 AI"}는 이곳)`,
+    });
+  }
+  // 3) 가장 크게 떠오른 곳: 지난주보다 AI 언급 순위가 가장 많이 오른 이름
+  const rises = ok
+    .flatMap((x) => x.care.rising.filter((r) => r.previous !== null).map((r) => ({ x, r, gain: (r.previous as number) - r.rank })))
+    .sort((a, b) => b.gain - a.gain);
+  const rise = rises[0];
+  if (rise && rise.gain > 0) {
+    const row = rows.find((r) => r.activity.id === rise.x.activity.id)!;
+    facts.push({
+      kind: "rise",
+      row,
+      text: `이번 주 가장 크게 떠오른 곳은 '${rise.x.activity.thing}'에서 나왔어요.`,
+      name: rise.r.name,
+      slug: rise.r.slug,
+      detail: `AI 언급 순위가 지난주 ${rise.r.previous}위에서 ${rise.r.rank}위로 올랐어요`,
+    });
+  }
+
+  const week = rows.map((r) => r.week).filter(Boolean).sort().pop() ?? null;
+  return { rows, facts, week, sample: rows.some((r) => r.sample) };
+}

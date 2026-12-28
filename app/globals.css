@@ -1210,3 +1210,36 @@ body { background: #f5f3f7; }
   .hello-sub { font-size: 16px; }
   .hello .btn-main.btn-big { min-height: 58px; font-size: 21px; padding: 12px 40px; }
 }
+
+/* ───────── 첫 화면: 이번 주 데이터로 본 처방 (서버에서 그림) ───────── */
+.stampday ~ .weekly { display: none; }
+.weekly { max-width: 880px; margin: 72px auto 0; }
+.weekly h2 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -0.02em; color: #2f2b45; }
+.weekly-sub { margin: 8px 0 0; font-size: 15px; line-height: 1.65; color: #6f6a86; }
+.weekly-empty { margin: 10px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--paper-warm); border: 1px solid var(--paper-edge); color: #6f6a86; }
+.weekly-facts { margin-top: 22px; padding: 20px 22px; border-radius: 6px 26px 26px 26px; background: var(--paper-warm); border: 1px solid var(--paper-edge); }
+.weekly-facts h3 { margin: 0 0 10px; font-size: 16px; color: #4a4466; }
+.weekly-facts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.weekly-facts li { position: relative; padding-left: 24px; display: grid; gap: 2px; }
+.weekly-facts li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 12px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg);
+  background: radial-gradient(circle at 38% 62%, #fff 0 12%, transparent 32%), var(--act); }
+.weekly-facts b { font-size: 16px; color: #2f2b45; }
+.weekly-facts span { font-size: 15px; color: #3a3550; }
+.weekly-facts a, .weekly-rows a { color: #2f2b45; font-weight: 700; }
+.weekly-facts small, .wr-src { font-size: 12.5px; color: #8a85a0; }
+.weekly-facts small a, .wr-src a { color: #6f6a86; font-weight: 500; }
+.weekly-rows { list-style: none; margin: 18px 0 0; padding: 0; }
+.weekly-rows li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--paper-edge); }
+.wr-emo { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: color-mix(in srgb, var(--emo) 50%, #3a3550); }
+.wr-emo i { width: 12px; height: 12px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: radial-gradient(circle at 38% 62%, #fff 0 12%, transparent 32%), var(--emo); }
+.wr-main { display: grid; gap: 2px; }
+.wr-act { font-size: 16px; font-weight: 750; color: #2f2b45 !important; text-decoration: none; }
+.wr-act:hover { text-decoration: underline; }
+.wr-pick { font-size: 14.5px; color: #4a4466; }
+.wr-pick small { color: #8a85a0; }
+.weekly-note { margin: 14px 0 0; font-size: 13px; color: #8a85a0; }
+@media (max-width: 600px) {
+  .weekly { margin-top: 48px; }
+  .weekly-rows li { grid-template-columns: 1fr; gap: 4px; }
+  .weekly-facts { padding: 16px; }
+}

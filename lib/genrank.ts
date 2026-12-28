@@ -57,6 +57,19 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
   return { key, rankings, matrix, questions, citations, sample: false };
 }
 
+/**
+ * 첫 화면용 가벼운 조회: 순위와 AI별 추천 횟수만 (처방 카드와 같은 주소·같은 조건이라 캐시를 함께 쓴다)
+ */
+export async function getCategoryLite(key: string): Promise<CategoryData> {
+  if (isSampleMode()) return sampleCategory(key);
+  const k = encodeURIComponent(key);
+  const [rankings, matrix] = await Promise.all([
+    get<Rankings>(`/categories/${k}/rankings`, { limit: 10 }),
+    get<Matrix>(`/categories/${k}/matrix`, { limit: 10 }),
+  ]);
+  return { key, rankings, matrix, questions: null, citations: null, sample: false };
+}
+
 /** 키 모양 점검: 글자는 내보내지 않고 길이와 쓸 수 없는 글자 수만 (키가 바르게 들어갔는지 확인용) */
 export function keyShape(): string {
   const k = apiKey();

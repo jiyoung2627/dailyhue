@@ -12,7 +12,7 @@ export default function PostcardView({ card }: { card: Postcard }) {
   const label = dayLabel(card.d);
   const spec = coverSpec(card.e, card.a, card.a);
   const text = {
-    kicker: "오늘의 표지",
+    kicker: "그날의 우표",
     date: label.date,
     weekday: label.weekday,
     emotion: e.label,

@@ -1149,3 +1149,46 @@ body { background: #f5f3f7; }
 .care-change .care-note { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--act) 14%, #fff); }
 .hello-reply { display: block; text-align: center; }
 .hello-reply .pc-drop2 { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+
+/* ───────── 처방 카드: 핵심만, 나머지는 접기 ───────── */
+.do-now { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 2px; }
+.do-go { flex-direction: column; align-items: flex-start; gap: 0; min-height: 0; padding: 10px 18px 10px 16px; border-radius: 18px; text-align: left; font-size: 15px; font-weight: 700; color: #3a3550; text-decoration: none; }
+.do-go small { font-size: 12.5px; font-weight: 500; color: #8a85a0; }
+.do-go { position: relative; padding-left: 40px; }
+.do-ic { position: absolute; left: 15px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); }
+.do-ic-pin::before { content: ""; position: absolute; inset: 0 2px 3px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: color-mix(in srgb, var(--act) 75%, #4a4466); }
+.do-ic-pin::after { content: ""; position: absolute; left: 6px; top: 4px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.do-ic-arrow::before { content: ""; position: absolute; inset: 3px; border-top: 2.5px solid color-mix(in srgb, var(--act) 75%, #4a4466); border-right: 2.5px solid color-mix(in srgb, var(--act) 75%, #4a4466); transform: rotate(45deg); }
+.do-ic-clock { border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--act) 75%, #4a4466); }
+.do-ic-clock::after { content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 6px; background: color-mix(in srgb, var(--act) 75%, #4a4466); transform-origin: bottom; }
+.do-timer { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 18px; background: color-mix(in srgb, var(--act) 16%, #fff); }
+.do-timer b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; color: #2f2b45; letter-spacing: -0.02em; }
+.do-bar { flex: 1; min-width: 80px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.8); overflow: hidden; }
+.do-bar i { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--act) 80%, #4a4466); transition: width 300ms linear; }
+.do-timer.is-end span { font-weight: 700; color: #2f2b45; }
+.do-done { min-height: 38px; padding: 8px 16px; }
+.care-more { margin-top: 6px; border-top: 1px solid rgba(120, 110, 170, 0.12); }
+.care-more > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding: 14px 0 6px; font-size: 15px; font-weight: 700; color: #4a4466; }
+.care-more > summary::-webkit-details-marker { display: none; }
+.care-more > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid #8a85a0; border-bottom: 2px solid #8a85a0; transform: rotate(-45deg); transition: transform 220ms ease; align-self: center; }
+.care-more[open] > summary::before { transform: rotate(45deg); }
+.care-more > summary small { font-size: 12.5px; font-weight: 500; color: #a29db6; }
+.care-more[open] > .care-block { animation: card-in 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ai-picks { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+.ai-picks li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--paper-edge); }
+.ai-picks span { color: #8a85a0; }
+.ai-picks a, .ai-picks b { font-weight: 700; color: #2f2b45; text-align: right; }
+
+/* 처방하는 동안(휴대폰): 우표를 작게, 할 일이 먼저 보이게 */
+@media (max-width: 900px) {
+  .today.is-caring .today-cover .cover { width: min(190px, 50vw); }
+  .today.is-caring .today-cover .cover-actions .btn { min-height: 38px; padding: 8px 16px; font-size: 14px; }
+}
+.today-cover .send-card { margin-top: 18px; }
+
+/* 예시로 둘러보기 */
+.hello-demo { min-height: 52px; }
+.tour { margin-bottom: 28px; padding: 20px 22px; border-radius: 6px 26px 26px 26px; background: color-mix(in srgb, var(--wash) 28%, var(--paper-warm)); border: 1px solid var(--paper-edge); }
+.tour-title { margin: 0; font-size: 18px; font-weight: 750; color: #2f2b45; }
+.tour-sub { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; color: #6f6a86; }
+.tour-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

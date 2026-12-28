@@ -7,6 +7,7 @@ import type { Emotion } from "@/lib/emotions";
 import type { Features } from "@/lib/features";
 import type { Brand, Care } from "@/lib/types";
 import { gr, josa, weekLabel } from "@/lib/format";
+import DoNow from "./DoNow";
 import { useCare } from "./useCare";
 
 const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로" };
@@ -68,7 +69,6 @@ export default function CareCard({
       : pickMode
         ? `AI들이 입을 모아 추천한 ${a.thing}`
         : `AI들이 자주 추천한 ${a.thing}`;
-  const fr = care && f.aiFriend ? (care.friends.find((x) => x.modelId === friend) ?? null) : null;
 
   return (
     <article className={done ? "care is-done" : "care"} data-care={a.id} style={{ ["--act" as string]: a.color }}>
@@ -124,24 +124,7 @@ export default function CareCard({
               </div>
             )}
 
-            {f.aiFriend && care.friends.length > 0 && !a.careful && (
-              <div className="care-block">
-                <p className="care-label">오늘의 AI 친구에게 물어보면</p>
-                <div className="friends" role="group" aria-label="AI 고르기">
-                  {care.friends.map((x) => (
-                    <button key={x.modelId} type="button" className="friend" aria-pressed={x.modelId === friend} onClick={() => onFriend(x.modelId)}>
-                      {x.aiName}
-                    </button>
-                  ))}
-                </div>
-                {fr && (
-                  <p className="care-note">
-                    {josa(fr.aiName, "은/는")} {fr.pick ? <b>{josa(fr.pick, "을/를")}</b> : "아직 고른 곳이 없어요"}
-                    {fr.pick ? " 가장 많이 꼽았어요" : ""}
-                  </p>
-                )}
-              </div>
-            )}
+            <DoNow activity={a} top={(shown[0] ?? care.brands[0])?.name ?? null} done={done} onDone={() => !done && onToggle()} />
 
             {change && !a.careful && (
               <div className="care-block care-change">
@@ -168,7 +151,31 @@ export default function CareCard({
               </div>
             )}
 
-            {f.rising && care.rising.length > 0 && !a.careful && (
+            {!a.careful && (care.friends.length > 0 || care.rising.length > 0 || care.reads.length > 0 || care.readDomains.length > 0) && (
+              <details className="care-more">
+                <summary>
+                  AI 추천 더 보기 <small>AI마다 고른 곳 · 새로 떠오른 곳 · 읽어 볼 글</small>
+                </summary>
+                {care.friends.length > 0 && (
+                  <div className="care-block">
+                    <p className="care-label">AI마다 가장 많이 꼽은 곳</p>
+                    <ul className="ai-picks">
+                      {care.friends.map((x) => (
+                        <li key={x.modelId}>
+                          <span>{x.aiName}</span>
+                          {x.pick && x.pickSlug ? (
+                            <a href={gr.brand(x.pickSlug)} target="_blank" rel="noopener noreferrer">
+                              {x.pick}
+                            </a>
+                          ) : (
+                            <b>{x.pick ?? "기록 없음"}</b>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+            {care.rising.length > 0 && (
               <div className="care-block">
                 <p className="care-label">이번 주 새로 떠오른 곳</p>
                 <p className="care-note">
@@ -185,7 +192,7 @@ export default function CareCard({
               </div>
             )}
 
-            {f.reads && (care.reads.length > 0 || care.readDomains.length > 0) && (
+            {(care.reads.length > 0 || care.readDomains.length > 0) && (
               <div className="care-block">
                 <p className="care-label">쉬어 가며 읽어 볼 글 · AI가 참고한 이야기</p>
                 {care.reads.length > 0 ? (
@@ -197,6 +204,9 @@ export default function CareCard({
                   <p className="care-note">AI가 자주 참고한 곳: {care.readDomains.slice(0, 3).join(", ")}</p>
                 )}
               </div>
+            )}
+
+              </details>
             )}
 
             <p className="care-src">

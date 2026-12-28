@@ -5,13 +5,13 @@ import Toast from "./Toast";
 import type { CoverSpec, CoverStop } from "@/lib/cover";
 import { drawCover, type CoverText } from "@/lib/draw";
 
-/** 표지: 화면에 그리고, 같은 그림을 저장·공유한다 */
+/** 우표: 화면에 그리고, 같은 그림을 저장한다 (친구에게 보내기는 엽서로) */
 export default function CoverCanvas({
   spec,
   text,
   animate = true,
   pattern = true,
-  fileName = "오늘의 표지.png",
+  fileName = "오늘의 우표.png",
   actions = true,
 }: {
   spec: CoverSpec;
@@ -111,22 +111,6 @@ export default function CoverCanvas({
     setNote("우표를 그림으로 저장했어요! 사진첩이나 다운로드 폴더에서 볼 수 있어요");
   }
 
-  async function share() {
-    const b = await render();
-    if (!b) return;
-    const file = new File([b], fileName, { type: "image/png" });
-    try {
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: text.kicker, text: `${text.date} ${text.emotion} · Daily Hue` });
-        return;
-      }
-    } catch {
-      return; // 공유 창을 닫은 경우
-    }
-    await save();
-    setNote("이 기기에서는 바로 공유가 안 돼서 그림으로 저장했어요");
-  }
-
   return (
     <figure className="cover">
       <canvas ref={ref} className="cover-canvas" role="img" aria-label={`${text.date} ${text.weekday}, ${text.emotion}. ${text.line}`} />
@@ -134,9 +118,6 @@ export default function CoverCanvas({
         <figcaption className="cover-actions">
           <button type="button" className="btn btn-soft" onClick={save}>
             그림으로 저장
-          </button>
-          <button type="button" className="btn btn-soft" onClick={share}>
-            공유하기
           </button>
         </figcaption>
       )}

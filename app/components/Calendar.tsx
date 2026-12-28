@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ACTIVITY, wayFor } from "@/lib/activities";
 import { coverSpec } from "@/lib/cover";
 import { demoMonth } from "@/lib/demo";
-import { today, writeMany } from "@/lib/diary";
+import { encodePostcard } from "@/lib/postcard";
+import { addDays, today, writeMany } from "@/lib/diary";
 import { EMOTION } from "@/lib/emotions";
 import { dayLabel, gr } from "@/lib/format";
 import { nextMonth, prevMonth, reviewMonth } from "@/lib/month";
@@ -68,6 +69,20 @@ export default function Calendar() {
     }
   }, [review, f.monthAi, aiNotes]);
 
+  // 첫 화면 '예시로 둘러보기'로 들어오면: 이번 달을 예시 기록으로 채우고, 받은 엽서 예시도 보여 준다
+  const [tour, setTour] = useState(false);
+  useEffect(() => {
+    if (!ready || !month || !now) return;
+    if (new URLSearchParams(window.location.search).get("demo") !== "1") return;
+    window.history.replaceState(null, "", window.location.pathname);
+    writeMany((d) => ({ ...demoMonth(month, now), ...d }));
+    setTour(true);
+    window.setTimeout(() => document.querySelector(".review")?.scrollIntoView({ behavior: "smooth" }), 700);
+  }, [ready, month, now]);
+  const samplePostcard = now
+    ? `/p/${encodePostcard({ d: now, e: "calm", a: ["tea", "journal"], t: "(예시) 어제 엽서 고마워. 오늘은 차 한 잔 하면서 좀 쉬었어", r: { d: addDays(now, -1), e: "tired", t: "(예시) 요즘 너무 지친다" } })}`
+    : "/";
+
   if (!month || !now || !review) return <p className="muted">달력을 불러오는 중…</p>;
 
   const [y, m] = month.split("-").map(Number);
@@ -80,6 +95,26 @@ export default function Calendar() {
 
   return (
     <div className="cal">
+      {(tour || hasDemo) && (
+        <div className="tour">
+          <p className="tour-title">예시 기록으로 채운 한 달이에요</p>
+          <p className="tour-sub">
+            며칠을 써야 보이는 기능을 미리 둘러보세요. 아래 &lsquo;한 달 돌아보기&rsquo;에서 나에게 잘 맞았던 처방과 다음 달 처방을, 엽서 예시에서 친구와 우표를 주고받는 모습을 볼 수 있어요.
+            예시 기록은 지어낸 것이고 GenRank.com 데이터가 아니에요.
+          </p>
+          <div className="tour-actions">
+            <button type="button" className="btn btn-soft" onClick={() => document.querySelector(".review")?.scrollIntoView({ behavior: "smooth" })}>
+              한 달 돌아보기로
+            </button>
+            <a className="btn btn-soft" href={samplePostcard} target="_blank" rel="noopener noreferrer">
+              받은 답장 엽서 예시
+            </a>
+            <Link href="/" className="btn btn-main">
+              내 오늘의 우표 만들기
+            </Link>
+          </div>
+        </div>
+      )}
       <div className="cal-head">
         <div>
           <p className="cares-kicker">이번 달</p>
@@ -145,7 +180,7 @@ export default function Calendar() {
               <CoverCanvas
                 spec={coverSpec(selRec.emotion, selRec.picks, selRec.done, { patterns: selRec.patterns, agreement: selRec.agreement })}
                 text={{
-                  kicker: "그날의 표지",
+                  kicker: "그날의 우표",
                   date: dayLabel(sel).date,
                   weekday: dayLabel(sel).weekday,
                   emotion: EMOTION[selRec.emotion].label,

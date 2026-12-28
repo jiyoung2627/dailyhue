@@ -280,7 +280,7 @@ export default function Today() {
 
   const text = useMemo(
     () => ({
-      kicker: "오늘의 표지",
+      kicker: "오늘의 우표",
       date: label.date,
       weekday: label.weekday,
       emotion: e ? e.label : "오늘은 어떤 마음?",
@@ -422,9 +422,14 @@ export default function Today() {
                 </button>
               </>
             ) : (
-              <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
-                오늘의 마음 고르기
-              </button>
+              <>
+                <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
+                  오늘의 마음 고르기
+                </button>
+                <Link href="/calendar?demo=1" className="btn btn-ghost hello-demo">
+                  예시로 둘러보기
+                </Link>
+              </>
             )}
           </div>
         </section>
@@ -536,11 +541,13 @@ export default function Today() {
   return (
     <>
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
-      <div className="today enter">
+      <div className={picking ? "today enter is-picking" : "today enter is-caring"}>
         <aside className="today-cover">
           <CoverCanvas spec={e ? spec : neutralSpec} text={text} animate={f.dataMotion} actions={!picking && !!rec} fileName={`오늘의 우표 ${day ?? ""}.png`} />
           {picking && <p className="cover-hint">감정을 고르면 이 우표가 그 색으로 물들어요</p>}
           {musicNote}
+          {/* 받은 엽서가 있으면 처방을 하나만 해도 답장할 수 있다 (다 하면 오늘의 우표 화면에서) */}
+          {!picking && rec && day && replyTo && rec.done.length > 0 && !allDone && <SendPostcard day={day} rec={rec} />}
         </aside>
 
         <section className="today-main">

@@ -20,14 +20,14 @@ export async function GET(req: Request) {
     q.searchParams.set("limit", "15");
     const res = await fetch(q, { next: { revalidate: 60 * 60 * 24 * 7 } }); // 같은 가수는 일주일 동안 다시 묻지 않는다
     if (!res.ok) throw new Error(String(res.status));
-    const data = (await res.json()) as { results?: ITunesSong[] };
+    const data = JSON.parse(await res.text()) as { resultCount?: number; results?: ITunesSong[] };
     const songs = (data.results ?? []).filter((s) => s.kind === "song" && s.trackName && s.trackViewUrl);
     // 이름이 맞는 가수의 노래를 먼저 (검색어가 다른 가수 노래에 걸리는 걸 막는다)
     const mine = songs.filter((s) => norm(s.artistName ?? "").includes(norm(artist)) || norm(artist).includes(norm(s.artistName ?? "")));
     const pool = (mine.length ? mine : songs).slice(0, 5);
     // 같은 노래가 여러 앨범에 있으면 하나만
     const uniq = pool.filter((s, i) => pool.findIndex((x) => norm(x.trackName!) === norm(s.trackName!)) === i);
-    if (!uniq.length) return Response.json({ error: "노래를 찾지 못했어요." }, { status: 404, headers: { "Cache-Control": "public, s-maxage=86400" } });
+    if (!uniq.length) return Response.json({ error: "노래를 찾지 못했어요.", n: data.results?.length ?? -1, k: data.results?.[0]?.kind ?? null }, { status: 404, headers: { "Cache-Control": "no-store" } });
     let h = 0;
     for (const c of day + artist) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const s = uniq[h % uniq.length];
@@ -35,7 +35,7 @@ export async function GET(req: Request) {
       { title: s.trackName, artist: s.artistName, url: s.trackViewUrl },
       { headers: { "Cache-Control": "public, s-maxage=604800, stale-while-revalidate=604800" } },
     );
-  } catch {
-    return Response.json({ error: "노래 정보를 불러오지 못했어요." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+  } catch (e) {
+    return Response.json({ error: "노래 정보를 불러오지 못했어요.", why: e instanceof Error ? e.message.slice(0, 80) : "?" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

@@ -16,6 +16,7 @@ import CareCard from "./CareCard";
 import CoverCanvas from "./CoverCanvas";
 import HelpPanel from "./HelpPanel";
 import MiniStamp from "./MiniStamp";
+import SendPostcard from "./SendPostcard";
 import Orb from "./Orb";
 import { loadCare } from "./useCare";
 import { useDiary } from "./useDiary";
@@ -324,8 +325,9 @@ export default function Today() {
             </p>
           ) : (
             <p className="hello-sub">
-              <span>감정을 하나 고르면</span>
-              <span>그 색에 어울리는 처방 세 가지를 드릴게요.</span>
+              <span>감정 하나만 고르면, AI 6곳이 실제로 추천한 곳으로</span>
+              <span>오늘 해 볼 일 세 가지를 정해 드려요.</span>
+              <span className="hello-note">해 본 만큼 물드는 우표로 모으고, 친구에게 엽서로 보내요.</span>
             </p>
           )}
           <div className="hello-actions">
@@ -415,6 +417,8 @@ export default function Today() {
             {musicNote}
           </div>
 
+          {rec && <SendPostcard day={day} rec={rec} />}
+
           {/* 내일을 기다리며: 다음 우표까지 남은 시간과 이달의 우표첩 */}
           <div className="tomorrow">
             <div className="tomorrow-wait">
@@ -487,7 +491,7 @@ export default function Today() {
               <h1 className="pick-title">
                 오늘은 <span className="nowrap">어떤 마음이에요?</span>
               </h1>
-              <p className="pick-sub">오늘의 감정을 고르면 AI들이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 번져 오늘의 우표가 되고, 하루의 색이 모여 이달의 팔레트가 돼요.</p>
+              <p className="pick-sub">뭘 해야 기분이 나아질지 고민하지 마세요. 감정을 고르면 AI 6곳이 실제로 추천한 곳으로 <b>처방 세 가지</b>를 드려요. 해 본 만큼 색이 번져 오늘의 우표가 되고, 친구에게 엽서로 보낼 수 있어요.</p>
 
               <div className="emotions" role="radiogroup" aria-label="오늘의 감정">
                 {EMOTIONS.map((x) => (

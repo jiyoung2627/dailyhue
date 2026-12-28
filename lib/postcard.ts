@@ -77,9 +77,28 @@ const cut = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u00
 
 /** 링크에서 엽서를 읽는다. 모양이 이상하면 null (받은 값은 하나하나 확인한다) */
 export function decodePostcard(code: string): Postcard | null {
+  // 메신저를 거치며 링크 앞뒤에 글자가 붙거나(괄호·마침표·공백·쿼리) 끝이 조금 바뀌어도 열리게:
+  // 먼저 그대로, 안 되면 링크에 쓰지 않는 글자를 걸러 내고 끝을 한 글자씩 줄여 가며 읽어 본다
+  const tried = new Set<string>();
+  let base = code;
+  try {
+    base = decodeURIComponent(code);
+  } catch {}
+  base = base.split(/[?#\s]/)[0];
+  const cleanCode = base.replace(/[^A-Za-z0-9_\-+/=]/g, "");
+  for (const c of [code, base, cleanCode, ...Array.from({ length: 6 }, (_, i) => cleanCode.slice(0, cleanCode.length - i - 1))]) {
+    if (!c || tried.has(c)) continue;
+    tried.add(c);
+    const card = decodeOnce(c);
+    if (card) return card;
+  }
+  return null;
+}
+
+function decodeOnce(code: string): Postcard | null {
   try {
     if (code.length > 2000) return null;
-    const parsed = JSON.parse(fromB64Url(decodeURIComponent(code))) as unknown;
+    const parsed = JSON.parse(fromB64Url(code.replace(/=+$/, ""))) as unknown;
     const raw = (Array.isArray(parsed) ? fromArray(parsed) : parsed) as Record<string, unknown>; // 예전에 보낸 긴 링크도 열린다
     const d = cut(raw.d, 10);
     const e = raw.e as EmotionId;

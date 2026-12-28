@@ -18,3 +18,12 @@ describe("엽서 링크", () => {
     expect(bad?.s?.u).toBeUndefined();
   });
 });
+
+describe("메신저를 거친 엽서 링크", () => {
+  it("끝에 붙은 글자나 쿼리가 있어도 열린다", () => {
+    const code = encodePostcard({ d: "2026-12-28", e: "joy", a: ["tea"], t: "안녕" });
+    expect(decodePostcard(code + ")")?.t).toBe("안녕");
+    expect(decodePostcard(code + "?fbclid=abc")?.t).toBe("안녕");
+    expect(decodePostcard(encodeURIComponent(code) + "%20")?.t).toBe("안녕");
+  });
+});

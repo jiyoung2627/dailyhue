@@ -14,6 +14,8 @@ import type { Care } from "@/lib/types";
 import CoverCanvas from "./CoverCanvas";
 import MiniStamp from "./MiniStamp";
 import Toast from "./Toast";
+import SpecialStamps from "./SpecialStamps";
+import { computeBadges } from "@/lib/badges";
 import MonthCanvas from "./MonthCanvas";
 import { loadCare } from "./useCare";
 import { useDiary } from "./useDiary";
@@ -242,6 +244,8 @@ export default function Calendar() {
             </h2>
             <p className="review-sub">한 달 동안 모인 마음의 색을 돌아보고, 다음 달 처방을 준비해요.</p>
           </div>
+
+          <SpecialStamps badges={computeBadges(diary, month)} title={`${m}월의 특별 우표`} />
 
           <div className="review-top">
             <MonthCanvas review={review} />

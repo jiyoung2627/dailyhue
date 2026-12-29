@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { ACTIVITY } from "@/lib/activities";
-import { brandDetail } from "@/lib/care";
+import { brandDetail, steadyOf } from "@/lib/care";
 import { EMOTIONS } from "@/lib/emotions";
 import { gr, josa, weekLabel } from "@/lib/format";
 import { friendlyError, getCategoryData } from "@/lib/genrank";
@@ -29,9 +29,10 @@ const load = cache(async (id: string, slug: string) => {
   if (!a) return null;
   try {
     const d = await getCategoryData(a.categoryKey);
-    return { a, b: brandDetail(d, slug), week: d.rankings?.week_start ?? null, sample: d.sample, error: "" };
+    const b = brandDetail(d, slug);
+    return { a, b, steady: b ? steadyOf(d, b.name) : null, week: d.rankings?.week_start ?? null, sample: d.sample, error: "" };
   } catch (e) {
-    return { a, b: null, week: null, sample: false, error: friendlyError(e) };
+    return { a, b: null, steady: null, week: null, sample: false, error: friendlyError(e) };
   }
 });
 
@@ -97,6 +98,23 @@ export default async function BrandPage({ params }: P) {
             )}
             {b.previous === null && b.rank !== null && <p className="act-sub">이번 주에 새로 AI 추천에 들어왔어요.</p>}
           </section>
+
+          {r.steady && (
+            <section className="act-sec" style={{ ["--act" as string]: a.color }}>
+              <h2>지난 {r.steady.weeks}주 동안의 AI 언급 순위</h2>
+              <p className="act-sub">
+                {r.steady.weeks}주 중 {r.steady.top3}주 동안 3위 안{r.steady.top1 ? `, ${r.steady.top1}주 동안 1위` : ""}였어요. (GenRank.com 주간 순위 흐름)
+              </p>
+              <ol className="steady-weeks">
+                {r.steady.ranks.map((rk, i) => (
+                  <li key={i} className={rk === 1 ? "is-1" : rk !== null && rk <= 3 ? "is-3" : ""}>
+                    <span>{i === r.steady!.ranks.length - 1 ? "이번 주" : `${r.steady!.ranks.length - 1 - i}주 전`}</span>
+                    <b>{rk ? `${rk}위` : "5위 밖"}</b>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {b.others.length > 0 && (
             <section className="act-sec">

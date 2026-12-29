@@ -52,6 +52,13 @@ export function sampleCategory(key: string): CategoryData {
         { id: "q4", slug: "sample-q4", text: "(샘플) 혼자서 쉬기 좋은 방법 추천" },
       ],
     },
+    history: {
+      weeks: ["2026-11-01", "2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"].map((w) => ({ week_start: w })),
+      entities: names.slice(0, 5).map((name, i) => ({ id: `s${i}`, slug: `sample-${i}`, name, current_rank: i + 1 })),
+      points: names.slice(0, 5).flatMap((_, i) =>
+        ["2026-11-01", "2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"].map((w, j) => ({ week_start: w, entity_id: `s${i}`, rank: Math.max(1, i + 1 + ((i + j) % 3) - 1) })),
+      ),
+    },
     citations: {
       week_start: "2026-12-20",
       domains: [

@@ -1,7 +1,7 @@
 import "server-only"; // 브라우저 코드에 섞이면 빌드가 실패한다 → API 키 노출 방지
 
 import { GenRankError } from "./errors";
-import type { CategoryData, Citations, Matrix, Questions, Rankings } from "./types";
+import type { CategoryData, Citations, History, Matrix, QuestionResults, Questions, Rankings } from "./types";
 import { sampleCategory } from "./sample";
 
 /**
@@ -46,15 +46,16 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
   const k = encodeURIComponent(key);
   const errors: unknown[] = [];
   const soft = <T,>(p: Promise<T>) => p.catch((e) => (errors.push(e), null));
-  const [rankings, matrix, questions, citations] = await Promise.all([
+  const [rankings, matrix, questions, citations, history] = await Promise.all([
     soft(get<Rankings>(`/categories/${k}/rankings`, { limit: 10 })),
     soft(get<Matrix>(`/categories/${k}/matrix`, { limit: 10 })),
     soft(get<Questions>(`/categories/${k}/questions`, { limit: 20 })),
     soft(get<Citations>(`/categories/${k}/citations`, { limit: 8, urls: 1 })),
+    soft(getHistory(key)),
   ]);
-  // 넷 다 실패하면(한도 초과 등) 오류를 그대로 올려 화면에 이유를 보여 준다
-  if (errors.length === 4) throw errors[0];
-  return { key, rankings, matrix, questions, citations, sample: false };
+  // 다 실패하면(한도 초과 등) 오류를 그대로 올려 화면에 이유를 보여 준다
+  if (errors.length === 5) throw errors[0];
+  return { key, rankings, matrix, questions, citations, history, sample: false };
 }
 
 /**
@@ -63,11 +64,23 @@ export async function getCategoryData(key: string): Promise<CategoryData> {
 export async function getCategoryLite(key: string): Promise<CategoryData> {
   if (isSampleMode()) return sampleCategory(key);
   const k = encodeURIComponent(key);
-  const [rankings, matrix] = await Promise.all([
+  const [rankings, matrix, history] = await Promise.all([
     get<Rankings>(`/categories/${k}/rankings`, { limit: 10 }),
     get<Matrix>(`/categories/${k}/matrix`, { limit: 10 }),
+    getHistory(key).catch(() => null), // 흐름은 없어도 첫 화면은 보여 준다
   ]);
-  return { key, rankings, matrix, questions: null, citations: null, sample: false };
+  return { key, rankings, matrix, questions: null, citations: null, history, sample: false };
+}
+
+/** 지난 8주 동안 상위 5곳의 주마다 순위 (꾸준히 추천받는 곳 찾기) */
+export function getHistory(key: string): Promise<History> {
+  return get<History>(`/categories/${encodeURIComponent(key)}/history`, { weeks: 8, top: 5 });
+}
+
+/** 질문 하나에 AI마다 실제로 한 답 (질문 페이지에서만, 사흘 캐시) */
+export async function getQuestionResults(slug: string): Promise<QuestionResults | null> {
+  if (isSampleMode()) return null;
+  return get<QuestionResults>(`/questions/${encodeURIComponent(slug)}/results`);
 }
 
 /** 키 모양 점검: 글자는 내보내지 않고 길이와 쓸 수 없는 글자 수만 (키가 바르게 들어갔는지 확인용) */

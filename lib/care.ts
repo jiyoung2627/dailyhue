@@ -86,6 +86,25 @@ export function toCare(d: CategoryData): Care {
     questions: (d.questions?.questions ?? []).map((q) => ({ text: q.text, slug: q.slug })),
     reads,
     readDomains: (d.citations?.domains ?? []).map((x) => x.domain).filter((x) => !SHOP_DOMAIN.test(x)).slice(0, 4),
+    steady: steadyOf(d, brands[0]?.name ?? null),
+  };
+}
+
+/** 지난 몇 주 동안 이 이름이 몇 번 3위 안·1위에 들었나 (GenRank history) */
+export function steadyOf(d: CategoryData, name: string | null): Care["steady"] {
+  const h = d.history;
+  if (!h || !name || !h.weeks?.length) return null;
+  const ent = h.entities.find((e) => e.name === name);
+  if (!ent) return null;
+  const weeks = [...h.weeks].map((w) => w.week_start).sort();
+  const ranks = weeks.map((w) => h.points.find((p) => p.entity_id === ent.id && p.week_start === w)?.rank ?? null);
+  return {
+    name,
+    slug: ent.slug ?? null,
+    weeks: weeks.length,
+    top3: ranks.filter((r) => r !== null && r <= 3).length,
+    top1: ranks.filter((r) => r === 1).length,
+    ranks,
   };
 }
 

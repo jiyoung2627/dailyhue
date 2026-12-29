@@ -124,6 +124,30 @@ export default function CareCard({
               </div>
             )}
 
+            {care.steady && care.steady.top3 > 0 && !a.careful && (
+              <div className="care-block care-steady">
+                <p className="care-label">지난 {care.steady.weeks}주 흐름</p>
+                <p className="care-note">
+                  {care.steady.slug ? (
+                    <a href={gr.brand(care.steady.slug)} target="_blank" rel="noopener noreferrer">
+                      {care.steady.name}
+                    </a>
+                  ) : (
+                    <b>{care.steady.name}</b>
+                  )}
+                  {care.steady.top3 >= care.steady.weeks - 1
+                    ? `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주 동안 AI 언급 3위 안에 있었어요${care.steady.top1 ? ` (1위 ${care.steady.top1}주)` : ""}. 꾸준히 추천받는 곳이에요.`
+                    : `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주만 AI 언급 3위 안에 들었어요. 요즘 새로 뜨는 곳이에요.`}
+                </p>
+                <span className="steady-dots" aria-label={`주마다 순위: ${care.steady.ranks.map((r) => (r ? `${r}위` : "순위 밖")).join(", ")}`}>
+                  {care.steady.ranks.map((r, i) => (
+                    <i key={i} className={r === 1 ? "is-1" : r !== null && r <= 3 ? "is-3" : r !== null ? "is-in" : ""} title={r ? `${r}위` : "순위 밖"} />
+                  ))}
+                  <small>8주 전 → 이번 주</small>
+                </span>
+              </div>
+            )}
+
             <DoNow activity={a} top={(shown[0] ?? care.brands[0])?.name ?? null} done={done} onDone={() => !done && onToggle()} />
 
             {change && !a.careful && (

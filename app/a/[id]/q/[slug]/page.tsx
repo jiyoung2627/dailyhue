@@ -6,11 +6,13 @@ import { ACTIVITY } from "@/lib/activities";
 import { toCare } from "@/lib/care";
 import { EMOTIONS } from "@/lib/emotions";
 import { gr, josa, weekLabel } from "@/lib/format";
-import { friendlyError, getCategoryData } from "@/lib/genrank";
+import { friendlyError, getCategoryData, getQuestionResults } from "@/lib/genrank";
 
 export const revalidate = 259200; // 사흘 캐시: 처방 페이지와 같은 응답을 다시 써서 API를 더 부르지 않는다
 
 type P = { params: Promise<{ id: string; slug: string }> };
+
+const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n).trim()}…` : t);
 
 export function generateStaticParams() {
   return [];
@@ -29,9 +31,12 @@ const load = cache(async (id: string, slug: string) => {
   if (!a) return null;
   try {
     const care = toCare(await getCategoryData(a.categoryKey));
-    return { a, care, q: care.questions.find((q) => q.slug === slug) ?? null, error: "" };
+    const q = care.questions.find((x) => x.slug === slug) ?? null;
+    // 이 질문에 AI마다 실제로 한 답 (못 받아도 페이지는 보여 준다)
+    const results = q ? await getQuestionResults(q.slug).catch(() => null) : null;
+    return { a, care, q, results, error: "" };
   } catch (e) {
-    return { a, care: null, q: null, error: friendlyError(e) };
+    return { a, care: null, q: null, results: null, error: friendlyError(e) };
   }
 });
 
@@ -48,7 +53,17 @@ export default async function QuestionPage({ params }: P) {
   const { id, slug } = await params;
   const r = await load(id, dec(slug));
   if (!r) notFound();
-  const { a, care, q, error } = r;
+  const { a, care, q, results, error } = r;
+  const names = new Map((results?.models ?? []).map((m) => [m.model_id, m.name ?? m.model_id]));
+  const answers = (results?.responses ?? [])
+    .filter((x) => x.response_text && x.status !== "error")
+    .filter((x, i, arr) => arr.findIndex((y) => y.model_id === x.model_id) === i)
+    .slice(0, 6)
+    .map((x) => ({
+      ai: names.get(x.model_id) ?? care?.friends.find((f) => f.modelId === x.model_id)?.aiName ?? x.model_id,
+      text: clip((x.response_text ?? "").replace(/[#*_`>|]/g, " ").replace(/\s+/g, " ").trim(), 120),
+      named: (x.entities ?? []).map((e) => e.name).filter(Boolean).slice(0, 4) as string[],
+    }));
   if (!q && !error) notFound();
   const feels = EMOTIONS.filter((e) => e.activities.includes(a.id));
 
@@ -69,6 +84,22 @@ export default async function QuestionPage({ params }: P) {
             누군가 AI에게 실제로 한 질문이에요. 이런 게 궁금한 날엔 Daily Hue가 이 처방을 드려요: &lsquo;{a.title}&rsquo;
             {feels.length > 0 && <> ({feels.map((e) => e.label).join(", ")} 날)</>}.
           </p>
+
+          {answers.length > 0 && (
+            <section className="act-sec">
+              <h2>AI마다 실제로 한 답 (앞부분)</h2>
+              <p className="act-sub">GenRank.com이 이 질문을 AI들에게 물었을 때 받은 실제 답의 앞부분과, 답 속에 나온 이름이에요{results?.week_start && <> · {weekLabel(results.week_start)}</>}.</p>
+              <ul className="ai-answers">
+                {answers.map((x) => (
+                  <li key={x.ai}>
+                    <b>{x.ai}</b>
+                    <q>{x.text}</q>
+                    {x.named.length > 0 && <small>답에 나온 곳: {x.named.join(", ")}</small>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {care.brands.length > 0 && (
             <section className="act-sec">

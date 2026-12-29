@@ -1,0 +1,83 @@
+"use client";
+
+import type { Badge, BadgeId } from "@/lib/badges";
+import { EMOTIONS } from "@/lib/emotions";
+
+/** 특별 우표 그림: 일반 우표(물감 창)와 다르게, 조건마다 다른 그림과 금빛 '특별' 소인 */
+function Art({ id }: { id: BadgeId }) {
+  if (id === "week")
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden>
+        {Array.from({ length: 7 }, (_, i) => {
+          const a = Math.PI * (0.92 - (i / 6) * 0.84);
+          const x = 50 + Math.cos(a) * 32;
+          const y = 62 - Math.sin(a) * 32;
+          const c = ["#F6B8C8", "#FFD77A", "#BFE0B8", "#A8D6E8", "#C9B8F0", "#F7C6A3", "#B5E3D8"][i];
+          return <path key={i} d={`M${x} ${y - 7} C ${x + 6} ${y - 1}, ${x + 5} ${y + 6}, ${x} ${y + 6} C ${x - 5} ${y + 6}, ${x - 6} ${y - 1}, ${x} ${y - 7}Z`} fill={c} opacity="0.9" />;
+        })}
+        <text x="50" y="70" textAnchor="middle" className="sp-num">7</text>
+      </svg>
+    );
+  if (id === "rainbow")
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden>
+        {EMOTIONS.map((e, i) => (
+          <path key={e.id} d={`M ${14 + i * 3} 74 A ${36 - i * 3} ${36 - i * 3} 0 0 1 ${86 - i * 3} 74`} fill="none" stroke={e.color} strokeWidth="3.2" strokeLinecap="round" opacity="0.85" />
+        ))}
+        <circle cx="50" cy="74" r="6" fill="#fff" stroke="#e7e1ef" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden>
+      {Array.from({ length: 20 }, (_, i) => {
+        const c = EMOTIONS[(i * 3) % EMOTIONS.length].color;
+        return <circle key={i} cx={22 + (i % 5) * 14} cy={26 + Math.floor(i / 5) * 14} r="5.6" fill={c} opacity="0.85" />;
+      })}
+      <text x="50" y="92" textAnchor="middle" className="sp-cap">
+        20
+      </text>
+    </svg>
+  );
+}
+
+export default function SpecialStamps({ badges, title = "특별 우표" }: { badges: Badge[]; title?: string }) {
+  const got = badges.filter((b) => b.earned).length;
+  return (
+    <section className="special" aria-label={title}>
+      <div className="special-head">
+        <p className="special-title">
+          {title} <span>{got}/{badges.length}</span>
+        </p>
+        <p className="special-sub">매일 받는 우표와 달리, 조건을 채우면 한 번 받는 우표예요.</p>
+      </div>
+      <ol className="special-list">
+        {badges.map((b) => (
+          <li key={b.id} className={b.earned ? "sp is-earned" : "sp"}>
+            <span className="sp-stamp">
+              <span className="sp-paper">
+                <Art id={b.id} />
+                {b.earned && <span className="sp-seal">특별</span>}
+              </span>
+            </span>
+            <b>{b.title}</b>
+            {b.earned ? (
+              <small>
+                {b.at ? `${Number(b.at.slice(5, 7))}월 ${Number(b.at.slice(8))}일에 받았어요` : "받았어요"}
+                {b.demo && " (예시 기록)"}
+              </small>
+            ) : (
+              <small>
+                {b.rule} · <em>{b.have}/{b.goal}</em>
+              </small>
+            )}
+            {!b.earned && (
+              <span className="sp-bar" aria-hidden>
+                <i style={{ width: `${(b.have / b.goal) * 100}%` }} />
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

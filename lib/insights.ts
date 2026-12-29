@@ -1,7 +1,7 @@
 import "server-only";
 
 import { ACTIVITY, type Activity } from "./activities";
-import { toCare } from "./care";
+import { steadyOf, toCare } from "./care";
 import type { Care, CategoryData } from "./types";
 import { EMOTIONS, type Emotion } from "./emotions";
 import { getCategoryLite } from "./genrank";
@@ -21,7 +21,7 @@ export type InsightRow = {
   picks: number; // 이 곳을 1등으로 꼽은 AI 수
   sample: boolean;
 };
-export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
+export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem" | "steady"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
 export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean };
 
 /** 받침이 있으면 '이에요', 없으면 '예요' */
@@ -128,6 +128,28 @@ export async function weeklyInsights(): Promise<Insights | null> {
       name: gem.name,
       slug: gem.slug,
       detail: `${gem.ai}는 10번 물으면 ${Math.round(gem.hi * 10)}번 꼽았지만, 나머지 AI ${gem.others}곳은 10번에 1번도 꼽지 않았어요`,
+    });
+  }
+
+  // 6) 가장 오래 1위를 지킨 곳: 지난 8주 순위 흐름(history)에서 1위를 가장 많이 한 이름
+  let steady: { x: (typeof ok)[number]; s: NonNullable<ReturnType<typeof steadyOf>> } | null = null;
+  for (const x of ok) {
+    const h = x.d.history;
+    if (!h?.entities?.length) continue;
+    for (const ent of h.entities) {
+      const st = steadyOf(x.d, ent.name);
+      if (st && st.top1 > 0 && (!steady || st.top1 > steady.s.top1)) steady = { x, s: st };
+    }
+  }
+  if (steady && steady.s.top1 >= Math.max(4, steady.s.weeks - 2)) {
+    const row = rows.find((r) => r.activity.id === steady!.x.activity.id)!;
+    facts.push({
+      kind: "steady",
+      row,
+      text: `지난 ${steady.s.weeks}주 동안 가장 오래 1위를 지킨 곳은 '${steady.x.activity.categoryName}'에 있어요.`,
+      name: steady.s.name,
+      slug: steady.s.slug,
+      detail: `${steady.s.weeks}주 중 ${steady.s.top1}주 동안 AI 언급 1위였어요. 한 주 반짝이 아니라 오래 추천받는 곳이에요`,
     });
   }
 

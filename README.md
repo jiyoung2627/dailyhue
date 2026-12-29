@@ -21,6 +21,31 @@
 
 출처: [GenRank.com](https://www.genrank.com/ko-kr) · 데이터: GenRank.com API v2
 
+## 실행 방법
+
+```bash
+npm install
+cp .env.example .env.local   # GENRANK_API_KEY= 뒤에 본인 키 (Git에 올라가지 않음)
+npm run dev                  # http://localhost:3000
+npm test
+```
+
+키가 없으면 지어낸 샘플 데이터로 동작하고 화면에 '샘플 데이터'라고 표시돼요.
+
+## 사용한 GenRank.com API (v2, `https://www.genrank.com/api/v2`, language=ko, 서버에서만 호출)
+
+| 엔드포인트 | 쓰는 곳 |
+|---|---|
+| `GET /categories/{key}/matrix?limit=10` | AI별 언급 횟수 → 입을 모은 곳 / 다르게 꼽은 곳, AI마다 1등으로 꼽은 곳, 첫 화면 '이번 주 데이터에서 찾은 것', 우표 움직임 세기 |
+| `GET /categories/{key}/rankings?limit=10` | 측정 주, 이번 주 새로 떠오른 곳, 브랜드 페이지 |
+| `GET /categories/{key}/questions?limit=20` | 사람들이 AI에게 실제로 한 질문 (처방 자세히 보기 페이지) |
+| `GET /categories/{key}/citations?limit=8&urls=1` | AI가 참고한 글 (쉬어 가며 읽어 볼 글) |
+
+호출 코드: `lib/genrank.ts`(`getCategoryData`, 첫 화면용 `getCategoryLite`) → 서버 경로 `app/api/care/[key]/route.ts`, `app/page.tsx`, `app/a/[id]/…`. 응답은 사흘 캐시(`REVALIDATE_SECONDS`).
+
+함께 쓴 다른 데이터: Apple Music(iTunes) 공개 검색 `GET https://itunes.apple.com/search?term={가수}&entity=song` → 오늘의 음악 노래 제목과 듣기 링크 (`app/api/song/route.ts`, 키 없음)
+
+
 ## 한눈에 확인하기 (심사 기준별 근거와 코드 위치)
 
 **첫 화면에서 바로 보이는 실제 데이터와 새로 찾은 사실** (`app/components/WeeklyData.tsx`, `lib/insights.ts`)
@@ -62,6 +87,15 @@
 - 다시 올 이유: 다음 날 들어오면 "어제 처방, 해 보니 어땠어요?"를 한 번 물어요 (`Today.tsx`, `DayRecord.felt`). 이 답과 다음 날 기분 변화로 한 달 돌아보기에서 '나에게 잘 맞았던 처방'을 찾아 다음 달 처방에 넣어요 (`lib/month.ts`). 기분을 기록만 하는 게 아니라, 나만의 기분 회복법을 찾아 줘요.
 - 함께 쓸 이유: 완성한 우표를 엽서 링크로 보내면, 받은 사람이 자기 우표를 만들어 답장 엽서로 돌려보낼 수 있어요 (`SendPostcard.tsx`, `lib/postcard.ts`).
 
+**결과를 바꾸는 입력** (`lib/prescribe.ts`, 테스트 `lib/prescribe.test.ts`)
+| 입력 | 결과가 어떻게 바뀌나 |
+|---|---|
+| 감정 8가지 | 감정마다 후보 활동 10개와 AI 추천 읽는 법(입을 모은 곳 / 다르게 꼽은 곳)이 달라요 |
+| 지금 필요한 것 (쉬기·움직이기·해 보기·함께하기) | 처방 3개 중 2개를 그쪽 활동에서 골라요. 예: 지친 날 + 쉬기 → 일찍 자기·마사지·차 / + 움직이기 → 일찍 자기·자연 속에서 쉬기·벽 타고 오르기 / + 함께하기 → 일찍 자기·보드게임·카페 |
+| 한 줄 메모 | 메모 낱말과 맞는 활동이 앞으로 와요 (예: "어깨가 뭉쳤어" → 마사지). 위험한 말이 있으면 처방보다 상담 안내를 먼저 |
+| 날짜 | 같은 처방이라도 날마다 '해 볼 방법'이 바뀌고, 오늘의 음악 가수·노래도 바뀌어요 |
+| 지난 기록 | 최근 사흘 한 활동은 덜, '다음 달 처방에 넣기'로 고른 활동과 "좋아졌어요"라고 답한 활동은 더 |
+
 **다음 행동**: 처방 카드의 '했어요' → 다음 처방으로 자동 이동, 우표에 색이 번짐 → 다 하면 '오늘의 우표' 화면(그림으로 저장, Apple Music에서 오늘의 노래 듣기, 친구에게 엽서로 보내기, 다음 우표까지 남은 시간, 이달의 우표첩) → 이번 달 돌아보기 → 다음 달 처방에 넣기.
 
 **바로 하기**: 처방마다 받은 자리에서 바로 행동으로 이어지는 버튼이 있어요 (`DoNow.tsx`). 장소는 네이버 지도에서 '근처에서 찾기', 영화·웹툰·팟캐스트는 '바로 보기', 물건은 네이버 검색으로 '살펴보기', 명상·일기 같은 혼자 하는 일은 그 자리에서 타이머. 검색어는 GenRank.com에서 AI들이 가장 많이 꼽은 이름이에요.
@@ -91,31 +125,9 @@
 
 **검색 노출**: 처음 화면(이번 주 데이터 포함)·처방 페이지·만든 방법을 서버에서 그려요. 처방·브랜드·질문마다 주소·제목·설명·공유 그림(og:image)이 따로 있고 `sitemap.xml`, `robots.txt`가 있어요.
 
-## 실행 방법
-
-```bash
-npm install
-cp .env.example .env.local   # GENRANK_API_KEY= 뒤에 본인 키 (Git에 올라가지 않음)
-npm run dev                  # http://localhost:3000
-npm test
-```
-
-키가 없으면 지어낸 샘플 데이터로 동작하고 화면에 '샘플 데이터'라고 표시돼요.
-
-## 사용한 GenRank.com API (v2, language=ko)
-
-| 엔드포인트 | 쓰는 곳 |
-|---|---|
-| `GET /categories/{key}/matrix` | AI별 언급 횟수 → 입을 모은 곳 / 다르게 꼽은 곳, AI 친구, 움직임 세기 |
-| `GET /categories/{key}/rankings` | 측정 주, 이번 주 새로 떠오른 곳 |
-| `GET /categories/{key}/questions` | 사람들이 AI에게 실제로 한 질문 (처방 자세히 보기 페이지) |
-| `GET /categories/{key}/citations` | AI가 참고한 글 (쉬어 가며 읽어 볼 글) |
-
-함께 쓴 다른 데이터: Apple Music(iTunes) 공개 검색 `GET https://itunes.apple.com/search?term={가수}&entity=song` → 오늘의 음악 노래 제목과 듣기 링크 (`app/api/song/route.ts`, 키 없음)
-
 ## 처방을 오래 써도 새롭게
 
-처방 활동 24가지마다 해 볼 방법을 3가지씩 적어 두고(모두 72가지), 날짜에 따라 하나를 골라 보여 줘요. 최근 사흘 동안 한 활동은 덜 나오고, '지금은 어떤 게 필요해요?'(푹 쉬기 / 몸 움직이기 / 뭔가 해 보기 / 함께하기)를 고르면 그쪽 활동이 더 잘 나와요.
+처방 활동 41가지마다 해 볼 방법을 3가지씩 적어 두고(모두 123가지), 날짜에 따라 하나를 골라 보여 줘요. 최근 사흘 동안 한 활동은 덜 나와요.
 
 ## 사용한 도구와 출처
 

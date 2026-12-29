@@ -54,10 +54,14 @@ export function prescribe({ emotion, intensity, memo = "", recent = [], boost = 
   if (!heavy && !memoCare) scores.delete("counseling");
   else if (scores.has("counseling")) scores.set("counseling", { ...scores.get("counseling")!, score: Math.max(scores.get("counseling")!.score, 5) });
 
-  return [...scores.values()]
-    .filter((p) => ACTIVITY[p.id])
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-    .slice(0, count);
+  const sorted = [...scores.values()].filter((p) => ACTIVITY[p.id]).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  if (!want.length) return sorted.slice(0, count);
+
+  // '지금 필요한 것'을 골랐으면 처방 3개 중 2개는 그쪽에서 (감정에 잘 맞는 순으로), 나머지 하나는 감정·메모에서 가장 잘 맞는 것
+  const wanted = new Set(want);
+  const fromWant = sorted.filter((p) => wanted.has(p.id)).slice(0, Math.max(1, count - 1));
+  const rest = sorted.filter((p) => !fromWant.includes(p));
+  return [...fromWant, ...rest.slice(0, count - fromWant.length)].sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
 /** 두 문장이 얼마나 비슷한지: 글자 두 개씩 묶음이 얼마나 겹치나 (0~1) */

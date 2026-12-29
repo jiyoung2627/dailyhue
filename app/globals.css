@@ -1243,3 +1243,6 @@ body { background: #f5f3f7; }
   .weekly-rows li { grid-template-columns: 1fr; gap: 4px; }
   .weekly-facts { padding: 16px; }
 }
+.weekly-skel li span { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, #ece8f2 0%, #f6f3fa 50%, #ece8f2 100%); background-size: 200% 100%; animation: skel 1.4s ease-in-out infinite; }
+.weekly-skel li span + span { height: 18px; width: 70%; }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }

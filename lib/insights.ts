@@ -2,7 +2,7 @@ import "server-only";
 
 import { ACTIVITY, type Activity } from "./activities";
 import { toCare } from "./care";
-import type { Care } from "./types";
+import type { Care, CategoryData } from "./types";
 import { EMOTIONS, type Emotion } from "./emotions";
 import { getCategoryLite } from "./genrank";
 
@@ -21,7 +21,7 @@ export type InsightRow = {
   picks: number; // 이 곳을 1등으로 꼽은 AI 수
   sample: boolean;
 };
-export type Fact = { kind: "agree" | "split" | "rise"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
+export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
 export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean };
 
 /** 받침이 있으면 '이에요', 없으면 '예요' */
@@ -44,13 +44,14 @@ export async function weeklyInsights(): Promise<Insights | null> {
   const cares = await Promise.all(
     plan.map(async (p) => {
       try {
-        return { ...p, care: toCare(await getCategoryLite(p.activity.categoryKey)) };
+        const d = await getCategoryLite(p.activity.categoryKey);
+        return { ...p, d, care: toCare(d) };
       } catch {
         return null;
       }
     }),
   );
-  const ok = cares.filter((x): x is { emotion: Emotion; activity: Activity; care: Care } => !!x && x.care.brands.length > 0);
+  const ok = cares.filter((x): x is { emotion: Emotion; activity: Activity; d: CategoryData; care: Care } => !!x && x.care.brands.length > 0);
   if (!ok.length) return null;
 
   const rows: InsightRow[] = ok.map(({ emotion, activity, care }) => {
@@ -70,6 +71,66 @@ export async function weeklyInsights(): Promise<Insights | null> {
   });
 
   const facts: Fact[] = [];
+  // ── 여러 업종을 가로질러 AI끼리 비교해야만 보이는 사실 (GenRank.com 한 페이지에서는 바로 안 보인다)
+  // 4) 가장 독특한 AI: 업종마다 다른 AI들 다수와 다른 곳을 1등으로 꼽은 횟수가 가장 많은 AI
+  const odd = new Map<string, { aiName: string; n: number; ex?: { x: (typeof ok)[number]; mine: string; mineSlug: string | null; most: string } }>();
+  for (const x of ok) {
+    const count = new Map<string, number>();
+    for (const f of x.care.friends) if (f.pick) count.set(f.pick, (count.get(f.pick) ?? 0) + 1);
+    const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!top || top[1] < 2) continue; // 다수가 없으면 '다르다'고 할 수 없다
+    for (const f of x.care.friends) {
+      if (!f.pick || f.pick === top[0]) continue;
+      const o = odd.get(f.modelId) ?? { aiName: f.aiName, n: 0 };
+      o.n += 1;
+      o.ex ??= { x, mine: f.pick, mineSlug: f.pickSlug, most: top[0] };
+      odd.set(f.modelId, o);
+    }
+  }
+  const uniq = [...odd.values()].sort((a, b) => b.n - a.n)[0];
+  if (uniq && uniq.n >= 2 && uniq.ex) {
+    const row = rows.find((r) => r.activity.id === uniq.ex!.x.activity.id)!;
+    facts.push({
+      kind: "unique",
+      row,
+      text: `처방 업종 ${ok.length}개를 통틀어 다른 AI들과 가장 다르게 답한 AI는 ${uniq.aiName}${ieyo(uniq.aiName.replace(/[^가-힣]/g, "") || "가")}.`,
+      name: uniq.ex.mine,
+      slug: uniq.ex.mineSlug,
+      detail: `${ok.length}개 중 ${uniq.n}개 업종에서 혼자 다른 곳을 1등으로 꼽았어요. 예를 들어 '${uniq.ex.x.activity.categoryName}'에서 다른 AI들 다수는 '${uniq.ex.most}', ${uniq.aiName}는 이곳`,
+    });
+  }
+  // 5) 한 AI만 강하게 미는 숨은 곳: 한 AI는 자주 말하는데 나머지 AI는 거의 말하지 않는 이름
+  let gem: { x: (typeof ok)[number]; name: string; slug: string | null; ai: string; hi: number; others: number } | null = null;
+  for (const x of ok) {
+    const surfaces = x.d.matrix?.surfaces.filter((s0) => s0.role === "scored") ?? [];
+    const slugOf = new Map((x.d.rankings?.rankings ?? []).map((r) => [r.name, r.slug]));
+    for (const r of x.d.matrix?.rows ?? []) {
+      const rates = surfaces
+        .map((s0) => {
+          const c = r.cells.find((c0) => c0.model_id === s0.model_id);
+          return c && c.trials > 0 ? { ai: s0.name, rate: c.mentions / c.trials } : null;
+        })
+        .filter((v): v is { ai: string; rate: number } => !!v)
+        .sort((a, b) => b.rate - a.rate);
+      if (rates.length < 3) continue;
+      const [first, second] = rates;
+      if (first.rate >= 0.4 && second.rate <= 0.1 && (!gem || first.rate > gem.hi)) {
+        gem = { x, name: r.name, slug: slugOf.get(r.name) ?? r.slug ?? null, ai: first.ai, hi: first.rate, others: rates.length - 1 };
+      }
+    }
+  }
+  if (gem) {
+    const row = rows.find((r) => r.activity.id === gem!.x.activity.id)!;
+    facts.push({
+      kind: "gem",
+      row,
+      text: `한 AI만 강하게 미는 숨은 곳이 '${gem.x.activity.categoryName}'에 있어요.`,
+      name: gem.name,
+      slug: gem.slug,
+      detail: `${gem.ai}는 10번 물으면 ${Math.round(gem.hi * 10)}번 꼽았지만, 나머지 AI ${gem.others}곳은 10번에 1번도 꼽지 않았어요`,
+    });
+  }
+
   // 1) AI들이 가장 한목소리를 낸 처방: 1등 브랜드를 1등으로 꼽은 AI 비율이 가장 높은 업종
   const byAgree = ok
     .map((x) => ({ x, top: x.care.brands.reduce((m, b) => (b.topOf > m.topOf ? b : m), x.care.brands[0]) }))

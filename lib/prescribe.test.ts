@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { closestQuestion, prescribe, similarity } from "./prescribe";
 import { isCrisis } from "./safety";
+import { NEEDS, wayFor } from "./activities";
 
 describe("prescribe", () => {
   it("감정마다 정해 둔 후보에서 3개", () => {
@@ -38,5 +39,19 @@ describe("isCrisis", () => {
     expect(isCrisis("그냥 죽고 싶다")).toBe(true);
     expect(isCrisis("사라지고싶어")).toBe(true);
     expect(isCrisis("오늘 너무 피곤해")).toBe(false);
+  });
+});
+
+describe("감정 말고 다른 입력도 결과를 바꾼다", () => {
+  it("같은 감정이라도 '지금 필요한 것'에 따라 처방이 달라진다", () => {
+    const want = (id: string) => [...(NEEDS.find((n) => n.id === id)?.acts ?? [])];
+    const rest = prescribe({ emotion: "tired", intensity: 2, want: want("rest") }).map((p) => p.id);
+    const move = prescribe({ emotion: "tired", intensity: 2, want: want("move") }).map((p) => p.id);
+    expect(move).not.toEqual(rest);
+    expect(move.some((id) => (want("move") as string[]).includes(id))).toBe(true);
+  });
+  it("같은 처방이라도 날짜마다 '해 볼 방법'이 바뀐다", () => {
+    const days = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"].map((d) => wayFor("tea", d).title);
+    expect(new Set(days).size).toBeGreaterThan(1);
   });
 });

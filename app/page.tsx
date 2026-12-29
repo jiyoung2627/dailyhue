@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ACTIVITIES } from "@/lib/activities";
 import { EMOTIONS } from "@/lib/emotions";
 import Today from "./components/Today";
-import WeeklyData from "./components/WeeklyData";
+import { Suspense } from "react";
+import WeeklyData, { WeeklyLoading } from "./components/WeeklyData";
 
 // 첫 화면의 GenRank.com 데이터: 요청마다 그리되, API 응답은 사흘 캐시를 쓴다 (처방 카드와 같은 캐시).
 // 빌드 때 부르지 않아 배포할 때마다 API를 쓰지 않고, 한때 실패해도 실패한 화면이 사흘 동안 남지 않는다
@@ -13,7 +14,9 @@ export default function Home() {
     <>
       <Today />
 
-      <WeeklyData />
+      <Suspense fallback={<WeeklyLoading />}>
+        <WeeklyData />
+      </Suspense>
 
       <section className="how" aria-labelledby="how-title">
         <h2 id="how-title">이렇게 써요</h2>

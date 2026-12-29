@@ -6,16 +6,52 @@ import { weeklyInsights } from "@/lib/insights";
  * 첫 화면(서버에서 그림): GenRank.com 실제 응답으로 만든 '이번 주 발견'과 감정별 처방 미리 보기.
  * 모든 이름에 GenRank.com 원본 링크, 모든 줄에 측정 주를 붙인다. 데이터를 못 받으면 이유를 적고 감정 고르기로 이어 준다.
  */
+export const WEEKLY_TIMEOUT_MS = 8000;
+
+/** 불러오는 중 (서버가 데이터를 받는 동안 먼저 보내는 화면) */
+export function WeeklyLoading() {
+  return (
+    <section className="weekly" aria-labelledby="weekly-title" aria-busy="true">
+      <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+      <p className="weekly-empty" role="status">
+        GenRank.com에서 AI 6곳의 이번 주 응답을 받아 오는 중이에요… 조금 오래 걸리면 위에서 감정을 먼저 골라도 돼요.
+      </p>
+      <ul className="weekly-rows weekly-skel" aria-hidden>
+        {Array.from({ length: 4 }, (_, i) => (
+          <li key={i}>
+            <span />
+            <span />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const DAY: Record<string, string> = { joy: "기쁜 날", flutter: "설레는 날", calm: "평온한 날", bored: "심심한 날", tired: "지친 날", anxious: "불안한 날", sad: "우울한 날", angry: "화난 날" };
 
 export default async function WeeklyData() {
-  const data = await weeklyInsights().catch(() => null);
+  // 느린 응답: 8초 안에 못 받으면 기다리지 않고 '응답이 늦어요' 안내를 보여 준다 (기다리는 동안은 WeeklyLoading)
+  const timeout = new Promise<"slow">((r) => setTimeout(() => r("slow"), WEEKLY_TIMEOUT_MS));
+  const data = await Promise.race([weeklyInsights().catch(() => null), timeout]);
 
-  if (!data) {
+  if (data === "slow" || !data) {
     return (
       <section className="weekly" aria-labelledby="weekly-title">
         <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
-        <p className="weekly-empty">지금은 GenRank.com 데이터를 불러오지 못했어요 (요청이 몰렸거나 하루 한도를 넘었을 수 있어요). 위에서 감정을 고르면 처방 카드에서 다시 불러와요.</p>
+        <p className="weekly-empty" role="status">
+          {data === "slow"
+            ? "GenRank.com 응답이 늦어서 이번 주 데이터를 아직 못 받았어요. 잠시 뒤 새로 고치거나, 위에서 감정을 먼저 골라 보세요."
+            : "지금은 GenRank.com 데이터를 불러오지 못했어요 (요청이 몰렸거나 하루 한도를 넘었을 수 있어요). 위에서 감정을 고르면 처방 카드에서 다시 불러와요."}
+        </p>
+      </section>
+    );
+  }
+  if (!data.rows.length) {
+    return (
+      <section className="weekly" aria-labelledby="weekly-title">
+        <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+        <p className="weekly-empty">이번 주에는 처방 업종의 AI 추천 데이터가 비어 있어요. 새 주가 측정되면 다시 채워져요.</p>
       </section>
     );
   }

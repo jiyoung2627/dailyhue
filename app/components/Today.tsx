@@ -98,6 +98,22 @@ export default function Today() {
 
   const crisis = isCrisis(picking ? memo : (rec?.memo ?? ""));
 
+  // 이번 달 우표 주제 (GenRank 4주 흐름으로 고른 업종). 못 받으면 주제 없이 그린다
+  const [monthTheme, setMonthTheme] = useState<{ label: string; color: string; activityId: string; month: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/theme", { signal: AbortSignal.timeout(10000) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { theme?: { month: string; thing: string; color: string; activityId: string } | null } | null) => {
+        const t = j?.theme;
+        if (live && t) setMonthTheme({ label: `${Number(t.month.slice(5))}월 주제: ${t.thing}`, color: t.color, activityId: t.activityId, month: t.month });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
   function submit() {
     if (!emotion || !day) return;
     const recent = [1, 2, 3].flatMap((n) => diary[addDays(day, -n)]?.done ?? []);
@@ -106,6 +122,10 @@ export default function Today() {
     try {
       boost = JSON.parse(readLocal(`dailyhue:plan:${month}`) ?? "[]");
     } catch {}
+    // 이번 달 주제 처방은 그달에 조금 더 자주
+    const theme = monthTheme && monthTheme.month === month ? monthTheme : null;
+    const planned = boost;
+    if (theme) boost = [...boost, theme.activityId];
     const want = need ? [...(NEEDS.find((n) => n.id === need)?.acts ?? [])] : [];
     const ps = prescribe({ emotion, intensity, memo, recent, boost, want, together: need === "together" });
     const keepDone = rec && rec.emotion === emotion ? rec.done.filter((id) => ps.some((p) => p.id === id)) : [];
@@ -116,10 +136,11 @@ export default function Today() {
       memo: memo.trim(),
       picks: ps.map((p) => p.id),
       done: keepDone,
-      reasons: Object.fromEntries(ps.map((p) => [p.id, p.reason])),
+      reasons: Object.fromEntries(ps.map((p) => [p.id, theme && p.id === theme.activityId && p.reason === "plan" && !planned.includes(p.id) ? "theme" : p.reason])),
       patterns: rec?.patterns,
       agreement: rec?.agreement,
       names: rec?.names,
+      theme: rec?.theme ?? (theme ? { label: theme.label, color: theme.color, activityId: theme.activityId } : null),
       at: Date.now(),
     });
     setEditing(false);
@@ -309,8 +330,9 @@ export default function Today() {
       foot: "데이터 출처: GenRank.com",
       memo: picking ? undefined : rec?.memo?.trim() || undefined,
       music: picking || !rec?.music ? null : { genre: rec.music.genre, artist: rec.music.artist, song: rec.music.song?.title },
+      theme: rec?.theme ?? (monthTheme && day && monthTheme.month === day.slice(0, 7) ? monthTheme : null),
     }),
-    [label.date, label.weekday, e, picking, rec],
+    [label.date, label.weekday, e, picking, rec, monthTheme, day],
   );
 
   // 처방을 다 했는지: 막 다 한 순간에는 알림을 띄우고, 처음 들어왔을 때 이미 다 했으면 바로 우표를 보여 준다

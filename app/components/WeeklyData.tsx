@@ -56,6 +56,56 @@ export default async function WeeklyData() {
         {data.sample && <b className="sample-tag"> 샘플 데이터(API 키 없음)</b>}
       </p>
 
+      {data.theme && (
+        <div className="theme" style={{ ["--act" as string]: data.theme.color }}>
+          <span className="theme-stamp" aria-hidden>
+            <span className="sp-paper">
+              <span className="theme-win">
+                <small>{Number(data.theme.month.slice(5))}월의 주제</small>
+                <b>{data.theme.thing}</b>
+              </span>
+            </span>
+          </span>
+          <div className="theme-text">
+            <h3>
+              {Number(data.theme.month.slice(5))}월의 우표 주제: <Link href={`/a/${data.theme.activityId}`}>{data.theme.title}</Link>
+            </h3>
+            <p>
+              지난 4주 동안 처방 업종 가운데 AI 추천이 가장 활발하게 바뀐 곳이에요.{" "}
+              {data.theme.newcomers > 0 ? `상위 5곳 중 ${data.theme.newcomers}곳이 새로 들어오고, ` : "상위 5곳은 그대로였지만 "}순위가 {data.theme.moves}번 바뀌었어요
+              {data.theme.mover && (
+                <>
+                  {" "}
+                  (가장 크게 오른 곳:{" "}
+                  {data.theme.mover.slug ? (
+                    <a href={gr.brand(data.theme.mover.slug)} target="_blank" rel="noopener noreferrer">
+                      {data.theme.mover.name}
+                    </a>
+                  ) : (
+                    data.theme.mover.name
+                  )}
+                  , {data.theme.mover.from ? `${data.theme.mover.from}위` : "5위 밖"} → {data.theme.mover.to}위)
+                </>
+              )}
+              . 이번 달 우표는 이 주제의 색으로 물들고, 이 처방이 조금 더 자주 나와요.
+            </p>
+            <small>
+              근거:{" "}
+              <a href={gr.category(data.theme.categoryKey)} target="_blank" rel="noopener noreferrer">
+                GenRank.com &lsquo;{data.theme.categoryName}&rsquo; 주간 순위 흐름
+              </a>
+              {data.theme.weeks && (
+                <>
+                  {" "}
+                  · {weekLabel(data.theme.weeks[0])} ~ {weekLabel(data.theme.weeks[1])}
+                </>
+              )}
+              . 사람들이 많이 찾은 것이 아니라 AI 추천이 많이 바뀐 것이에요.
+            </small>
+          </div>
+        </div>
+      )}
+
       {data.facts.length > 0 && (
         <div className="weekly-facts">
           <h3>이번 주 데이터에서 찾은 것</h3>

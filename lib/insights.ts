@@ -22,7 +22,21 @@ export type InsightRow = {
   sample: boolean;
 };
 export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem" | "steady"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
-export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean };
+/** 이번 달 우표 주제: 지난 4주 동안 AI 추천이 가장 활발하게 바뀐 처방 업종 */
+export type Theme = {
+  month: string; // YYYY-MM
+  activityId: string;
+  title: string;
+  thing: string;
+  categoryKey: string;
+  categoryName: string;
+  color: string;
+  newcomers: number; // 4주 사이 상위 5곳에 새로 들어온 수
+  moves: number; // 주마다 순위가 바뀐 횟수
+  mover: { name: string; slug: string | null; from: number | null; to: number } | null;
+  weeks: [string, string] | null; // 비교한 첫 주·마지막 주
+};
+export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean; theme: Theme | null };
 
 /** 받침이 있으면 '이에요', 없으면 '예요' */
 const ieyo = (w: string) => {
@@ -204,5 +218,68 @@ export async function weeklyInsights(): Promise<Insights | null> {
   }
 
   const week = rows.map((r) => r.week).filter(Boolean).sort().pop() ?? null;
-  return { rows, facts, week, sample: rows.some((r) => r.sample) };
+  return { rows, facts, week, sample: rows.some((r) => r.sample), theme: pickTheme(ok.map((x) => ({ activity: x.activity, d: x.d })), week) };
+}
+
+/**
+ * 이번 달 우표 주제 고르기: 업종마다 지난 4주 순위 흐름(GenRank history)에서
+ * 상위 5곳에 새로 들어온 수 × 3 + 주마다 순위가 바뀐 횟수 가 가장 큰 업종.
+ * '사람들이 많이 찾은 것'이 아니라 'AI 추천이 가장 많이 바뀐 것'이다 (GenRank는 AI의 답을 잰다).
+ */
+/** 한국 시간 기준 이번 달 (YYYY-MM) */
+const kstMonth = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+
+export function pickTheme(list: { activity: Activity; d: CategoryData }[], week: string | null): Theme | null {
+  let best: (Theme & { score: number }) | null = null;
+  for (const { activity, d } of list) {
+    const h = d.history;
+    if (!h?.weeks?.length || !h.points?.length) continue;
+    const weeks = h.weeks.map((w) => w.week_start).sort().slice(-4);
+    if (weeks.length < 2) continue;
+    const rankAt = (id: string, w: string) => h.points.find((p) => p.entity_id === id && p.week_start === w)?.rank ?? null;
+    const top5 = (w: string) => new Set(h.points.filter((p) => p.week_start === w && p.rank <= 5).map((p) => p.entity_id));
+    const first = top5(weeks[0]);
+    const last = top5(weeks[weeks.length - 1]);
+    const newcomers = [...last].filter((id) => !first.has(id)).length;
+    let moves = 0;
+    for (let i = 1; i < weeks.length; i++) {
+      for (const e of h.entities) {
+        const a = rankAt(e.id, weeks[i - 1]);
+        const b = rankAt(e.id, weeks[i]);
+        if (a !== null && b !== null && a !== b) moves++;
+      }
+    }
+    let mover: Theme["mover"] = null;
+    let gainBest = 0;
+    for (const e of h.entities) {
+      const to = rankAt(e.id, weeks[weeks.length - 1]);
+      if (to === null) continue;
+      const from = rankAt(e.id, weeks[0]);
+      const gain = (from ?? 6) - to;
+      if (gain > gainBest) {
+        gainBest = gain;
+        mover = { name: e.name, slug: e.slug ?? null, from, to };
+      }
+    }
+    const score = newcomers * 3 + moves;
+    if (!best || score > best.score) {
+      best = {
+        score,
+        month: kstMonth(),
+        activityId: activity.id,
+        title: activity.title,
+        thing: activity.thing,
+        categoryKey: activity.categoryKey,
+        categoryName: activity.categoryName,
+        color: activity.color,
+        newcomers,
+        moves,
+        mover,
+        weeks: [weeks[0], weeks[weeks.length - 1]],
+      };
+    }
+  }
+  if (!best || best.score === 0) return null;
+  const { score: _s, ...theme } = best;
+  return theme;
 }

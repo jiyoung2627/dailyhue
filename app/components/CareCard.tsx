@@ -11,7 +11,7 @@ import DoNow from "./DoNow";
 import { EmptyState, ErrorState, LoadingState, SlowState } from "./States";
 import { useCare } from "./useCare";
 
-const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로" };
+const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로", theme: "이번 달 우표 주제라서" };
 
 function Names({ list }: { list: Brand[] }) {
   return (

@@ -4,7 +4,15 @@ import type { Badge, BadgeId } from "@/lib/badges";
 import { EMOTIONS } from "@/lib/emotions";
 
 /** 특별 우표 그림: 일반 우표(물감 창)와 다르게, 조건마다 다른 그림과 금빛 '특별' 소인 */
-function Art({ id }: { id: BadgeId }) {
+function Art({ id, color }: { id: BadgeId; color?: string }) {
+  if (id === "theme")
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <circle cx="50" cy="46" r="26" fill={color ?? "#ddd6f5"} opacity="0.85" />
+        <circle cx="41" cy="37" r="8" fill="#fff" opacity="0.55" />
+        <path d="M28 82 Q50 70 72 82" fill="none" stroke={color ?? "#ddd6f5"} strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+      </svg>
+    );
   if (id === "week")
     return (
       <svg viewBox="0 0 100 100" aria-hidden>
@@ -55,7 +63,7 @@ export default function SpecialStamps({ badges, title = "특별 우표" }: { bad
           <li key={b.id} className={b.earned ? "sp is-earned" : "sp"}>
             <span className="sp-stamp">
               <span className="sp-paper">
-                <Art id={b.id} />
+                <Art id={b.id} color={b.color} />
                 {b.earned && <span className="sp-seal">특별</span>}
               </span>
             </span>

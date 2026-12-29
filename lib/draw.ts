@@ -7,7 +7,7 @@ import { mix } from "./cover";
  * 물감처럼 번져 섞이고, 그 위에 날짜·감정과 작은 물방울. 아래에는 이름(Daily Hue)과 오늘의 한 줄.
  * 물감이 흘러 다니는 폭은 AI 의견이 엇갈린 정도(spec.wave)를 따른다.
  */
-export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string; memo?: string; music?: { genre: string; artist: string; song?: string } | null; theme?: { label: string; color: string } | null };
+export type CoverText = { kicker: string; date: string; weekday: string; emotion: string; line: string; foot?: string; memo?: string; music?: { genre: string; artist: string; song?: string } | null };
 
 const FONT = '"Pretendard Variable", Pretendard, system-ui, sans-serif';
 const ROUND = 'Comfortaa, "Pretendard Variable", Pretendard, system-ui, sans-serif';
@@ -50,8 +50,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.clearRect(0, 0, w, h);
 
   // 1) 종이 + 톱니 구멍
-  // 이번 달 우표 주제가 있으면 종이에 그 색을 아주 옅게 섞는다 (GenRank 데이터로 고른 주제)
-  ctx.fillStyle = text.theme ? mixHex(PAPER, text.theme.color, 0.16) : PAPER;
+  ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, w, h);
   const hole = w * 0.022;
   ctx.globalCompositeOperation = "destination-out";
@@ -173,7 +172,7 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = sub;
   ctx.font = `600 ${w * 0.034}px ${FONT}`;
-  ctx.fillText(text.theme ? `${text.kicker} · ${text.theme.label}` : text.kicker, wx + p, wy + p + w * 0.025);
+  ctx.fillText(text.kicker, wx + p, wy + p + w * 0.025);
   ctx.fillStyle = ink;
   ctx.font = `800 ${w * 0.185}px ${FONT}`;
   ctx.fillText(text.date, wx + p - w * 0.008, wy + p + w * 0.21);
@@ -225,8 +224,8 @@ export function drawCover(ctx: CanvasRenderingContext2D, spec: CoverSpec, text: 
   // 색이 아주 옅은 날에도 창이 종이와 구분되게, 바깥쪽에 아주 옅은 보랏빛 선
   ctx.beginPath();
   ctx.roundRect(wx - w * 0.004, wy - w * 0.004, ww + w * 0.008, wh + w * 0.008, rad + w * 0.004);
-  ctx.strokeStyle = text.theme ? hexA(text.theme.color, 0.75) : "rgba(150,130,200,0.16)";
-  ctx.lineWidth = text.theme ? w * 0.007 : w * 0.003;
+  ctx.strokeStyle = "rgba(150,130,200,0.16)";
+  ctx.lineWidth = w * 0.003;
   ctx.stroke();
   ctx.restore();
 
@@ -280,16 +279,3 @@ function wrap(ctx: CanvasRenderingContext2D, t: string, max: number, maxLines: n
   return out.slice(0, maxLines);
 }
 
-function hexRgb(h: string): [number, number, number] {
-  const v = h.replace("#", "");
-  const n = parseInt(v.length === 3 ? v.split("").map((c) => c + c).join("") : v, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-function mixHex(a: string, b: string, t: number): string {
-  const x = hexRgb(a);
-  const y = hexRgb(b);
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(",")})`;
-}
-function hexA(h: string, a: number): string {
-  return `rgba(${hexRgb(h).join(",")},${a})`;
-}

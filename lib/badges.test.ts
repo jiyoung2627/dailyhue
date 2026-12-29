@@ -24,3 +24,14 @@ describe("특별 우표", () => {
     expect(computeBadges(d, "2027-01").find((x) => x.id === "month")?.earned).toBe(false);
   });
 });
+
+describe("주제 우표", () => {
+  it("그달 처방 주제를 한 번 하면 받는다", () => {
+    const d: Diary = { "2026-12-03": { ...rec("tired"), picks: ["sleep"], done: [] } };
+    let t = computeBadges(d, "2026-12", { activityId: "sleep", month: "2026-12" }).find((b) => b.id === "theme");
+    expect(t?.earned).toBe(false);
+    d["2026-12-03"].done = ["sleep"];
+    t = computeBadges(d, "2026-12", { activityId: "sleep", month: "2026-12" }).find((b) => b.id === "theme");
+    expect(t?.earned).toBe(true);
+  });
+});

@@ -1394,3 +1394,8 @@ body { background: #f5f3f7; }
   .rv-plan { grid-template-columns: 1fr; }
   .rv .review-plan-btn { width: 100%; }
 }
+.special-list { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+@media (max-width: 600px) { .special-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 첫 방문 안내(이번 주 데이터·이렇게 써요·감정과 처방)는 첫 화면에서만. 감정을 고르거나 처방을 하는 동안엔 숨겨 할 일에 집중하게 (HTML에는 그대로 있다) */
+.today ~ .weekly, .today ~ .how { display: none; }

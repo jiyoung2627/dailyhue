@@ -190,7 +190,6 @@ export default function Calendar() {
                   foot: "데이터 출처: GenRank.com",
                   memo: selRec.memo?.trim() || undefined,
                   music: selRec.music ? { genre: selRec.music.genre, artist: selRec.music.artist, song: selRec.music.song?.title } : null,
-                  theme: selRec.theme ?? null,
                 }}
                 animate={false}
                 fileName={`오늘의 우표 ${sel}.png`}

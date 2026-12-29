@@ -11,7 +11,7 @@ import DoNow from "./DoNow";
 import { EmptyState, ErrorState, LoadingState, SlowState } from "./States";
 import { useCare } from "./useCare";
 
-const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로", theme: "이번 달 우표 주제라서" };
+const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로", theme: "이달의 처방 주제라서" };
 
 function Names({ list }: { list: Brand[] }) {
   return (
@@ -123,30 +123,6 @@ export default function CareCard({
               </div>
             )}
 
-            {care.steady && care.steady.top3 > 0 && !a.careful && (
-              <div className="care-block care-steady">
-                <p className="care-label">지난 {care.steady.weeks}주 흐름</p>
-                <p className="care-note">
-                  {care.steady.slug ? (
-                    <a href={gr.brand(care.steady.slug)} target="_blank" rel="noopener noreferrer">
-                      {care.steady.name}
-                    </a>
-                  ) : (
-                    <b>{care.steady.name}</b>
-                  )}
-                  {care.steady.top3 >= care.steady.weeks - 1
-                    ? `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주 동안 AI 언급 3위 안에 있었어요${care.steady.top1 ? ` (1위 ${care.steady.top1}주)` : ""}. 꾸준히 추천받는 곳이에요.`
-                    : `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주만 AI 언급 3위 안에 들었어요. 요즘 새로 뜨는 곳이에요.`}
-                </p>
-                <span className="steady-dots" aria-label={`주마다 순위: ${care.steady.ranks.map((r) => (r ? `${r}위` : "순위 밖")).join(", ")}`}>
-                  {care.steady.ranks.map((r, i) => (
-                    <i key={i} className={r === 1 ? "is-1" : r !== null && r <= 3 ? "is-3" : r !== null ? "is-in" : ""} title={r ? `${r}위` : "순위 밖"} />
-                  ))}
-                  <small>8주 전 → 이번 주</small>
-                </span>
-              </div>
-            )}
-
             <DoNow activity={a} top={(shown[0] ?? care.brands[0])?.name ?? null} done={done} onDone={() => !done && onToggle()} />
 
             {change && !a.careful && (
@@ -174,11 +150,35 @@ export default function CareCard({
               </div>
             )}
 
-            {!a.careful && (care.friends.length > 0 || care.rising.length > 0 || care.reads.length > 0 || care.readDomains.length > 0) && (
+            {!a.careful && (!!care.steady || care.friends.length > 0 || care.rising.length > 0 || care.reads.length > 0 || care.readDomains.length > 0) && (
               <details className="care-more">
                 <summary>
-                  AI 추천 더 보기 <small>AI마다 고른 곳 · 새로 떠오른 곳 · 읽어 볼 글</small>
+                  AI 추천 더 보기 <small>지난 8주 흐름 · AI마다 고른 곳 · 새로 떠오른 곳 · 읽어 볼 글</small>
                 </summary>
+            {care.steady && care.steady.top3 > 0 && (
+              <div className="care-block care-steady">
+                <p className="care-label">지난 {care.steady.weeks}주 흐름</p>
+                <p className="care-note">
+                  {care.steady.slug ? (
+                    <a href={gr.brand(care.steady.slug)} target="_blank" rel="noopener noreferrer">
+                      {care.steady.name}
+                    </a>
+                  ) : (
+                    <b>{care.steady.name}</b>
+                  )}
+                  {care.steady.top3 >= care.steady.weeks - 1
+                    ? `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주 동안 AI 언급 3위 안에 있었어요${care.steady.top1 ? ` (1위 ${care.steady.top1}주)` : ""}. 꾸준히 추천받는 곳이에요.`
+                    : `${josa(care.steady.name, "은/는").slice(care.steady.name.length)} ${care.steady.weeks}주 중 ${care.steady.top3}주만 AI 언급 3위 안에 들었어요. 요즘 새로 뜨는 곳이에요.`}
+                </p>
+                <span className="steady-dots" aria-label={`주마다 순위: ${care.steady.ranks.map((r) => (r ? `${r}위` : "순위 밖")).join(", ")}`}>
+                  {care.steady.ranks.map((r, i) => (
+                    <i key={i} className={r === 1 ? "is-1" : r !== null && r <= 3 ? "is-3" : r !== null ? "is-in" : ""} title={r ? `${r}위` : "순위 밖"} />
+                  ))}
+                  <small>8주 전 → 이번 주</small>
+                </span>
+              </div>
+            )}
+
                 {care.friends.length > 0 && (
                   <div className="care-block">
                     <p className="care-label">AI마다 가장 많이 꼽은 곳</p>

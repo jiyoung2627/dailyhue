@@ -98,15 +98,15 @@ export default function Today() {
 
   const crisis = isCrisis(picking ? memo : (rec?.memo ?? ""));
 
-  // 이번 달 우표 주제 (GenRank 4주 흐름으로 고른 업종). 못 받으면 주제 없이 그린다
+  // 이달의 처방 주제 (GenRank 4주 흐름으로 고른 업종). 우표 색은 바꾸지 않고, 처방에만 조금 더 자주 넣는다
   const [monthTheme, setMonthTheme] = useState<{ label: string; color: string; activityId: string; month: string } | null>(null);
   useEffect(() => {
     let live = true;
     fetch("/api/theme", { signal: AbortSignal.timeout(10000) })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { theme?: { month: string; thing: string; color: string; activityId: string } | null } | null) => {
+      .then((j: { theme?: { month: string; title: string; color: string; activityId: string } | null } | null) => {
         const t = j?.theme;
-        if (live && t) setMonthTheme({ label: `${Number(t.month.slice(5))}월 주제: ${t.thing}`, color: t.color, activityId: t.activityId, month: t.month });
+        if (live && t) setMonthTheme({ label: `${Number(t.month.slice(5))}월 처방 주제: ${t.title}`, color: t.color, activityId: t.activityId, month: t.month });
       })
       .catch(() => {});
     return () => {
@@ -116,7 +116,8 @@ export default function Today() {
 
   function submit() {
     if (!emotion || !day) return;
-    const recent = [1, 2, 3].flatMap((n) => diary[addDays(day, -n)]?.done ?? []);
+    // 최근 사흘 한 처방은 덜 (예시로 채운 기록은 빼고)
+    const recent = [1, 2, 3].flatMap((n) => (diary[addDays(day, -n)]?.demo ? [] : (diary[addDays(day, -n)]?.done ?? [])));
     const month = day.slice(0, 7);
     let boost: string[] = [];
     try {
@@ -218,7 +219,7 @@ export default function Today() {
   }
 
   // 특별 우표: 기록이 바뀔 때마다 다시 계산하고, 새로 받은 것만 한 번 알려 준다
-  const badges = useMemo(() => (day ? computeBadges(diary, day.slice(0, 7)) : []), [diary, day]);
+  const badges = useMemo(() => (day ? computeBadges(diary, day.slice(0, 7), monthTheme) : []), [diary, day, monthTheme]);
   const [newBadge, setNewBadge] = useState<string | null>(null);
   useEffect(() => {
     const fresh = unseenBadges(badges);
@@ -330,9 +331,8 @@ export default function Today() {
       foot: "데이터 출처: GenRank.com",
       memo: picking ? undefined : rec?.memo?.trim() || undefined,
       music: picking || !rec?.music ? null : { genre: rec.music.genre, artist: rec.music.artist, song: rec.music.song?.title },
-      theme: rec?.theme ?? (monthTheme && day && monthTheme.month === day.slice(0, 7) ? monthTheme : null),
     }),
-    [label.date, label.weekday, e, picking, rec, monthTheme, day],
+    [label.date, label.weekday, e, picking, rec],
   );
 
   // 처방을 다 했는지: 막 다 한 순간에는 알림을 띄우고, 처음 들어왔을 때 이미 다 했으면 바로 우표를 보여 준다
@@ -750,7 +750,7 @@ export default function Today() {
           <span className="toast-drop" aria-hidden />
           <span className="toast-text">오늘의 처방을 다 했어요</span>
           <button type="button" className="toast-btn" onClick={openFinale}>
-            오늘의 표지를 보러 가요!
+            완성된 우표를 보러 가요!
           </button>
           <button type="button" className="toast-x" aria-label="알림 닫기" onClick={() => setToast(false)}>
             ×

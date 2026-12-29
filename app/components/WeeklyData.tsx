@@ -61,14 +61,14 @@ export default async function WeeklyData() {
           <span className="theme-stamp" aria-hidden>
             <span className="sp-paper">
               <span className="theme-win">
-                <small>{Number(data.theme.month.slice(5))}월의 주제</small>
+                <small>{Number(data.theme.month.slice(5))}월 주제 우표</small>
                 <b>{data.theme.thing}</b>
               </span>
             </span>
           </span>
           <div className="theme-text">
             <h3>
-              {Number(data.theme.month.slice(5))}월의 우표 주제: <Link href={`/a/${data.theme.activityId}`}>{data.theme.title}</Link>
+              {Number(data.theme.month.slice(5))}월의 처방 주제: <Link href={`/a/${data.theme.activityId}`}>{data.theme.title}</Link>
             </h3>
             <p>
               지난 4주 동안 처방 업종 가운데 AI 추천이 가장 활발하게 바뀐 곳이에요.{" "}
@@ -87,7 +87,7 @@ export default async function WeeklyData() {
                   , {data.theme.mover.from ? `${data.theme.mover.from}위` : "5위 밖"} → {data.theme.mover.to}위)
                 </>
               )}
-              . 이번 달 우표는 이 주제의 색으로 물들고, 이 처방이 조금 더 자주 나와요.
+              . 그래서 이번 달엔 이 처방을 조금 더 자주 드리고, 한 번 해 보면 특별 우표 &lsquo;{Number(data.theme.month.slice(5))}월 주제 우표&rsquo;를 받아요. 우표 색은 그대로 그날의 감정이 정해요.
             </p>
             <small>
               근거:{" "}

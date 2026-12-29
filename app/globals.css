@@ -1305,3 +1305,30 @@ body { background: #f5f3f7; }
 .steady-weeks span { font-size: 11px; color: #8a85a0; }
 .steady-weeks b { font-size: 14px; color: #2f2b45; }
 @media (max-width: 600px) { .steady-weeks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ───────── AI 티 줄이기: 떠다니는 빛 번짐은 아주 옅게, 유리 효과는 모두 끄고, 색 칠한 둥근 상자 대신 종이 위 줄 목록 ───────── */
+.backdrop { opacity: 0.35; }
+.tomorrow, .tomorrow-wait, .album, .review-card, .review-sub, .nav, .toast { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.tomorrow { background: var(--paper-warm); border: 1px solid var(--paper-edge); box-shadow: 0 10px 24px -22px rgba(70, 55, 90, 0.45); }
+.stage-glow { opacity: 0.35; }
+
+/* 목록: 색 칠한 알약 상자 → 물방울 + 점선으로 나눈 줄 */
+.drops { gap: 0; }
+.drops li, .review-plan .drops li, .drops li.on { padding: 14px 2px; border-radius: 0; background: none !important; box-shadow: none; border-bottom: 1px dashed var(--paper-edge); }
+.drops li:last-child { border-bottom: 0; }
+
+/* 한 달 돌아보기 두 칸: 위가 맞도록 한 장의 종이를 세로줄로 나눈 모양 (기울기·엇갈림 없앰) */
+.review-cards { gap: 22px 0; align-items: stretch; }
+.review-cards > .review-card:first-child,
+.review-cards > .review-card:nth-child(2):not(.review-plan) {
+  margin: 0; transform: none; padding: 28px 30px; background: var(--paper-warm); box-shadow: 0 12px 26px -22px rgba(70, 55, 90, 0.4);
+}
+.review-cards > .review-card:first-child { border-radius: 24px 0 0 24px; border-right: 0; }
+.review-cards > .review-card:nth-child(2):not(.review-plan) { border-radius: 0 24px 24px 0; border-left: 1px dashed #e2dbcf; }
+.review-cards > .review-plan { border-radius: 24px; }
+.review-card h3 { margin-top: 0; }
+@media (max-width: 760px) {
+  .review-cards { gap: 16px; }
+  .review-cards > .review-card:first-child, .review-cards > .review-card:nth-child(2):not(.review-plan) { border-radius: 22px; border: 1px solid var(--paper-edge); padding: 22px; }
+}
+.review-plan .drops li { border-bottom: 0; padding: 8px 2px; }

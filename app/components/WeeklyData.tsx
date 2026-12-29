@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { gr, josa, weekLabel } from "@/lib/format";
 import { weeklyInsights } from "@/lib/insights";
+import { EmptyState, LoadingState, SlowState } from "./States";
 
 /**
  * 첫 화면(서버에서 그림): GenRank.com 실제 응답으로 만든 '이번 주 발견'과 감정별 처방 미리 보기.
@@ -13,17 +14,7 @@ export function WeeklyLoading() {
   return (
     <section className="weekly" aria-labelledby="weekly-title" aria-busy="true">
       <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
-      <p className="weekly-empty" role="status">
-        GenRank.com에서 AI 6곳의 이번 주 응답을 받아 오는 중이에요… 조금 오래 걸리면 위에서 감정을 먼저 골라도 돼요.
-      </p>
-      <ul className="weekly-rows weekly-skel" aria-hidden>
-        {Array.from({ length: 4 }, (_, i) => (
-          <li key={i}>
-            <span />
-            <span />
-          </li>
-        ))}
-      </ul>
+      <LoadingState label="GenRank.com에서 AI 6곳의 이번 주 응답을 받아 오는 중이에요… 조금 오래 걸리면 위에서 감정을 먼저 골라도 돼요." />
     </section>
   );
 }
@@ -39,11 +30,11 @@ export default async function WeeklyData() {
     return (
       <section className="weekly" aria-labelledby="weekly-title">
         <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
-        <p className="weekly-empty" role="status">
-          {data === "slow"
-            ? "GenRank.com 응답이 늦어서 이번 주 데이터를 아직 못 받았어요. 잠시 뒤 새로 고치거나, 위에서 감정을 먼저 골라 보세요."
-            : "지금은 GenRank.com 데이터를 불러오지 못했어요 (요청이 몰렸거나 하루 한도를 넘었을 수 있어요). 위에서 감정을 고르면 처방 카드에서 다시 불러와요."}
-        </p>
+        {data === "slow" ? (
+          <SlowState label="GenRank.com 응답이 늦어서 이번 주 데이터를 아직 못 받았어요. 잠시 뒤 새로 고치거나, 위에서 감정을 먼저 골라 보세요." />
+        ) : (
+          <EmptyState>지금은 GenRank.com 데이터를 불러오지 못했어요 (요청이 몰렸거나 하루 한도를 넘었을 수 있어요). 위에서 감정을 고르면 처방 카드에서 다시 불러와요.</EmptyState>
+        )}
       </section>
     );
   }
@@ -51,7 +42,7 @@ export default async function WeeklyData() {
     return (
       <section className="weekly" aria-labelledby="weekly-title">
         <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
-        <p className="weekly-empty">이번 주에는 처방 업종의 AI 추천 데이터가 비어 있어요. 새 주가 측정되면 다시 채워져요.</p>
+        <EmptyState>이번 주에는 처방 업종의 AI 추천 데이터가 비어 있어요. 새 주가 측정되면 다시 채워져요.</EmptyState>
       </section>
     );
   }

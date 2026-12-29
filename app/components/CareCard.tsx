@@ -8,6 +8,7 @@ import type { Features } from "@/lib/features";
 import type { Brand, Care } from "@/lib/types";
 import { gr, josa, weekLabel } from "@/lib/format";
 import DoNow from "./DoNow";
+import { EmptyState, ErrorState, LoadingState, SlowState } from "./States";
 import { useCare } from "./useCare";
 
 const REASON: Record<string, string> = { emotion: "오늘 감정에 맞춰", memo: "메모를 보고", plan: "이번 달 계획에서", want: "지금 필요한 쪽으로" };
@@ -90,21 +91,19 @@ export default function CareCard({
       {/* 참고: GenRank 데이터로 본 이 처방 */}
       <p className="care-data-title">AI들은 이렇게 말했어요 · GenRank.com 데이터</p>
       <div className="care-data" aria-live="polite">
-        {s.status === "loading" && (
-          <div className="care-loading" role="status">
-            <span className="skel" />
-            <span className="skel short" />
-            <small>{s.slow ? "조금 오래 걸리고 있어요. GenRank.com에서 AI 추천을 받아 오는 중이에요…" : "AI 추천을 불러오는 중…"}</small>
-          </div>
-        )}
+        {/* 상태: 불러오는 중 → 4초 지나면 느린 응답 → 오류면 이유와 다시 시도, 비었으면 빈 상태 (States.tsx) */}
+        {s.status === "loading" && (s.slow ? <SlowState /> : <LoadingState />)}
         {s.status === "error" && (
-          <p className="care-error">
-            {s.error}{" "}
-            <button type="button" className="link-btn" onClick={s.retry}>
-              다시 시도
-            </button>
-          </p>
+          <ErrorState
+            message={s.error}
+            action={
+              <button type="button" className="link-btn" onClick={s.retry}>
+                다시 시도
+              </button>
+            }
+          />
         )}
+        {care && care.brands.length === 0 && !a.careful && <EmptyState>이번 주에는 이 처방 업종의 AI 추천 데이터가 비어 있어요. 새 주가 측정되면 다시 채워져요.</EmptyState>}
         {care && (
           <>
             {shown.length > 0 && (

@@ -4,7 +4,7 @@ import type { Badge, BadgeId } from "@/lib/badges";
 import { EMOTIONS } from "@/lib/emotions";
 
 /** 특별 우표 그림: 일반 우표(물감 창)와 다르게, 조건마다 다른 그림과 금빛 '특별' 소인 */
-function Art({ id, color }: { id: BadgeId; color?: string }) {
+export function Art({ id, color }: { id: BadgeId; color?: string }) {
   if (id === "theme")
     return (
       <svg viewBox="0 0 100 100" aria-hidden>
@@ -48,6 +48,39 @@ function Art({ id, color }: { id: BadgeId; color?: string }) {
   );
 }
 
+const SERIAL: Record<BadgeId, string> = { week: "No.01", rainbow: "No.02", month: "No.03", theme: "No.T" };
+
+/**
+ * 받은 특별 우표의 얼굴: 톱니 종이 + 금박 이중 테두리 + 그림 + 둥근 SPECIAL 소인 + 일련번호.
+ * 날마다 받는 일반 우표(물감 창)와 한눈에 달라 보이게 한다.
+ */
+export function SpecialFace({ badge, size = "md" }: { badge: Pick<Badge, "id" | "title" | "color">; size?: "sm" | "md" | "lg" }) {
+  return (
+    <span className={`spf spf-${size}`} style={badge.color ? { ["--th" as string]: badge.color } : undefined}>
+      <span className="spf-paper">
+        <span className="spf-frame">
+          <Art id={badge.id} color={badge.color} />
+          <span className="spf-name">{badge.title.replace(" 우표", "")}</span>
+          <span className="spf-serial">{SERIAL[badge.id]}</span>
+        </span>
+      </span>
+      <svg className="spf-seal" viewBox="0 0 100 100" aria-hidden>
+        <defs>
+          <path id={`seal-${badge.id}-${size}`} d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0" />
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="none" strokeWidth="3" />
+        <circle cx="50" cy="50" r="27" fill="none" strokeWidth="1.6" />
+        <text className="spf-ring">
+          <textPath href={`#seal-${badge.id}-${size}`}>SPECIAL · DAILY HUE · SPECIAL ·</textPath>
+        </text>
+        <text x="50" y="57" textAnchor="middle" className="spf-star">
+          특별
+        </text>
+      </svg>
+    </span>
+  );
+}
+
 export default function SpecialStamps({ badges, title = "특별 우표" }: { badges: Badge[]; title?: string }) {
   const got = badges.filter((b) => b.earned).length;
   return (
@@ -56,17 +89,18 @@ export default function SpecialStamps({ badges, title = "특별 우표" }: { bad
         <p className="special-title">
           {title} <span>{got}/{badges.length}</span>
         </p>
-        <p className="special-sub">매일 받는 우표와 달리, 조건을 채우면 한 번 받는 우표예요.</p>
+        <p className="special-sub">매일 받는 우표와 달리, 조건을 채우면 한 번 받는 기념우표예요. 받은 우표는 엽서에 붙여 친구에게 보낼 수 있어요.</p>
       </div>
       <ol className="special-list">
         {badges.map((b) => (
           <li key={b.id} className={b.earned ? "sp is-earned" : "sp"}>
-            <span className="sp-stamp">
-              <span className="sp-paper">
-                <Art id={b.id} color={b.color} />
-                {b.earned && <span className="sp-seal">특별</span>}
+            {b.earned ? (
+              <SpecialFace badge={b} />
+            ) : (
+              <span className="sp-empty" aria-hidden>
+                <span>?</span>
               </span>
-            </span>
+            )}
             <b>{b.title}</b>
             {b.earned ? (
               <small>

@@ -9,7 +9,7 @@ import { EMOTION, EMOTIONS, type EmotionId } from "@/lib/emotions";
 import { dayLabel, gr, josa, weekLabel } from "@/lib/format";
 import { prescribe } from "@/lib/prescribe";
 import { MUSIC, pickArtist } from "@/lib/music";
-import { computeBadges, markSeen, unseenBadges } from "@/lib/badges";
+import { computeBadges, markSeen, unseenBadges, type Badge } from "@/lib/badges";
 import { decodePostcard, readReply, saveReply, type ReplyTo } from "@/lib/postcard";
 import { isCrisis } from "@/lib/safety";
 import type { Care } from "@/lib/types";
@@ -20,6 +20,7 @@ import HelpPanel from "./HelpPanel";
 import MiniStamp from "./MiniStamp";
 import SendPostcard from "./SendPostcard";
 import SpecialStamps from "./SpecialStamps";
+import BadgeCeremony from "./BadgeCeremony";
 import Toast from "./Toast";
 import Orb from "./Orb";
 import { loadCare } from "./useCare";
@@ -220,14 +221,24 @@ export default function Today() {
 
   // 특별 우표: 기록이 바뀔 때마다 다시 계산하고, 새로 받은 것만 한 번 알려 준다
   const badges = useMemo(() => (day ? computeBadges(diary, day.slice(0, 7), monthTheme) : []), [diary, day, monthTheme]);
-  const [newBadge, setNewBadge] = useState<string | null>(null);
+  const [newBadges, setNewBadges] = useState<Badge[]>([]);
   useEffect(() => {
     const fresh = unseenBadges(badges);
     if (!fresh.length) return;
     markSeen(fresh);
-    setNewBadge(fresh.map((b) => b.title).join(", "));
+    setNewBadges(fresh);
   }, [badges]);
-  const closeBadge = useCallback(() => setNewBadge(null), []);
+  const closeBadge = useCallback(() => setNewBadges([]), []);
+  // '엽서에 붙여 보내기': 받는 장면을 닫고 엽서 보내기 칸을 열어 준다
+  const sendWithBadge = useCallback(() => {
+    setNewBadges([]);
+    window.setTimeout(() => {
+      const box = document.querySelector(".send-card");
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (box?.querySelector(".send-open") as HTMLButtonElement | null)?.click();
+    }, 120);
+  }, []);
+  const earnedSpecials = badges.filter((b) => b.earned && !b.demo);
 
   // 받은 엽서에서 '답장하기'로 들어왔으면 기억해 두고, 주소는 깨끗하게
   const [replyTo, setReplyTo] = useState<ReplyTo | null>(null);
@@ -365,9 +376,13 @@ export default function Today() {
   const agrees = picks.map((id) => cares[id]?.agreement).filter((x): x is number => typeof x === "number");
   const wave = f.dataMotion && agrees.length ? 1 - agrees.reduce((a, b) => a + b, 0) / agrees.length : 0.35;
 
+  // 특별 우표를 받는 장면: 어느 화면에 있든 뜬다 (body로 그린다)
+  const ceremony = newBadges.length > 0 ? <BadgeCeremony badges={newBadges} onClose={closeBadge} onSend={allDone ? sendWithBadge : undefined} /> : null;
+
   if (hello) {
     return (
       <>
+        {ceremony}
         <Backdrop motion="drift" color="#D8CDF2" wave={0.3} />
         <section className="hello" aria-labelledby="hello-title">
           <Orb colors={EMOTIONS.map((x) => x.color)} size={600} />
@@ -497,6 +512,7 @@ export default function Today() {
     const kept = stamps.filter((d) => diary[d]).length;
     return (
       <>
+        {ceremony}
         <Backdrop motion="drift" color={e.color} wave={0.25} />
         <section className="stampday" aria-labelledby="stampday-title">
           <div className="stampday-head">
@@ -532,7 +548,7 @@ export default function Today() {
             {musicNote}
           </div>
 
-          {rec && <SendPostcard day={day} rec={rec} />}
+          {rec && <SendPostcard day={day} rec={rec} specials={earnedSpecials} />}
 
           {/* 내일을 기다리며: 다음 우표까지 남은 시간과 이달의 우표첩 */}
           <div className="tomorrow">
@@ -594,6 +610,7 @@ export default function Today() {
 
   return (
     <>
+      {ceremony}
       <Backdrop motion={e?.motion ?? null} color={e?.color ?? NEUTRAL.color} wave={wave} />
       <div className={picking ? "today enter is-picking" : "today enter is-caring"}>
         <aside className="today-cover">
@@ -601,7 +618,7 @@ export default function Today() {
           {picking && <p className="cover-hint">감정을 고르면 이 우표가 그 색으로 물들어요</p>}
           {musicNote}
           {/* 받은 엽서가 있으면 처방을 하나만 해도 답장할 수 있다 (다 하면 오늘의 우표 화면에서) */}
-          {!picking && rec && day && replyTo && rec.done.length > 0 && !allDone && <SendPostcard day={day} rec={rec} />}
+          {!picking && rec && day && replyTo && rec.done.length > 0 && !allDone && <SendPostcard day={day} rec={rec} specials={earnedSpecials} />}
         </aside>
 
         <section className="today-main">
@@ -744,7 +761,6 @@ export default function Today() {
           )}
         </section>
       </div>
-      {newBadge && <Toast onClose={closeBadge}>특별 우표를 받았어요! {newBadge}</Toast>}
       {toast && (
         <div className="toast" role="status">
           <span className="toast-drop" aria-hidden />

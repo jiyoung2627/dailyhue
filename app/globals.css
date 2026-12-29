@@ -1399,3 +1399,71 @@ body { background: #f5f3f7; }
 
 /* 첫 방문 안내(이번 주 데이터·이렇게 써요·감정과 처방)는 첫 화면에서만. 감정을 고르거나 처방을 하는 동안엔 숨겨 할 일에 집중하게 (HTML에는 그대로 있다) */
 .today ~ .weekly, .today ~ .how { display: none; }
+
+/* ───────── 특별 우표: 금박 기념우표 ───────── */
+.spf { --gold: #c9a24a; --gold-d: #9b7a2a; --th: #f3d9a4; position: relative; display: inline-block; width: 104px; height: 128px; }
+.spf-sm { width: 64px; height: 80px; }
+.spf-lg { width: 200px; height: 246px; }
+.spf-paper {
+  --r: 4px; position: absolute; inset: 0; display: block; padding: 7px; background: #fffaf0;
+  filter: drop-shadow(0 10px 14px rgba(120, 95, 40, 0.22));
+  -webkit-mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask: radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.spf-lg .spf-paper { --r: 7px; padding: 14px; }
+.spf-frame { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 6px; background: #fdf1d6;
+  box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 4px #fffaf0, inset 0 0 0 5px var(--gold); padding: 8px 8px 6px; overflow: hidden; }
+.spf-lg .spf-frame { padding: 16px 16px 12px; box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 7px #fffaf0, inset 0 0 0 8.5px var(--gold); }
+.spf-frame svg { flex: 1; width: 100%; min-height: 0; }
+.spf-name { font: 800 10px/1.15 "Pretendard", sans-serif; color: var(--gold-d); text-align: center; word-break: keep-all; }
+.spf-lg .spf-name { font-size: 18px; }
+.spf-serial { position: absolute; top: 6px; left: 8px; font: 800 8px/1 "Comfortaa", sans-serif; color: var(--gold-d); letter-spacing: 0.04em; }
+.spf-lg .spf-serial { top: 13px; left: 16px; font-size: 13px; }
+.spf-sm .spf-name, .spf-sm .spf-serial { display: none; }
+.spf-seal { position: absolute; right: -14px; bottom: -8px; width: 52px; height: 52px; transform: rotate(-14deg); stroke: var(--gold-d); opacity: 0.8; }
+.spf-lg .spf-seal { width: 96px; height: 96px; right: -30px; bottom: -14px; }
+.spf-sm .spf-seal { width: 32px; height: 32px; right: -10px; bottom: -6px; }
+.spf-ring { font: 800 9px/1 "Comfortaa", sans-serif; fill: var(--gold-d); letter-spacing: 0.06em; }
+.spf-star { font: 800 15px/1 "Pretendard", sans-serif; fill: var(--gold-d); }
+.sp.is-earned .spf { transform: rotate(-2deg); }
+.sp.is-earned:nth-child(even) .spf { transform: rotate(2deg); }
+.sp-empty { display: grid; place-items: center; width: 92px; height: 116px; border-radius: 10px; border: 2px dashed #ddd4c4; background: repeating-linear-gradient(45deg, #faf7f1 0 8px, #f5f1e9 8px 16px); }
+.sp-empty span { font: 800 26px/1 "Comfortaa", sans-serif; color: #cfc4b0; }
+.sp-bar i { background: var(--gold, #c9a24a); }
+.special-title span { color: #9b7a2a; }
+
+/* 받는 순간 */
+.cer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(250, 247, 241, 0.86); animation: cer-in 260ms ease backwards; }
+.cer-card { position: relative; width: min(380px, 100%); padding: 30px 26px 24px; border-radius: 28px; background: #fffdf8; border: 1px solid #ece2cc; box-shadow: 0 30px 70px -30px rgba(90, 70, 30, 0.45); text-align: center; }
+.cer-kicker { margin: 0; font-size: 14px; font-weight: 800; color: #9b7a2a; }
+.cer-stamp { display: grid; place-items: center; margin: 18px 0 10px; height: 262px; }
+.cer-stamp .spf { animation: cer-drop 900ms cubic-bezier(0.22, 1.35, 0.36, 1) 120ms backwards; }
+.cer-stamp .spf-seal { animation: cer-seal 520ms cubic-bezier(0.3, 1.6, 0.4, 1) 900ms backwards; }
+.cer-title { margin: 6px 0 0; font-size: 24px; letter-spacing: -0.02em; color: #2f2b45; }
+.cer-rule { margin: 6px 0 0; font-size: 15px; color: #6f6a86; }
+.cer-use { margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #8a85a0; }
+.cer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.cer-drops { position: absolute; left: 50%; top: 120px; width: 0; height: 0; pointer-events: none; }
+.cer-drops i { position: absolute; width: 14px; height: 14px; border-radius: 50% 0 50% 50%; background: radial-gradient(circle at 38% 62%, #fff 0 12%, transparent 32%), var(--c);
+  transform: rotate(-45deg); opacity: 0; animation: cer-burst 1400ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(900ms + var(--d)) forwards; }
+@keyframes cer-in { from { opacity: 0; } }
+@keyframes cer-drop { from { transform: translateY(-120px) rotate(-18deg) scale(0.7); opacity: 0; } 70% { transform: translateY(6px) rotate(3deg) scale(1.02); opacity: 1; } to { transform: rotate(-2deg); } }
+@keyframes cer-seal { from { transform: rotate(-14deg) scale(2.2); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 0.85; } }
+@keyframes cer-burst { 0% { opacity: 0; transform: translate(0, 0) rotate(-45deg) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 150px) rotate(-45deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cer, .cer-stamp .spf, .cer-stamp .spf-seal, .cer-drops i { animation: none !important; } .cer-drops { display: none; } }
+@media (max-width: 600px) { .sp-empty { width: 76px; height: 96px; } .special-list .spf { width: 86px; height: 106px; } }
+
+.send-badges { flex-wrap: wrap; }
+.send-badge-row { display: inline-flex; gap: 12px; margin-left: 6px; padding: 4px 8px 8px 0; }
+.pc-badges { margin-top: 18px; }
+.pc-badges p { margin: 0; font-size: 13px; font-weight: 700; color: #9b7a2a; }
+.pc-badges ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px; }
+.pc-badges li { display: grid; justify-items: center; gap: 6px; }
+.pc-badges small { font-size: 12px; color: #8a85a0; }
+/* 소인이 이름을 가리지 않게: 소인은 우표 오른쪽 아래 모서리 밖으로, 이름은 그림 바로 아래 */
+.spf-seal { right: -22px; bottom: -18px; width: 46px; height: 46px; }
+.spf-lg .spf-seal { width: 82px; height: 82px; right: -46px; bottom: -30px; }
+.spf-sm .spf-seal { width: 28px; height: 28px; right: -12px; bottom: -10px; }
+.spf-star { font-size: 13px; }
+.spf-name { padding: 2px 2px 0; }
+.cer-stamp { margin: 14px 0 14px; }

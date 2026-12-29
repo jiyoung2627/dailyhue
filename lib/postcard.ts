@@ -15,7 +15,10 @@ export type Postcard = {
   s?: { g: string; ar: string; ti?: string; u?: string };
   /** 답장이면: 받았던 엽서의 날짜·감정·말 */
   r?: { d: string; e: EmotionId; t?: string };
+  /** 함께 붙인 특별 우표 */
+  b?: ("week" | "rainbow" | "month" | "theme")[];
 };
+const BADGE_IDS = ["week", "rainbow", "month", "theme"] as const;
 
 export const POSTCARD_MSG_MAX = 60;
 
@@ -51,6 +54,7 @@ export function encodePostcard(p: Postcard): string {
     p.t ?? 0,
     p.s ? [p.s.ar, p.s.ti ?? 0, trackId(p.s.u) ?? 0] : 0,
     p.r ? [ymd(p.r.d), p.r.e, p.r.t ?? 0] : 0,
+    p.b?.length ? p.b : 0,
   ];
   while (arr.length && arr[arr.length - 1] === 0) arr.pop();
   return toB64Url(JSON.stringify(arr));
@@ -70,6 +74,7 @@ function fromArray(a: unknown[]): Record<string, unknown> {
     t: a[4] || undefined,
     s: s ? { g: MUSIC[e]?.genre ?? "", ar: s[0], ti: s[1] || undefined, u: id ? songUrl(id) : undefined } : undefined,
     r: r ? { d: unYmd(r[0]), e: r[1], t: r[2] || undefined } : undefined,
+    b: Array.isArray(a[7]) ? a[7] : undefined,
   };
 }
 
@@ -115,6 +120,8 @@ function decodeOnce(code: string): Postcard | null {
     const r = r0 && rd && /^\d{4}-\d{2}-\d{2}$/.test(rd) && EMOTION[r0.e as EmotionId] ? { d: rd, e: r0.e as EmotionId, t: cut(r0.t, POSTCARD_MSG_MAX) || undefined } : undefined;
     const out: Postcard = { d, e, a, m: cut(raw.m, 120) || undefined, t: cut(raw.t, POSTCARD_MSG_MAX) || undefined, s };
     if (r) out.r = r;
+    const bs = Array.isArray(raw.b) ? (raw.b.filter((x) => (BADGE_IDS as readonly unknown[]).includes(x)) as Postcard["b"]) : [];
+    if (bs && bs.length) out.b = [...new Set(bs)].slice(0, 4);
     return out;
   } catch {
     return null;

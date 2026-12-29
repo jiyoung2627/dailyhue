@@ -27,3 +27,12 @@ describe("메신저를 거친 엽서 링크", () => {
     expect(decodePostcard(encodeURIComponent(code) + "%20")?.t).toBe("안녕");
   });
 });
+
+describe("특별 우표를 붙인 엽서", () => {
+  it("특별 우표가 링크로 함께 가고, 모르는 값은 걸러진다", () => {
+    const code = encodePostcard({ d: "2026-12-28", e: "joy", a: ["tea"], b: ["week", "rainbow"] });
+    expect(decodePostcard(code)?.b).toEqual(["week", "rainbow"]);
+    const bad = Buffer.from(JSON.stringify(["261228", "joy", ["tea"], 0, 0, 0, 0, ["week", "hack"]])).toString("base64url");
+    expect(decodePostcard(bad)?.b).toEqual(["week"]);
+  });
+});

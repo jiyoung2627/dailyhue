@@ -5,6 +5,9 @@ import { EMOTION } from "@/lib/emotions";
 import { dayLabel } from "@/lib/format";
 import type { Postcard } from "@/lib/postcard";
 import CoverCanvas from "./CoverCanvas";
+import { SpecialFace } from "./SpecialStamps";
+
+const BADGE_TITLE = { week: "일주일 기념 우표", rainbow: "무지개 우표", month: "월간 기념 우표", theme: "이달의 주제 우표" } as const;
 
 /** 받은 엽서: 왼쪽엔 전하는 말·그날의 한 줄·오늘의 음악, 오른쪽엔 그날의 우표와 소인 */
 export default function PostcardView({ card }: { card: Postcard }) {
@@ -65,6 +68,19 @@ export default function PostcardView({ card }: { card: Postcard }) {
             </div>
           )}
         </dl>
+        {card.b && card.b.length > 0 && (
+          <div className="pc-badges">
+            <p>함께 붙인 특별 우표</p>
+            <ul>
+              {card.b.map((id) => (
+                <li key={id}>
+                  <SpecialFace badge={{ id, title: BADGE_TITLE[id] }} size="sm" />
+                  <small>{BADGE_TITLE[id]}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="pc-src">
           처방 데이터 출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com</a>
           {card.s?.u && <> · 노래 정보: Apple Music</>}

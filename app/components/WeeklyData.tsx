@@ -49,13 +49,46 @@ export default async function WeeklyData() {
 
   return (
     <section className="weekly" aria-labelledby="weekly-title">
-      <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+      <h2 id="weekly-title">감정 우표를 고르면 이런 처방이 나와요</h2>
       <p className="weekly-sub">
-        GenRank.com이 AI 6곳(ChatGPT·Gemini·Claude·네이버 등)에 매주 같은 질문을 여러 번 묻고 센 결과예요. 감정을 고르면 이런 처방이 나와요.
+        이번 주 GenRank.com 데이터로 고른 처방이에요. GenRank.com은 ChatGPT, Gemini, Claude, 네이버 등 AI 6곳에 매주 같은 질문을 여러 번 묻고 답을 세요.
         {data.week && <> 측정: {weekLabel(data.week)}.</>}
         {data.sample && <b className="sample-tag"> 샘플 데이터(API 키 없음)</b>}
       </p>
 
+      {/* 감정 우표 → 처방: 감정마다 이번 주 데이터로 나오는 처방 하나와, AI들이 꼽은 곳 하나 */}
+      <ul className="weekly-rows">
+        {data.rows.map((r) => (
+          <li key={r.emotion.id} style={{ ["--emo" as string]: r.emotion.color, ["--act" as string]: r.activity.color }}>
+            <span className="wr-stamp" aria-hidden>
+              <i />
+            </span>
+            <span className="wr-main">
+              <span className="wr-emo">{DAY[r.emotion.id] ?? r.emotion.label}엔</span>
+              <Link href={`/a/${r.activity.id}`} className="wr-act">
+                {r.activity.title}
+              </Link>
+              <span className="wr-pick">
+                {r.mode === "variety" ? "AI마다 다르게 꼽은 곳" : r.picks * 2 >= r.aiCount ? "AI들이 입을 모은 곳" : "AI들이 가장 많이 꼽은 곳"}{" "}
+                {r.pick.slug ? (
+                  <a href={gr.brand(r.pick.slug)} target="_blank" rel="noopener noreferrer">
+                    {r.pick.name}
+                  </a>
+                ) : (
+                  <b>{r.pick.name}</b>
+                )}
+              </span>
+              <small className="wr-src">
+                {r.picks > 0 ? `AI ${r.aiCount}곳 중 ${r.picks}곳이 가장 많이 언급, ` : ""}10번 물으면 평균 {Math.max(1, Math.round(r.pick.share * 10))}번.{" "}
+                <a href={gr.category(r.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
+                  GenRank.com &lsquo;{r.activity.categoryName}&rsquo;
+                </a>
+                {r.week && <>, {weekLabel(r.week)}</>}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ul>
       {data.theme && (
         <div className="theme" style={{ ["--act" as string]: data.theme.color }}>
           <span className="theme-stamp" aria-hidden>
@@ -108,9 +141,9 @@ export default async function WeeklyData() {
 
       {data.facts.length > 0 && (
         <div className="weekly-facts">
-          <h3>이번 주 데이터에서 찾은 것</h3>
+          <h3>이번 주 데이터에서 더 찾은 것</h3>
           <ul>
-            {data.facts.map((f) => (
+            {data.facts.slice(0, 3).map((f) => (
               <li key={f.kind} style={{ ["--act" as string]: f.row.activity.color }}>
                 <b>{f.text}</b>
                 <span>
@@ -136,41 +169,6 @@ export default async function WeeklyData() {
         </div>
       )}
 
-      <ul className="weekly-rows">
-        {data.rows.map((r) => (
-          <li key={r.emotion.id} style={{ ["--emo" as string]: r.emotion.color, ["--act" as string]: r.activity.color }}>
-            <span className="wr-emo">
-              <i aria-hidden />
-              {DAY[r.emotion.id] ?? r.emotion.label}
-            </span>
-            <span className="wr-main">
-              <Link href={`/a/${r.activity.id}`} className="wr-act">
-                {r.activity.title}
-              </Link>
-              <span className="wr-pick">
-                {r.mode === "variety" ? "AI마다 다르게 꼽은 곳" : r.picks * 2 >= r.aiCount ? "AI들이 입을 모은 곳" : "AI들이 가장 많이 꼽은 곳"}:{" "}
-                {r.pick.slug ? (
-                  <a href={gr.brand(r.pick.slug)} target="_blank" rel="noopener noreferrer">
-                    {r.pick.name}
-                  </a>
-                ) : (
-                  <b>{r.pick.name}</b>
-                )}
-                <small>
-                  {" "}
-                  ({r.picks > 0 ? `AI ${r.aiCount}곳 중 ${r.picks}곳이 1등, ` : ""}10번 물으면 평균 {Math.max(1, Math.round(r.pick.share * 10))}번 언급)
-                </small>
-              </span>
-              <small className="wr-src">
-                <a href={gr.category(r.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
-                  GenRank.com &lsquo;{r.activity.categoryName}&rsquo;
-                </a>
-                {r.week && <> · {weekLabel(r.week)}</>}
-              </small>
-            </span>
-          </li>
-        ))}
-      </ul>
       <p className="weekly-note">
         불안·지친 날엔 AI들이 {josa("입을 모은 곳", "을/를")}, 설레거나 심심한 날엔 AI마다 다르게 꼽은 곳을 처방해요. AI가 많이 언급한 곳일 뿐 품질이나 효과의 순위가 아니에요.
       </p>

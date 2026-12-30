@@ -17,16 +17,27 @@ export const REVALIDATE_SECONDS = 60 * 60 * 24 * 3; // GenRank 순위는 한 주
 
 // 붙여 넣을 때 섞인 앞뒤 공백·줄바꿈·따옴표를 지운다 (그대로 두면 요청 머리글이 깨져 호출이 실패한다)
 const apiKey = () => (process.env.GENRANK_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+/** 느린 응답 한도: 이보다 늦으면 요청을 끊는다 (서버 쪽). 브라우저 쪽은 useCare.ts 의 SLOW_MS(4초 안내)·15초 끊기 */
+export const FETCH_TIMEOUT_MS = 8000;
 export const isSampleMode = () => !apiKey();
 
 async function get<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
   const url = new URL(BASE + path);
   url.searchParams.set("language", "ko");
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${apiKey()}` },
-    next: { revalidate: REVALIDATE_SECONDS },
-  });
+  // 느린 응답: GenRank 서버가 FETCH_TIMEOUT_MS 안에 답하지 않으면 끊고 'TIMEOUT' 오류로 바꾼다 (화면은 "응답이 늦어요" + 다시 시도)
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: { Authorization: `Bearer ${apiKey()}` },
+      next: { revalidate: REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch (e) {
+    const name = (e as Error)?.name;
+    if (name === "TimeoutError" || name === "AbortError") throw new GenRankError(504, "TIMEOUT", `GenRank 응답이 ${FETCH_TIMEOUT_MS / 1000}초 안에 오지 않았어요`);
+    throw e;
+  }
   if (!res.ok) {
     let code = "UNKNOWN";
     let msg = res.statusText;
@@ -109,6 +120,7 @@ export function friendlyError(e: unknown): string {
     if (e.code === "QUOTA_EXCEEDED") return "오늘 데이터 요청 한도를 다 썼어요. 내일 다시 찾아와 주세요.";
     if (e.status === 401 || e.status === 403) return "데이터 연결 설정(API 키)을 확인하고 있어요. 잠시 뒤 다시 시도해 주세요.";
     if (e.status === 404) return "이 업종은 아직 AI 추천 데이터가 없어요.";
+    if (e.code === "TIMEOUT") return "GenRank 응답이 늦어요. 잠시 뒤 다시 시도해 주세요.";
   }
   return "AI 추천 데이터를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 }

@@ -402,8 +402,8 @@ export default function Today() {
             </p>
           ) : (
             <p className="hello-sub">
-              <span>감정 하나만 누르면 오늘 해 볼 일 세 가지와,</span>
-              <span>어디서 할지까지 정해 드려요.</span>
+              <span>오늘 마음에 가까운 우표를 하나 눌러 보세요.</span>
+              <span>해 볼 일 세 가지와 어디서 할지까지 정해 드려요.</span>
             </p>
           )}
           {!allDone && <p className="gentle">완벽한 하루가 아니어도 괜찮아요. 작은 순간들을 모아 나만의 하루를 만들어 봐요.</p>}
@@ -474,11 +474,32 @@ export default function Today() {
               </>
             ) : (
               <>
-                <button type="button" className="btn btn-main btn-big" onClick={() => setHello(false)}>
-                  오늘의 마음 고르기
-                </button>
-                <Link href="/calendar?demo=1" className="btn btn-ghost hello-demo">
-                  예시로 둘러보기
+                {/* 첫 화면에서 바로 감정 우표를 누른다: 누르면 그 감정이 골라진 채로 처방 받기 화면으로 */}
+                <div className="emotions emotions-hello" role="group" aria-label="오늘의 감정 고르기">
+                  {EMOTIONS.map((x) => (
+                    <button
+                      key={x.id}
+                      type="button"
+                      className="emo"
+                      style={{ ["--emo" as string]: x.color, ["--emo-soft" as string]: x.soft, ["--emo-ink" as string]: x.ink }}
+                      onClick={() => {
+                        setEmotion(x.id);
+                        setHello(false);
+                        // 고른 감정은 이미 들어가 있으니, 필요한 것·메모·처방 받기 쪽으로 바로 내려 준다
+                        window.setTimeout(() => document.querySelector(".needs")?.scrollIntoView({ behavior: "smooth", block: "center" }), 450);
+                      }}
+                    >
+                      <span className="emo-paper">
+                        <span className="emo-in">
+                          <span className="emo-swatch" aria-hidden />
+                          <span className="emo-label">{x.label}</span>
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <Link href="/calendar?demo=1" className="link-btn hello-demo-link">
+                  며칠 쓴 모습이 궁금하면 예시로 둘러보기
                 </Link>
               </>
             )}

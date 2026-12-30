@@ -21,6 +21,12 @@
 
 출처: [GenRank.com](https://www.genrank.com/ko-kr) · 데이터: GenRank.com API v2
 
+**바로 확인할 곳**
+- 첫 화면에서 바로 쓰기: 제목 아래 감정 우표 8개 중 하나를 누르면 그 감정이 골라진 채로 처방 받기가 열려요 (`app/components/Today.tsx`, `.emotions-hello`). 설명을 읽지 않아도 한 번 누르면 시작돼요.
+- 처방을 실제로 해 보는 화면: 처방 카드의 '순서대로 지금 해 보기' → `/do/[id]` (`app/components/DoScreen.tsx`, `lib/steps.ts`). 해 보는 순서 3가지, 타이머나 지도·검색, AI들이 꼽은 곳과 GenRank.com 출처, '했어요'(우표에 바로 반영), 다음 처방으로 이어 가기.
+- 디자인 기준: [DESIGN.md](DESIGN.md) (색·글꼴·간격·모바일 규칙·화면별 코드 위치). 모바일 캡처는 `docs/screens/`.
+- 느린 응답: 서버는 GenRank 요청을 8초에 끊고 "응답이 늦어요"로 알려요 (`lib/genrank.ts`의 `FETCH_TIMEOUT_MS`, 테스트 `lib/genrank.test.ts`). 브라우저는 4초가 지나면 "조금 오래 걸려요"를 띄우고(`useCare.ts`의 `SLOW_MS`) 15초에 끊어 다시 시도 버튼을 보여요. 첫 화면 데이터도 8초 안에 못 받으면 기다리지 않아요 (`WeeklyData.tsx`의 `WEEKLY_TIMEOUT_MS`).
+
 ## 실행 방법
 
 ```bash
@@ -66,11 +72,11 @@ npm test
 
 **휴대폰 화면** (`app/globals.css`의 `@media (max-width: 600px / 760px / 900px)`, `app/layout.tsx`의 `viewport`)
 
-| 첫 화면 | 감정 고르기 | 받은 답장 엽서 | 한 달 돌아보기 |
-|---|---|---|---|
-| ![휴대폰 첫 화면](docs/screens/mobile-first.jpg) | ![휴대폰 감정 고르기](docs/screens/mobile-pick.jpg) | ![휴대폰 엽서](docs/screens/mobile-postcard.jpg) | ![휴대폰 한 달 돌아보기](docs/screens/mobile-month.jpg) |
+| 첫 화면 | 감정 고르기 | 지금 해 보기 | 받은 답장 엽서 | 한 달 돌아보기 |
+|---|---|---|---|---|
+| ![휴대폰 첫 화면](docs/screens/mobile-first.jpg) | ![휴대폰 감정 고르기](docs/screens/mobile-pick.jpg) | ![휴대폰 지금 해 보기](docs/screens/mobile-do.jpg) | ![휴대폰 엽서](docs/screens/mobile-postcard.jpg) | ![휴대폰 한 달 돌아보기](docs/screens/mobile-month.jpg) |
 
-- 390px 폭에서 확인: 첫 화면은 물방울을 줄여 제목·설명·버튼이 한 화면에 들어오고, 처방하는 동안엔 우표를 작게 해 할 일이 먼저 보여요. 처방 카드의 부가 정보는 'AI 추천 더 보기'로 접어 화면 길이를 절반으로 줄였어요. 엽서·돌아보기·이번 주 데이터는 한 줄 배치로 바뀌어요.
+- 390px 폭에서 확인: 첫 화면은 물방울을 줄여 제목과 감정 우표 8개가 한 화면에 들어오고, 처방하는 동안엔 우표를 작게 해 할 일이 먼저 보여요. 처방 카드의 부가 정보는 'AI 추천 더 보기'로 접어 화면 길이를 절반으로 줄였어요. 엽서·돌아보기·이번 주 데이터는 한 줄 배치로 바뀌어요.
 - 주요 버튼은 손가락으로 누르기 쉽게 높이 44px 이상(작은 보조 버튼도 38~40px)이에요.
 
 **독창성**

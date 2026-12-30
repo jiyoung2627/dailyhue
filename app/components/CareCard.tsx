@@ -123,6 +123,9 @@ export default function CareCard({
               </div>
             )}
 
+            <Link href={`/do/${a.id}`} className="btn btn-main care-do">
+              순서대로 지금 해 보기
+            </Link>
             <DoNow activity={a} top={(shown[0] ?? care.brands[0])?.name ?? null} done={done} onDone={() => !done && onToggle()} />
 
             {change && !a.careful && (

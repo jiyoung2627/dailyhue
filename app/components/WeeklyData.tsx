@@ -88,7 +88,7 @@ export default async function WeeklyData() {
       {data.agreeScale.length > 1 && (
         <div className="agree-scale">
           <h3>같은 질문에 AI들이 얼마나 같은 1등을 꼽았나</h3>
-          <p className="agree-sub">위일수록 AI들이 한목소리, 아래일수록 AI마다 답이 달라요. 그래서 불안·지친 날엔 위쪽처럼 입을 모은 곳을, 설레거나 심심한 날엔 아래쪽처럼 다양한 곳을 처방해요.</p>
+          <p className="agree-sub">위일수록 AI들이 한목소리, 아래일수록 AI마다 답이 달라요. 불안하거나 지친 날엔 여러 AI가 입을 모은 곳을, 설레거나 심심한 날엔 일부러 AI 한두 곳만 꼽은 색다른 곳을 처방해요.</p>
           <ul>
             {data.agreeScale.map((g) => (
               <li key={g.row.activity.id} style={{ ["--emo" as string]: g.row.emotion.color }}>
@@ -132,7 +132,7 @@ export default async function WeeklyData() {
                 {r.activity.title}
               </Link>
               <span className="wr-pick">
-                {r.mode === "variety" ? "AI마다 다르게 꼽은 곳" : r.picks * 2 >= r.aiCount ? "AI들이 입을 모은 곳" : "AI들이 가장 많이 꼽은 곳"}{" "}
+                {r.mode === "variety" ? "AI 한두 곳만 꼽은 색다른 곳" : r.picks * 2 >= r.aiCount ? "AI들이 입을 모은 곳" : "AI들이 가장 많이 꼽은 곳"}{" "}
                 {r.pick.slug ? (
                   <a href={gr.brand(r.pick.slug)} target="_blank" rel="noopener noreferrer">
                     {r.pick.name}
@@ -203,7 +203,7 @@ export default async function WeeklyData() {
       )}
 
       <p className="weekly-note">
-        불안·지친 날엔 AI들이 {josa("입을 모은 곳", "을/를")}, 설레거나 심심한 날엔 AI마다 다르게 꼽은 곳을 처방해요. AI가 많이 언급한 곳일 뿐 품질이나 효과의 순위가 아니에요.
+        불안하거나 지친 날엔 AI들이 입을 모은 곳을, 설레거나 심심한 날엔 AI 한두 곳만 꼽은 색다른 곳을 처방해요. AI가 많이 언급한 곳일 뿐 품질이나 효과의 순위가 아니에요.
       </p>
     </section>
   );

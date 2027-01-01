@@ -20,7 +20,7 @@ export function dayLabel(day: string) {
 export function josa(word: string, pair: "은/는" | "이/가" | "을/를" | "와/과" | "으로/로"): string {
   const ch = word.trim().slice(-1);
   const code = ch.charCodeAt(0) - 0xac00;
-  const has = code >= 0 && code <= 11171 ? code % 28 !== 0 : /[0-9lmnLMN]$/.test(ch);
+  const has = code >= 0 && code <= 11171 ? code % 28 !== 0 : /[013678lmnLMN]$/.test(ch); // 숫자는 읽는 소리로: 일·삼·육·칠·팔·영은 받침, 이·사·오·구는 없음
   const [a, b] = pair.split("/");
   if (pair === "으로/로") return word + (has && code % 28 !== 8 ? a : b);
   return word + (has ? a : b);

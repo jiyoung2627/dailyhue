@@ -64,3 +64,11 @@ describe("toCare", () => {
     expect(c.agreement).toBe(0);
   });
 });
+
+import { josa } from "./format";
+describe("조사", () => {
+  it("숫자로 끝나는 이름은 읽는 소리대로 조사를 붙인다", () => {
+    expect(josa("Claude Haiku 5.5", "은/는")).toBe("Claude Haiku 5.5는");
+    expect(josa("GPT-6", "은/는")).toBe("GPT-6은");
+  });
+});

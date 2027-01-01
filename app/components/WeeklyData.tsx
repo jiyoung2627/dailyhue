@@ -13,7 +13,7 @@ export const WEEKLY_TIMEOUT_MS = 8000;
 export function WeeklyLoading() {
   return (
     <section className="weekly" aria-labelledby="weekly-title" aria-busy="true">
-      <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+      <h2 id="weekly-title">AI 6곳의 답을 나란히 놓아야 보이는 이번 주 발견</h2>
       <LoadingState label="GenRank.com에서 AI 6곳의 이번 주 응답을 받아 오는 중이에요… 조금 오래 걸리면 위에서 감정을 먼저 골라도 돼요." />
     </section>
   );
@@ -29,7 +29,7 @@ export default async function WeeklyData() {
   if (data === "slow" || !data) {
     return (
       <section className="weekly" aria-labelledby="weekly-title">
-        <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+        <h2 id="weekly-title">AI 6곳의 답을 나란히 놓아야 보이는 이번 주 발견</h2>
         {data === "slow" ? (
           <SlowState label="GenRank.com 응답이 늦어서 이번 주 데이터를 아직 못 받았어요. 잠시 뒤 새로 고치거나, 위에서 감정을 먼저 골라 보세요." />
         ) : (
@@ -41,7 +41,7 @@ export default async function WeeklyData() {
   if (!data.rows.length) {
     return (
       <section className="weekly" aria-labelledby="weekly-title">
-        <h2 id="weekly-title">이번 주 데이터로 본 처방</h2>
+        <h2 id="weekly-title">AI 6곳의 답을 나란히 놓아야 보이는 이번 주 발견</h2>
         <EmptyState>이번 주에는 처방 업종의 AI 추천 데이터가 비어 있어요. 새 주가 측정되면 다시 채워져요.</EmptyState>
       </section>
     );
@@ -49,13 +49,76 @@ export default async function WeeklyData() {
 
   return (
     <section className="weekly" aria-labelledby="weekly-title">
-      <h2 id="weekly-title">감정 우표를 고르면 이런 처방이 나와요</h2>
+      <h2 id="weekly-title">AI 6곳의 답을 나란히 놓아야 보이는 이번 주 발견</h2>
       <p className="weekly-sub">
-        이번 주 GenRank.com 데이터로 고른 처방이에요. GenRank.com은 ChatGPT, Gemini, Claude, 네이버 등 AI 6곳에 매주 같은 질문을 여러 번 묻고 답을 세요.
+        GenRank.com은 ChatGPT, Gemini, Claude, 네이버 등 AI 6곳에 매주 같은 질문을 여러 번 묻고 답을 세요. Daily Hue는 그 답을 처방 업종 {data.rows.length}개와 AI 6곳, 8주에 걸쳐
+        서로 견줘서, 순위표 하나만 봐서는 알 수 없는 사실을 찾아요.
         {data.week && <> 측정: {weekLabel(data.week)}.</>}
         {data.sample && <b className="sample-tag"> 샘플 데이터(API 키 없음)</b>}
       </p>
 
+      {data.facts.length > 0 && (
+        <ol className="finds" aria-label="이번 주 발견">
+          {data.facts.slice(0, 4).map((f) => (
+            <li key={f.kind} style={{ ["--act" as string]: f.row.activity.color }}>
+              <p className="find-text">{f.text}</p>
+              <p className="find-detail">
+                {f.slug ? (
+                  <a href={gr.brand(f.slug)} target="_blank" rel="noopener noreferrer">
+                    {f.name}
+                  </a>
+                ) : (
+                  <b>{f.name}</b>
+                )}
+                : {f.detail}.
+              </p>
+              <p className="find-how">
+                이걸 알려면: {f.how}. 근거:{" "}
+                <a href={gr.category(f.row.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
+                  GenRank.com &lsquo;{f.row.activity.categoryName}&rsquo;
+                </a>
+                {f.row.week && <>, {weekLabel(f.row.week)}</>}. 이 발견이 들어간 처방:{" "}
+                <Link href={`/a/${f.row.activity.id}`}>{f.row.activity.title}</Link>
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {data.agreeScale.length > 1 && (
+        <div className="agree-scale">
+          <h3>같은 질문에 AI들이 얼마나 같은 1등을 꼽았나</h3>
+          <p className="agree-sub">위일수록 AI들이 한목소리, 아래일수록 AI마다 답이 달라요. 그래서 불안·지친 날엔 위쪽처럼 입을 모은 곳을, 설레거나 심심한 날엔 아래쪽처럼 다양한 곳을 처방해요.</p>
+          <ul>
+            {data.agreeScale.map((g) => (
+              <li key={g.row.activity.id} style={{ ["--emo" as string]: g.row.emotion.color }}>
+                <span className="ag-name">
+                  <a href={gr.category(g.row.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
+                    {g.row.activity.categoryName}
+                  </a>
+                </span>
+                <span className="ag-dots" role="img" aria-label={`AI ${g.of}곳 중 ${g.same}곳이 같은 1등`}>
+                  {Array.from({ length: g.of }, (_, k) => (
+                    <i key={k} className={k < g.same ? "on" : ""} />
+                  ))}
+                </span>
+                <span className="ag-top">
+                  {g.of}곳 중 {g.same}곳이{" "}
+                  {g.slug ? (
+                    <a href={gr.brand(g.slug)} target="_blank" rel="noopener noreferrer">
+                      {g.top}
+                    </a>
+                  ) : (
+                    g.top
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <h3 className="rows-title">감정 우표를 고르면 이런 처방이 나와요</h3>
       {/* 감정 우표 → 처방: 감정마다 이번 주 데이터로 나오는 처방 하나와, AI들이 꼽은 곳 하나 */}
       <ul className="weekly-rows">
         {data.rows.map((r) => (
@@ -136,36 +199,6 @@ export default async function WeeklyData() {
               . 사람들이 많이 찾은 것이 아니라 AI 추천이 많이 바뀐 것이에요.
             </small>
           </div>
-        </div>
-      )}
-
-      {data.facts.length > 0 && (
-        <div className="weekly-facts">
-          <h3>이번 주 데이터에서 더 찾은 것</h3>
-          <ul>
-            {data.facts.slice(0, 3).map((f) => (
-              <li key={f.kind} style={{ ["--act" as string]: f.row.activity.color }}>
-                <b>{f.text}</b>
-                <span>
-                  {f.slug ? (
-                    <a href={gr.brand(f.slug)} target="_blank" rel="noopener noreferrer">
-                      {f.name}
-                    </a>
-                  ) : (
-                    f.name
-                  )}{" "}
-                  — {f.detail}.
-                </span>
-                <small>
-                  근거:{" "}
-                  <a href={gr.category(f.row.activity.categoryKey)} target="_blank" rel="noopener noreferrer">
-                    GenRank.com &lsquo;{f.row.activity.categoryName}&rsquo;
-                  </a>
-                  {f.row.week && <> · {weekLabel(f.row.week)}</>}
-                </small>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 

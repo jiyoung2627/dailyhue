@@ -5,6 +5,9 @@ import { steadyOf, toCare } from "./care";
 import type { Care, CategoryData } from "./types";
 import { EMOTIONS, type Emotion } from "./emotions";
 import { getCategoryLite } from "./genrank";
+import { josa } from "./format";
+/** '이름'+조사 (따옴표 밖에 조사) */
+const q = (w: string, pair: "은/는" | "을/를") => `'${w}'${josa(w, pair).slice(w.length)}`;
 
 /**
  * 첫 화면 '이번 주 데이터로 본 처방': 감정마다 대표 처방 하나를 GenRank.com 실제 응답으로 미리 보여 주고,
@@ -21,7 +24,10 @@ export type InsightRow = {
   picks: number; // 이 곳을 1등으로 꼽은 AI 수
   sample: boolean;
 };
-export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem" | "steady"; row: InsightRow; text: string; name: string; slug: string | null; detail: string };
+/** 이번 주 발견 하나. text: 이름과 숫자가 들어간 한 문장, detail: 비교해 본 내용, how: 이 사실을 알려면 무엇을 나란히 놓아야 하는지 */
+export type Fact = { kind: "agree" | "split" | "rise" | "unique" | "gem" | "steady"; row: InsightRow; text: string; name: string; slug: string | null; detail: string; how: string };
+/** 업종마다 AI들이 얼마나 같은 1등을 꼽았나 (같은 질문에 대한 AI 6곳의 합의 정도를 업종끼리 견줌) */
+export type AgreeLine = { row: InsightRow; same: number; of: number; top: string; slug: string | null };
 /** 이번 달 우표 주제: 지난 4주 동안 AI 추천이 가장 활발하게 바뀐 처방 업종 */
 export type Theme = {
   month: string; // YYYY-MM
@@ -36,7 +42,7 @@ export type Theme = {
   mover: { name: string; slug: string | null; from: number | null; to: number } | null;
   weeks: [string, string] | null; // 비교한 첫 주·마지막 주
 };
-export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean; theme: Theme | null };
+export type Insights = { rows: InsightRow[]; facts: Fact[]; week: string | null; sample: boolean; theme: Theme | null; agreeScale: AgreeLine[] };
 
 /** 받침이 있으면 '이에요', 없으면 '예요' */
 const ieyo = (w: string) => {
@@ -107,10 +113,11 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "unique",
       row,
-      text: `처방 업종 ${ok.length}개를 통틀어 다른 AI들과 가장 다르게 답한 AI는 ${uniq.aiName}${ieyo(uniq.aiName.replace(/[^가-힣]/g, "") || "가")}.`,
+      text: `${josa(uniq.aiName, "은/는")} 업종 ${ok.length}개 중 ${uniq.n}개에서 다른 AI들과 혼자 다른 1등을 골랐어요.`,
       name: uniq.ex.mine,
       slug: uniq.ex.mineSlug,
-      detail: `${ok.length}개 중 ${uniq.n}개 업종에서 혼자 다른 곳을 1등으로 꼽았어요. 예를 들어 '${uniq.ex.x.activity.categoryName}'에서 다른 AI들 다수는 '${uniq.ex.most}', ${uniq.aiName}는 이곳`,
+      detail: `'${uniq.ex.x.activity.categoryName}'에서 다른 AI 다수는 ${q(uniq.ex.most, "을/를")} 1등으로 꼽았는데, ${uniq.aiName}만 이곳을 골랐어요`,
+      how: `업종 ${ok.length}개 × AI ${uniq.ex.x.care.aiCount}곳의 1등을 한 표에 놓고 견줘야 보여요`,
     });
   }
   // 5) 한 AI만 강하게 미는 숨은 곳: 한 AI는 자주 말하는데 나머지 AI는 거의 말하지 않는 이름
@@ -138,10 +145,11 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "gem",
       row,
-      text: `한 AI만 강하게 미는 숨은 곳이 '${gem.x.activity.categoryName}'에 있어요.`,
+      text: `${q(gem.name, "은/는")} ${gem.ai}만 10번 중 ${Math.round(gem.hi * 10)}번 꼽고, 다른 AI ${gem.others}곳은 거의 꼽지 않았어요.`,
       name: gem.name,
       slug: gem.slug,
-      detail: `${gem.ai}는 10번 물으면 ${Math.round(gem.hi * 10)}번 꼽았지만, 나머지 AI ${gem.others}곳은 10번에 1번도 꼽지 않았어요`,
+      detail: `'${gem.x.activity.categoryName}' 순위표에선 잘 보이지 않는, 한 AI만 미는 숨은 곳이에요`,
+      how: `AI마다 10번씩 물은 언급 횟수를 나란히 놓아야 보여요`,
     });
   }
 
@@ -160,10 +168,11 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "steady",
       row,
-      text: `지난 ${steady.s.weeks}주 동안 가장 오래 1위를 지킨 곳은 '${steady.x.activity.categoryName}'에 있어요.`,
+      text: `${q(steady.s.name, "은/는")} ${steady.s.weeks}주 중 ${steady.s.top1}주 동안 '${steady.x.activity.categoryName}' AI 언급 1위였어요.`,
       name: steady.s.name,
       slug: steady.s.slug,
-      detail: `${steady.s.weeks}주 중 ${steady.s.top1}주 동안 AI 언급 1위였어요. 한 주 반짝이 아니라 오래 추천받는 곳이에요`,
+      detail: `처방 업종 ${ok.length}개 가운데 1위를 가장 오래 지킨 곳이에요. 한 주 반짝이 아니라 꾸준히 추천받아요`,
+      how: `업종 ${ok.length}개의 ${steady.s.weeks}주 순위 흐름을 모두 훑어야 보여요`,
     });
   }
 
@@ -177,10 +186,11 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "agree",
       row,
-      text: `이번 주 AI들이 가장 한목소리를 낸 처방은 '${agree.x.activity.title}'${ieyo(agree.x.activity.title)}.`,
+      text: `'${agree.x.activity.categoryName}'에선 AI ${agree.x.care.aiCount}곳 중 ${agree.top.topOf}곳이 같은 1등 ${q(agree.top.name, "을/를")} 꼽았어요.`,
       name: agree.top.name,
       slug: agree.top.slug,
-      detail: `AI ${agree.x.care.aiCount}곳 중 ${agree.top.topOf}곳이 이곳을 가장 많이 꼽았어요`,
+      detail: `처방 업종 ${ok.length}개 가운데 AI들의 답이 가장 한목소리였어요. 그래서 ${q(agree.x.activity.title, "은/는")} 망설일 때 고르기 쉬워요`,
+      how: `업종마다 AI ${agree.x.care.aiCount}곳의 1등이 얼마나 겹치는지 세어 견줘야 보여요`,
     });
   }
   // 2) 가장 의견이 갈린 처방: AI마다 1등으로 꼽은 곳이 가장 여러 곳으로 나뉜 업종
@@ -194,10 +204,11 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "split",
       row,
-      text: `AI끼리 의견이 가장 갈린 처방은 '${split.x.activity.title}'${ieyo(split.x.activity.title)}.`,
+      text: `'${split.x.activity.categoryName}'에선 AI ${split.x.care.aiCount}곳의 1등이 ${split.n}곳으로 갈렸어요.`,
       name: first?.pick ?? split.x.care.brands[0].name,
       slug: first?.pickSlug ?? split.x.care.brands[0].slug,
-      detail: `AI ${split.x.care.aiCount}곳이 1등으로 꼽은 곳이 ${split.n}곳으로 나뉘었어요 (예: ${first?.aiName ?? "한 AI"}는 이곳)`,
+      detail: `한 AI에게만 물으면 ${split.n}가지 중 하나만 듣게 돼요. 예를 들어 ${first?.aiName ?? "한 AI"}의 1등은 이곳이에요`,
+      how: `같은 질문에 대한 AI ${split.x.care.aiCount}곳의 답을 나란히 놓아야 보여요`,
     });
   }
   // 3) 가장 크게 떠오른 곳: 지난주보다 AI 언급 순위가 가장 많이 오른 이름
@@ -210,15 +221,27 @@ export async function weeklyInsights(): Promise<Insights | null> {
     facts.push({
       kind: "rise",
       row,
-      text: `이번 주 가장 크게 떠오른 곳은 '${rise.x.activity.thing}'에서 나왔어요.`,
+      text: `${q(rise.r.name, "은/는")} '${rise.x.activity.categoryName}'에서 지난주 ${rise.r.previous}위 → 이번 주 ${rise.r.rank}위로 올랐어요.`,
       name: rise.r.name,
       slug: rise.r.slug,
-      detail: `AI 언급 순위가 지난주 ${rise.r.previous}위에서 ${rise.r.rank}위로 올랐어요`,
+      detail: `처방 업종 ${ok.length}개에서 이번 주 가장 크게 오른 곳이에요`,
+      how: `업종 ${ok.length}개의 지난주와 이번 주 순위를 모두 견줘야 보여요`,
     });
   }
 
+  // 합의 지도: 업종마다 같은 1등을 꼽은 AI 수 → 가장 한목소리인 업종부터 가장 갈린 업종까지
+  const agreeScale: AgreeLine[] = byAgree
+    .filter((v) => v.top)
+    .map((v) => ({ row: rows.find((r) => r.activity.id === v.x.activity.id)!, same: v.top.topOf, of: v.x.care.aiCount, top: v.top.name, slug: v.top.slug }))
+    .filter((v) => v.row);
+  // 발견은 '놀라운 순서'로: 혼자 다른 AI, 숨은 곳, 갈린 곳이 먼저
+  const order = ["unique", "gem", "split", "agree", "steady", "rise"];
+  facts.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  // 같은 업종 이야기가 겹치지 않게 업종마다 발견 하나만
+  const seenCat = new Set<string>();
+  const uniqFacts = facts.filter((f) => !seenCat.has(f.row.activity.id) && seenCat.add(f.row.activity.id));
   const week = rows.map((r) => r.week).filter(Boolean).sort().pop() ?? null;
-  return { rows, facts, week, sample: rows.some((r) => r.sample), theme: pickTheme(ok.map((x) => ({ activity: x.activity, d: x.d })), week) };
+  return { agreeScale, rows, facts: uniqFacts, week, sample: rows.some((r) => r.sample), theme: pickTheme(ok.map((x) => ({ activity: x.activity, d: x.d })), week) };
 }
 
 /**

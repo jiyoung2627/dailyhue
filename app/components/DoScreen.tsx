@@ -53,8 +53,12 @@ export default function DoScreen({ id }: { id: string }) {
     }
     writeDay(day, next);
     setRec(next);
+    // 했어요를 누르면 바로 아래 '다음 처방' 버튼이 화면에 보이게
+    if (on) window.setTimeout(() => document.querySelector(".doscr-next")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 80);
   }
 
+  // 오늘 받은 처방의 제목은 날짜마다 바뀌는 표현(wayFor)을 그대로 써서 카드·흐름·다음 버튼이 같은 이름을 쓴다
+  const titleOf = (pid: string) => wayFor(pid, day).title;
   const left = inToday ? rec!.picks.filter((x) => x !== a.id && !rec!.done.includes(x)) : [];
 
   return (
@@ -62,6 +66,29 @@ export default function DoScreen({ id }: { id: string }) {
       <Link href="/" className="doscr-back">
         오늘의 처방으로 돌아가기
       </Link>
+
+      {inToday && (
+        <nav className="doscr-trail" aria-label="오늘의 처방 세 가지">
+          <span className="doscr-count">
+            오늘의 처방 {rec!.picks.length}가지 중 {rec!.done.filter((x) => rec!.picks.includes(x)).length}개 했어요
+          </span>
+          <ol>
+            {rec!.picks.map((pid) => {
+              const p = ACTIVITY[pid];
+              if (!p) return null;
+              const isDone = rec!.done.includes(pid);
+              return (
+                <li key={pid} className={(pid === a.id ? "is-now " : "") + (isDone ? "is-done" : "")} style={{ ["--act" as string]: p.color }}>
+                  <Link href={`/do/${pid}`} aria-current={pid === a.id ? "page" : undefined}>
+                    <i aria-hidden />
+                    <span>{titleOf(pid)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
 
       <header className="doscr-head">
         <p className="doscr-kicker">{emo ? `오늘의 처방, ${emo.label}에 맞춰` : "처방 하나 해 보기"}</p>
@@ -87,7 +114,7 @@ export default function DoScreen({ id }: { id: string }) {
             }
           />
         )}
-        {s.status !== "loading" && <DoNow activity={a} top={top?.name ?? null} done={done} onDone={() => !done && markDone()} />}
+        <DoNow activity={a} top={top?.name ?? null} done={done} onDone={() => !done && markDone()} />
         {care && care.brands.length > 0 && (
           <p className="doscr-src">
             AI들이 가장 많이 꼽은 {a.thing}:{" "}
@@ -110,27 +137,38 @@ export default function DoScreen({ id }: { id: string }) {
       </section>
 
       <footer className="doscr-foot">
-        {inToday ? (
-          <>
-            <button type="button" className={done ? "btn btn-ghost doscr-done is-on" : "btn btn-main doscr-done"} aria-pressed={done} onClick={markDone}>
-              {done ? "했어요! (다시 누르면 취소)" : "했어요"}
-            </button>
-            {done && (
-              <p className="doscr-note" role="status">
-                오늘의 우표에 이 색이 한 방울 번졌어요.{" "}
-                {left.length > 0 ? (
-                  <Link href={`/do/${left[0]}`}>다음 처방 &lsquo;{ACTIVITY[left[0]].title}&rsquo; 해 보기</Link>
-                ) : (
-                  <Link href="/">세 가지를 다 했어요. 오늘의 우표 보러 가기</Link>
-                )}
-              </p>
-            )}
-          </>
-        ) : (
+        {!inToday ? (
           <p className="doscr-note">
             오늘 받은 처방에 없는 활동이라 &lsquo;했어요&rsquo;는 남지 않아요.{" "}
             <Link href="/">감정을 골라 오늘의 처방 받기</Link>
           </p>
+        ) : !done ? (
+          <button type="button" className="btn btn-main doscr-done" onClick={markDone}>
+            했어요
+          </button>
+        ) : (
+          <>
+            <p className="doscr-note" role="status">
+              오늘의 우표에 이 색이 한 방울 번졌어요.
+            </p>
+            {left.length > 0 ? (
+              <Link href={`/do/${left[0]}`} className="btn btn-main doscr-next" style={{ ["--act" as string]: ACTIVITY[left[0]].color }}>
+                <small>다음 처방</small>
+                {titleOf(left[0])} 해 보기
+              </Link>
+            ) : (
+              <Link href="/" className="btn btn-main doscr-next">
+                <small>세 가지를 다 했어요</small>
+                완성된 오늘의 우표 보기
+              </Link>
+            )}
+            <div className="doscr-sub">
+              {left.length > 0 && <Link href="/">오늘의 우표 먼저 보기</Link>}
+              <button type="button" className="link-btn" onClick={markDone}>
+                &lsquo;했어요&rsquo; 취소
+              </button>
+            </div>
+          </>
         )}
       </footer>
     </main>
